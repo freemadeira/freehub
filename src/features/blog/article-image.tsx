@@ -12,7 +12,7 @@ import {
   Trash2Icon,
   Undo2Icon,
 } from "lucide-react";
-import type { DragEvent, KeyboardEvent, Ref } from "react";
+import type { DragEvent, KeyboardEvent, Ref, RefObject } from "react";
 import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 
 import { IconButton } from "@/components/icon-button";
@@ -152,9 +152,10 @@ export function insertImages(
 /**
  * Puts the pictures in the picture at `pos`: the first takes its place,
  * keeping its caption and asking for its alt text again, and the others
- * follow it. One that was up comes back if the new one isn't kept; until
- * the new one is up, the place isn't written, so a teammate's edit shown
- * meanwhile keeps it rather than stopping its upload.
+ * follow it. One that was up comes back if the new one isn't kept. Until
+ * the new one is up, the place isn't written: the draft leaves the picture
+ * out meanwhile, and a teammate's edit shown meanwhile keeps the place
+ * rather than stopping its upload.
  */
 function putImages(
   editor: Editor,
@@ -210,8 +211,14 @@ function pickImages(multiple: boolean): Promise<File[]> {
 /** Fills the place waiting for this id with what's picked, wherever it is by then. */
 async function pickInto(editor: Editor, id: string, options: ImageOptions) {
   const files = await pickImages(true);
-  const pos = editor.isDestroyed ? undefined : findUpload(editor.state.doc, id);
-  if (pos !== undefined) {
+  if (editor.isDestroyed) {
+    return;
+  }
+  const pos = findUpload(editor.state.doc, id);
+  if (pos === undefined) {
+    // No place could be made where the "/" was: what's picked goes in anyway.
+    insertImages(editor, files, options);
+  } else {
     putImages(editor, pos, files, options);
   }
 }
@@ -228,6 +235,8 @@ export function imageCommand(options: ImageOptions): BlockCommand {
     keywords: ["image", "picture", "photo", "upload", "img"],
     label: "Image",
     run: (chain, editor) => {
+      // An id no upload has: it only names the place, to find it once
+      // something's picked.
       const id = newId();
       // Opened now, while the key press or click still lets the page open it.
       pickInto(editor, id, options);
@@ -245,13 +254,8 @@ export function imageCommand(options: ImageOptions): BlockCommand {
   };
 }
 
-/** On to a line after the picture: the empty one already there, or a new one. */
-function newLineAfter(editor: Editor, pos: number) {
-  const node = editor.state.doc.nodeAt(pos);
-  if (!node) {
-    return;
-  }
-  const end = pos + node.nodeSize;
+/** On to a line at `end`, after a picture: the empty one already there, or a new one. */
+function newLineAt(editor: Editor, end: number) {
   const next = editor.state.doc.resolve(end).nodeAfter;
   const blank = next?.type.name === "paragraph" && next.content.size === 0;
   const chain = editor.chain().focus();
@@ -261,15 +265,10 @@ function newLineAfter(editor: Editor, pos: number) {
     .run();
 }
 
-/** On to what follows the picture, or a new line when nothing does. */
-function moveAfter(editor: Editor, pos: number) {
-  const node = editor.state.doc.nodeAt(pos);
-  if (!node) {
-    return;
-  }
-  const end = pos + node.nodeSize;
+/** On to what follows a picture ending at `end`, or a new line when nothing does. */
+function moveTo(editor: Editor, end: number) {
   if (!editor.state.doc.resolve(end).nodeAfter) {
-    newLineAfter(editor, pos);
+    newLineAt(editor, end);
     return;
   }
   editor
@@ -298,18 +297,23 @@ interface AltTextHandle {
 function AltText({
   alt,
   shown,
+  after,
   onChange,
   ref,
 }: {
   alt: string;
   /** Always shown, like while the picture is selected. */
   shown: boolean;
+  /** What to write once it's done: the caption. */
+  after: RefObject<HTMLElement | null>;
   onChange: (alt: string) => void;
   ref: Ref<AltTextHandle>;
 }) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(alt);
+  // Closed with Enter or Done, rather than by leaving it.
+  const finished = useRef(false);
   useImperativeHandle(
     ref,
     () => ({
@@ -328,6 +332,7 @@ function AltText({
   };
   const done = () => {
     commit();
+    finished.current = true;
     setOpen(false);
   };
   return (
@@ -357,7 +362,15 @@ function AltText({
       >
         {alt ? "ALT" : "+ ALT"}
       </PopoverTrigger>
-      <PopoverContent align="start" className="flex w-80 flex-col gap-2">
+      <PopoverContent
+        align="start"
+        className="flex w-80 flex-col gap-2"
+        finalFocus={() => {
+          const onward = finished.current;
+          finished.current = false;
+          return (onward && after.current) || true;
+        }}
+      >
         <Label htmlFor={id}>Alt text</Label>
         <Textarea
           // oxlint-disable-next-line jsx-a11y/no-autofocus -- opened to type it
@@ -388,13 +401,22 @@ function AltText({
 /** Replacing and removing the picture, from its other corner. */
 function ImageActions({
   shown,
+  up,
+  uploading,
+  replacing,
   onReplace,
+  onCancel,
   onRemove,
 }: {
   /** Always shown, like while the picture is selected. */
   shown: boolean;
-  /** Without it, there's nothing to replace yet. */
-  onReplace?: () => void;
+  /** It has a picture, to replace. */
+  up: boolean;
+  uploading: boolean;
+  /** It's replacing a picture, which canceling brings back. */
+  replacing: boolean;
+  onReplace: () => void;
+  onCancel: () => void;
   onRemove: () => void;
 }) {
   return (
@@ -405,10 +427,16 @@ function ImageActions({
         !shown && "opacity-0"
       )}
     >
-      {onReplace && (
+      {up && !uploading && (
         <Button onClick={onReplace} size="xs" variant="outline">
           <ImageUpIcon />
           Replace
+        </Button>
+      )}
+      {uploading && replacing && (
+        <Button onClick={onCancel} size="xs" variant="outline">
+          <Undo2Icon />
+          Cancel
         </Button>
       )}
       <IconButton
@@ -441,7 +469,9 @@ function UploadState({
   if (error) {
     return (
       <div className="bg-background/85 absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg p-4 text-center backdrop-blur-sm">
-        <p className="text-destructive text-sm">{error}</p>
+        <p className="text-destructive text-sm" role="alert">
+          {error}
+        </p>
         <div className="flex gap-2">
           <Button onClick={onRetry} size="sm" variant="outline">
             <RotateCwIcon />
@@ -458,6 +488,12 @@ function UploadState({
   const percent = Math.round(progress * 100);
   return (
     <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white tabular-nums backdrop-blur-md">
+      <progress
+        aria-label="Uploading picture"
+        className="sr-only"
+        max={100}
+        value={percent}
+      />
       <div
         aria-hidden
         className="h-1 grow overflow-hidden rounded-full bg-white/25"
@@ -534,25 +570,39 @@ function Caption({
   editor,
   getPos,
   onChange,
+  ref,
 }: {
   caption: string;
   editor: Editor;
   getPos: () => number | undefined;
   onChange: (caption: string) => void;
+  ref: Ref<HTMLInputElement>;
 }) {
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     const pos = getPos();
-    if (pos === undefined || event.nativeEvent.isComposing) {
+    const node = pos === undefined ? null : editor.state.doc.nodeAt(pos);
+    const modified =
+      event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+    if (
+      !node ||
+      pos === undefined ||
+      modified ||
+      event.nativeEvent.isComposing
+    ) {
       return;
     }
-    // On to the text after the picture, or up to the picture itself.
+    // On to the text after the picture, or back to the picture itself.
+    const end = pos + node.nodeSize;
     if (event.key === "Enter") {
       event.preventDefault();
-      newLineAfter(editor, pos);
+      newLineAt(editor, end);
     } else if (event.key === "ArrowDown") {
       event.preventDefault();
-      moveAfter(editor, pos);
-    } else if (event.key === "ArrowUp") {
+      moveTo(editor, end);
+    } else if (
+      event.key === "ArrowUp" ||
+      (event.key === "Backspace" && !caption)
+    ) {
       event.preventDefault();
       editor.chain().focus().setNodeSelection(pos).run();
     }
@@ -564,6 +614,7 @@ function Caption({
       onChange={(event) => onChange(event.target.value)}
       onKeyDown={onKeyDown}
       placeholder="Add a caption…"
+      ref={ref}
       value={caption}
     />
   );
@@ -588,7 +639,6 @@ function ImageView({
   getPos,
   selected,
   updateAttributes,
-  deleteNode,
 }: ReactNodeViewProps) {
   const options = extension.options as ImageOptions;
   const { uploadId, previous, alt, caption } = readImage(node);
@@ -596,6 +646,7 @@ function ImageView({
   const src: string | undefined = node.attrs.src ?? upload?.preview;
   const editable = editor.isEditable;
   const altText = useRef<AltTextHandle>(null);
+  const captionInput = useRef<HTMLInputElement>(null);
   // A picture just added, or put in place of another, asks for its alt text, once.
   const ask = upload?.ask ?? false;
   useEffect(() => {
@@ -611,6 +662,20 @@ function ImageView({
     if (pos !== undefined) {
       putImages(editor, pos, files, options);
     }
+  };
+  // Out of the text, leaving the cursor where it was rather than nowhere.
+  const remove = () => {
+    const pos = getPos();
+    if (pos !== undefined) {
+      editor.chain().focus().setNodeSelection(pos).deleteSelection().run();
+    }
+  };
+  // The new picture isn't kept: the one it was replacing comes back.
+  const restore = () => {
+    if (uploadId) {
+      cancelImageUpload(uploadId);
+    }
+    updateAttributes({ previous: null, src: previous, upload: null });
   };
 
   return (
@@ -635,18 +700,7 @@ function ImageView({
         {upload && (
           <UploadState
             error={upload.error}
-            onRemove={() => {
-              cancelImageUpload(upload.id);
-              if (previous) {
-                updateAttributes({
-                  previous: null,
-                  src: previous,
-                  upload: null,
-                });
-              } else {
-                deleteNode();
-              }
-            }}
+            onRemove={previous ? restore : remove}
             onRetry={() => retryImageUpload(upload.id)}
             progress={upload.progress}
             replacing={previous !== null}
@@ -655,16 +709,21 @@ function ImageView({
         {editable && src && (
           <AltText
             alt={alt}
+            after={captionInput}
             onChange={(next) => updateAttributes({ alt: next })}
             ref={altText}
             shown={selected}
           />
         )}
-        {editable && !upload && (
+        {editable && !upload?.error && (
           <ImageActions
-            onRemove={deleteNode}
-            onReplace={src ? () => pick(false) : undefined}
+            onCancel={restore}
+            onRemove={remove}
+            onReplace={() => pick(false)}
+            replacing={previous !== null}
             shown={selected}
+            up={Boolean(node.attrs.src)}
+            uploading={upload !== undefined}
           />
         )}
       </div>
@@ -674,6 +733,7 @@ function ImageView({
           editor={editor}
           getPos={getPos}
           onChange={(next) => updateAttributes({ title: next })}
+          ref={captionInput}
         />
       ) : (
         caption && <figcaption>{caption}</figcaption>
@@ -686,8 +746,9 @@ function ImageView({
  * The article's picture as the editor draws it: waiting to be chosen,
  * uploading in its place, or up, with its alt text and caption edited on it.
  * Pictures pasted or dropped into the text upload to the website's media
- * server; dropped on an empty one, or pasted over a selected one, they take
- * its place.
+ * server; dropped on an empty one, or pasted while it's selected, they fill
+ * it. One whose replacement was lost, as by undoing and redoing it, gets its
+ * old picture back.
  */
 export const EditableImage = ArticleImage.extend<ImageOptions>({
   addAttributes() {
@@ -706,6 +767,31 @@ export const EditableImage = ArticleImage.extend<ImageOptions>({
     const { editor, options } = this;
     return [
       new Plugin({
+        // A replacement lost without being kept or canceled, as by undoing
+        // and redoing it, gives its picture back.
+        appendTransaction: (transactions, _before, state) => {
+          if (!transactions.some((tr) => tr.docChanged)) {
+            return null;
+          }
+          const { tr } = state;
+          state.doc.descendants((node, pos) => {
+            const { previous, src, upload } = node.attrs;
+            if (
+              isImage(node) &&
+              !src &&
+              typeof previous === "string" &&
+              !hasImageUpload(upload)
+            ) {
+              tr.setNodeMarkup(pos, undefined, {
+                ...node.attrs,
+                previous: null,
+                src: previous,
+                upload: null,
+              });
+            }
+          });
+          return tr.docChanged ? tr.setMeta("addToHistory", false) : null;
+        },
         props: {
           handleDrop: (view, event, _slice, moved) => {
             const files = moved ? [] : imageFiles(event.dataTransfer);
@@ -731,15 +817,22 @@ export const EditableImage = ArticleImage.extend<ImageOptions>({
             if (files.length === 0) {
               return false;
             }
+            // An empty picture selected takes them; one with a picture
+            // keeps it, with them after it.
             const { selection } = view.state;
-            if (
-              selection instanceof NodeSelection &&
-              isImage(selection.node) &&
-              !hasImageUpload(selection.node.attrs.upload)
-            ) {
+            const picture =
+              selection instanceof NodeSelection && isImage(selection.node)
+                ? selection.node
+                : null;
+            if (picture && isEmpty(picture)) {
               putImages(editor, selection.from, files, options);
             } else {
-              insertImages(editor, files, options);
+              insertImages(
+                editor,
+                files,
+                options,
+                picture ? selection.to : undefined
+              );
             }
             return true;
           },
