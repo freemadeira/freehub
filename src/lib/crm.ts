@@ -13,6 +13,7 @@ import {
   isDeleted,
   isPubkey,
   latestVersions,
+  parseComment,
 } from "@/lib/model";
 import type { Color } from "@/lib/palette";
 import { parseColor } from "@/lib/palette";
@@ -86,6 +87,7 @@ export const RESERVED_TABLE_SLUGS: readonly string[] = [
   "drive",
   "catalogs",
   "blog",
+  "branding",
 ];
 /** Every table has exactly one title field, always first. */
 export const TITLE_FIELD = "title";
@@ -864,11 +866,7 @@ export function parseAssignment(event: NostrEvent): Assignment | undefined {
 
 export function parseActivity(event: NostrEvent): Activity {
   return {
-    author: event.pubkey,
-    content: event.content,
-    createdAt: event.created_at,
-    event,
-    id: event.id,
+    ...parseComment(event),
     type:
       ACTIVITY_TYPES.find(({ id }) => id === getTagValue(event, "activity"))
         ?.id ?? "note",

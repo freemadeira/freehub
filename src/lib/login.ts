@@ -20,6 +20,7 @@ import {
   DOC_PAGE_KIND,
   DRIVE_FILE_KIND,
   DRIVE_FOLDER_KIND,
+  EDIT_KIND,
   POST_DRAFT_KIND,
   POST_KIND,
   PROJECT_KIND,
@@ -47,6 +48,7 @@ const PERMISSIONS = [
     POST_DRAFT_KIND,
     APP_DATA_KIND,
     COMMENT_KIND,
+    EDIT_KIND,
     REACTION_KIND,
     5,
     // Blossom's authorization for uploading and deleting files.
@@ -101,10 +103,29 @@ export async function loginWithExtension(): Promise<void> {
   }
 }
 
+const PUBKEY_RETRY = 5000;
+
+// Amber only starts listening on its new per-connection key after approving a
+// nostrconnect:// link, so a get_public_key sent right after the connect reply
+// can be lost. Ask again every few seconds until one gets through.
+function askForPubkey(signer: NostrConnectSigner): Promise<string> {
+  const { promise, resolve } = Promise.withResolvers<string>();
+  const ask = async () => {
+    try {
+      resolve(await signer.getPublicKey());
+    } catch {
+      // A lost request is retried by the timer; the overall timeout ends it.
+    }
+  };
+  const timer = setInterval(ask, PUBKEY_RETRY);
+  void ask();
+  return promise.finally(() => clearInterval(timer));
+}
+
 async function pubkeyOrClose(signer: NostrConnectSigner): Promise<string> {
   try {
     return await withTimeout(
-      signer.getPublicKey(),
+      askForPubkey(signer),
       CONNECT_TIMEOUT,
       "Your signer didn’t share your public key."
     );

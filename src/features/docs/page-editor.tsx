@@ -21,13 +21,22 @@ import type {
   BlockType,
   HeadingLevel,
 } from "@/components/markdown-editor/blocks";
-import { BLOCK_TYPES, INSERTS } from "@/components/markdown-editor/blocks";
+import {
+  BLOCK_TYPES,
+  INSERTS,
+  PULL_QUOTE,
+} from "@/components/markdown-editor/blocks";
 import { MarkdownClipboard } from "@/components/markdown-editor/clipboard";
 import type { MarkdownDialect } from "@/components/markdown-editor/content";
 import {
-  CONTENT,
   CONTENT_MARKDOWN,
+  contentWith,
 } from "@/components/markdown-editor/content";
+import {
+  ContentImage,
+  IMAGE_COMMAND,
+  ImageUploads,
+} from "@/components/markdown-editor/content-image";
 import {
   MentionCommand,
   MentionMenu,
@@ -67,11 +76,14 @@ export interface PageSchema {
   headings: readonly HeadingLevel[];
 }
 
-/** A doc page: what descriptions hold, with links to the app opening in place. */
+/**
+ * A doc page: what descriptions hold, with links to the app opening in place
+ * and images uploaded straight into the text.
+ */
 export const DOC_PAGE: PageSchema = {
-  extensions: [...CONTENT, InternalLinks],
+  extensions: [...contentWith(ContentImage), ImageUploads, InternalLinks],
   headings: [1, 2, 3],
-  inserts: INSERTS,
+  inserts: [...INSERTS, IMAGE_COMMAND],
   markdown: CONTENT_MARKDOWN,
   types: BLOCK_TYPES,
 };
@@ -130,6 +142,9 @@ function placeholder({
 }) {
   if (node.type.name === "heading") {
     return `Heading ${node.attrs.level}`;
+  }
+  if (node.type.name === PULL_QUOTE.id) {
+    return PULL_QUOTE.label;
   }
   const atTop = editor.state.doc.resolve(pos).parent.type.name === "doc";
   return node.type.name === "paragraph" && atTop ? PROMPT : "";
@@ -205,7 +220,11 @@ export function PageEditor({
   });
 
   useEffect(() => {
-    slash.setCommands([...schema.types, ...schema.inserts, ...commands]);
+    slash.setCommands(
+      [...schema.types, ...schema.inserts, ...commands].filter(
+        (command) => !command.hidden?.()
+      )
+    );
   }, [slash, schema, commands]);
 
   // Starts keeping the text and the relays in step, once the editor is up.

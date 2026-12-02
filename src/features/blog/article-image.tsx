@@ -8,7 +8,6 @@ import {
   ImageIcon,
   ImagePlusIcon,
   ImageUpIcon,
-  RotateCwIcon,
   Trash2Icon,
   Undo2Icon,
 } from "lucide-react";
@@ -18,6 +17,7 @@ import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { IconButton } from "@/components/icon-button";
 import { ArticleImage } from "@/components/markdown-editor/article";
 import type { BlockCommand } from "@/components/markdown-editor/blocks";
+import { UploadState } from "@/components/markdown-editor/upload-state";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import type { WebsiteConfig } from "@/config";
+import { MAX_IMAGE_BYTES, uploadImage } from "@/lib/blog-actions";
 import {
   cancelImageUpload,
   hasImageUpload,
@@ -34,8 +35,7 @@ import {
   retryImageUpload,
   startImageUpload,
   useImageUpload,
-} from "@/features/blog/image-uploads";
-import { MAX_IMAGE_BYTES } from "@/lib/blog-actions";
+} from "@/lib/image-uploads";
 import { newId } from "@/lib/model";
 
 /** Where an article's pictures go. */
@@ -119,8 +119,14 @@ function startUpload(
   website: Pick<WebsiteConfig, "media">,
   ask: boolean
 ): string {
-  return startImageUpload(file, website, { ask }, (image, id) =>
-    finish(editor, id, image.url)
+  return startImageUpload(
+    file,
+    async (picked, progress) => {
+      const image = await uploadImage(picked, website, progress);
+      return image.url;
+    },
+    { ask },
+    (url, id) => finish(editor, id, url)
   );
 }
 
@@ -447,63 +453,6 @@ function ImageActions({
       >
         <Trash2Icon />
       </IconButton>
-    </div>
-  );
-}
-
-/** How far a picture got on its way to the media server, or why it stopped. */
-function UploadState({
-  progress,
-  error,
-  replacing,
-  onRetry,
-  onRemove,
-}: {
-  progress: number;
-  error?: string;
-  /** It replaces a picture that's up, which removing it brings back. */
-  replacing: boolean;
-  onRetry: () => void;
-  onRemove: () => void;
-}) {
-  if (error) {
-    return (
-      <div className="bg-background/85 absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-lg p-4 text-center backdrop-blur-sm">
-        <p className="text-destructive text-sm" role="alert">
-          {error}
-        </p>
-        <div className="flex gap-2">
-          <Button onClick={onRetry} size="sm" variant="outline">
-            <RotateCwIcon />
-            Try again
-          </Button>
-          <Button onClick={onRemove} size="sm" variant="ghost">
-            {replacing ? <Undo2Icon /> : <Trash2Icon />}
-            {replacing ? "Keep the old one" : "Remove"}
-          </Button>
-        </div>
-      </div>
-    );
-  }
-  const percent = Math.round(progress * 100);
-  return (
-    <div className="absolute inset-x-3 bottom-3 flex items-center gap-2 rounded-full bg-black/55 px-3 py-1.5 text-xs font-medium text-white tabular-nums backdrop-blur-md">
-      <progress
-        aria-label="Uploading picture"
-        className="sr-only"
-        max={100}
-        value={percent}
-      />
-      <div
-        aria-hidden
-        className="h-1 grow overflow-hidden rounded-full bg-white/25"
-      >
-        <div
-          className="h-full rounded-full bg-white transition-[width] duration-200 ease-out"
-          style={{ width: `${percent}%` }}
-        />
-      </div>
-      {percent < 100 ? `${percent}%` : "Saving…"}
     </div>
   );
 }
