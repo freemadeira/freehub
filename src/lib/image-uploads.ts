@@ -127,6 +127,11 @@ export function cancelImageUpload(id: string): void {
   forget(id);
 }
 
+/** Whether an upload is going or failed: one that's done, canceled or lost has none. */
+export function hasImageUpload(id: unknown): boolean {
+  return typeof id === "string" && uploads.has(id);
+}
+
 /** Its alt text was asked for: don't ask again when it shows anew. */
 export function markAsked(id: string): void {
   patch(id, { ask: false });
