@@ -9,6 +9,7 @@ import {
   NewspaperIcon,
   SquareKanbanIcon,
   SwatchBookIcon,
+  TicketIcon,
 } from "lucide-react";
 
 import { usePlaces } from "@/components/app-link";
@@ -27,6 +28,7 @@ import { INBOX_PATH } from "@/features/inbox/inbox-page";
 import { MAP_PATH } from "@/features/map/map-path";
 import type { SearchItem } from "@/features/search/search-item";
 import { ICON } from "@/features/search/search-item";
+import { ticketsPath } from "@/features/tickets/tickets-context";
 import { websiteOf } from "@/lib/blog-actions";
 import type { Board } from "@/lib/model";
 import { tablePath } from "@/lib/paths";
@@ -34,6 +36,7 @@ import type { Project } from "@/lib/project";
 import { inProject, outsideProjects } from "@/lib/project";
 import { matchScore } from "@/lib/search";
 import { SHORTCUTS } from "@/lib/shortcuts";
+import { ticketsSiteOf } from "@/lib/ticket-actions";
 
 function boardItem(board: Board, boards: Board[], where?: string): SearchItem {
   return {
@@ -150,6 +153,18 @@ export function usePlaceItems(): SearchItem[] {
         keywords: "posts articles website news",
         project: address,
         title: "Blog",
+      });
+    }
+    const ticketsSite = ticketsSiteOf(project);
+    if (ticketsSite) {
+      items.push({
+        context: `${ticketsSite.name} · ${where}`,
+        href: ticketsPath(project),
+        icon: <TicketIcon className={ICON} />,
+        key: `tickets:${address}`,
+        keywords: "events conference sell sales add-ons",
+        project: address,
+        title: "Tickets",
       });
     }
     if (drive) {

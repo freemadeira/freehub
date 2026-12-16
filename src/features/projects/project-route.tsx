@@ -42,9 +42,19 @@ import {
 } from "@/features/drive/drive-context";
 import { DriveRoute } from "@/features/drive/drive-page";
 import { ProjectPage } from "@/features/projects/project-page";
+import { EventView } from "@/features/tickets/event-view";
+import {
+  eventName,
+  eventPath,
+  parseEventParam,
+  TICKETS_SEGMENT,
+  ticketsPath,
+} from "@/features/tickets/tickets-context";
+import { TicketsPage } from "@/features/tickets/tickets-page";
 import { useBlog } from "@/hooks/use-blog";
 import { useProjectContent } from "@/hooks/use-project-content";
 import { useSources } from "@/hooks/use-sources";
+import { useTickets } from "@/hooks/use-tickets";
 import { useVisit } from "@/hooks/use-visit";
 import { websiteOf } from "@/lib/blog-actions";
 import { hasBlossom } from "@/lib/blossom";
@@ -57,6 +67,7 @@ import { EMPTY_DOCS } from "@/lib/docs";
 import type { Board } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import type { PlaceKind } from "@/lib/search";
+import { ticketsSiteOf } from "@/lib/ticket-actions";
 
 /** The place a link in the project opens, for the places the user opened lately. */
 function usePlaceAt(
@@ -89,6 +100,10 @@ function usePlaceAt(
     }
     case BLOG_SEGMENT: {
       return inside("post", param && parsePostParam(param));
+    }
+    case TICKETS_SEGMENT: {
+      // Events aren't among the places opened lately.
+      return undefined;
     }
     default: {
       if (param) {
@@ -313,6 +328,77 @@ function BlogView({ project, website, postParam, pubkey }: BlogViewProps) {
   );
 }
 
+interface TicketsViewProps {
+  project: Project;
+  website: WebsiteConfig;
+  /** The event part of the link: its name, then its id. */
+  eventParam?: string;
+  pubkey: string;
+}
+
+function TicketsView({
+  project,
+  website,
+  eventParam,
+  pubkey,
+}: TicketsViewProps) {
+  const [, navigate] = useLocation();
+  const { tickets, loaded } = useTickets(project);
+  const id = eventParam ? parseEventParam(eventParam) : undefined;
+  const event = id ? tickets.byId.get(id) : undefined;
+  const path = event
+    ? eventPath(project, event, eventName(event, website))
+    : undefined;
+  // The link follows the name as it changes; any name before the id still opens the event.
+  useEffect(() => {
+    if (path && eventParam && !path.endsWith(`/${eventParam}`)) {
+      navigate(path, { replace: true });
+    }
+  }, [navigate, eventParam, path]);
+
+  if (!eventParam) {
+    return (
+      <TicketsPage
+        loaded={loaded}
+        project={project}
+        pubkey={pubkey}
+        tickets={tickets}
+        website={website}
+      />
+    );
+  }
+  if (event) {
+    return (
+      <EventView
+        event={event}
+        key={event.id}
+        project={project}
+        pubkey={pubkey}
+        website={website}
+      />
+    );
+  }
+  return (
+    <>
+      <TopBar
+        crumbs={[
+          { href: `/p/${project.slug}`, label: project.title },
+          { href: ticketsPath(project), label: "Tickets" },
+        ]}
+      />
+      {loaded ? (
+        <NotFound
+          href={ticketsPath(project)}
+          label="Tickets"
+          title="Event not found"
+        />
+      ) : (
+        <Loading />
+      )}
+    </>
+  );
+}
+
 interface ProjectRouteProps extends Omit<
   ProjectViewProps,
   "project" | "docs" | "catalogs" | "brands"
@@ -435,6 +521,21 @@ export function ProjectRoute({
       <BlogView
         key={project.address}
         postParam={props.recordId}
+        project={project}
+        pubkey={props.pubkey}
+        website={website}
+      />
+    ) : (
+      <Redirect replace to={`/p/${project.slug}`} />
+    );
+  }
+  if (project && segment === TICKETS_SEGMENT) {
+    // Only projects a website lists in config.json with tickets on sell them.
+    const website = ticketsSiteOf(project);
+    return website ? (
+      <TicketsView
+        eventParam={props.recordId}
+        key={project.address}
         project={project}
         pubkey={props.pubkey}
         website={website}
