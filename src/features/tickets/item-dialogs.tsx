@@ -29,6 +29,7 @@ import {
   CountInput,
   DateTimeInput,
   Field,
+  focusFirstProblem,
   PriceInput,
   Problem,
   RateInput,
@@ -174,6 +175,7 @@ function BasicsFields({
         <TranslatedText
           autoFocus
           id={`${idPrefix}-name`}
+          invalid={checked && problems.name !== undefined}
           locales={website.locales}
           onChange={(name) => onChange({ ...basics, name })}
           value={basics.name}
@@ -301,7 +303,7 @@ export function toggled(
 }
 
 /** What deleting a ticket or an add-on asks first, over its dialog, so going back keeps what's typed. */
-export interface Deleting {
+interface Deleting {
   label: string;
   title: string;
   description: string;
@@ -359,8 +361,21 @@ export function ItemFooter({
 }
 
 /** What deleting says about orders: only once the event's been on sale. */
-export function ordersNote(published: boolean): string {
+function ordersNote(published: boolean): string {
   return published ? " Orders the website already took keep it." : "";
+}
+
+/** What deleting says about the questions and vouchers that name the item, which lose it. */
+function namedNote(fields: EventFields, id: string, main: string): string {
+  const names = [
+    ...fields.questions
+      .filter((question) => question.items.includes(id))
+      .map((question) => textIn(question.label, main) || "Untitled question"),
+    ...fields.vouchers
+      .filter((voucher) => voucher.tickets.includes(id))
+      .map((voucher) => voucher.name.trim() || "Untitled vouchers"),
+  ];
+  return names.length > 0 ? ` It comes off ${names.join(", ")}.` : "";
 }
 
 /** A switch with what it does beside it, and a word on what that means. */
@@ -400,14 +415,12 @@ interface TicketFormProps {
 }
 
 /** What the limits per order say under them: what's wrong, or what they mean. */
-function limitsHint(
-  min: number | undefined,
-  max: number | undefined
-): ReactNode {
-  if (min !== undefined && max !== undefined && min > max) {
-    return <Problem>The fewest can’t be more than the most.</Problem>;
-  }
-  return "How many of it one order can have.";
+function limitsHint(wrong: boolean): ReactNode {
+  return wrong ? (
+    <Problem>The fewest can’t be more than the most.</Problem>
+  ) : (
+    "How many of it one order can have."
+  );
 }
 
 function TicketForm({
@@ -434,17 +447,21 @@ function TicketForm({
   const [paused, setPaused] = useState(ticket.paused);
   const [voucherOnly, setVoucherOnly] = useState(ticket.voucherOnly);
   const [checked, setChecked] = useState(false);
+  // Checked once focus leaves them, not while the second digit is still to come.
+  const [limited, setLimited] = useState(false);
   const problems = basicsProblems(basics, fields, main);
   const backwards = Boolean(saleStart && saleEnd && saleEnd <= saleStart);
   const min = readCount(fewest);
   const max = readCount(most);
   const tooFew = min !== undefined && max !== undefined && min > max;
+  const limitsWrong = (checked || limited) && tooFew;
   const name = textIn(ticket.name, main);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setChecked(true);
     if (!basicsReady(problems) || backwards || tooFew) {
+      focusFirstProblem(event.currentTarget as HTMLFormElement);
       return;
     }
     onSave({
@@ -483,12 +500,17 @@ function TicketForm({
         problems={problems}
         website={website}
       >
-        <Field hint={limitsHint(min, max)} id={`${id}-min`} label="Per order">
+        <Field
+          hint={limitsHint(limitsWrong)}
+          id={`${id}-min`}
+          label="Per order"
+        >
           <div className="flex items-center gap-2">
             <CountInput
               ariaLabel="Fewest per order"
               id={`${id}-min`}
-              invalid={tooFew}
+              invalid={limitsWrong}
+              onBlur={() => setLimited(true)}
               onChange={setFewest}
               placeholder="1"
               value={fewest}
@@ -496,7 +518,8 @@ function TicketForm({
             <span className="text-muted-foreground text-sm">to</span>
             <CountInput
               ariaLabel="Most per order"
-              invalid={tooFew}
+              invalid={limitsWrong}
+              onBlur={() => setLimited(true)}
               onChange={setMost}
               value={most}
             />
@@ -539,7 +562,7 @@ function TicketForm({
       <div className="flex flex-col">
         <SwitchRow
           checked={paused}
-          hint="Buyers see it, but can’t buy it until you switch this off."
+          hint="Once published, buyers see it but can’t buy it, until you switch this off and update."
           label="Paused"
           onChange={setPaused}
         />
@@ -566,7 +589,7 @@ function TicketForm({
           isNew
             ? undefined
             : {
-                description: `Buyers can’t pick it any more once you publish.${ordersNote(published)}`,
+                description: `Buyers can’t pick it any more once you publish.${namedNote(fields, ticket.id, main)}${ordersNote(published)}`,
                 label: "Delete ticket",
                 onDelete,
                 title: `Delete ${name || "this ticket"}?`,
@@ -636,6 +659,7 @@ function AddonForm({
     event.preventDefault();
     setChecked(true);
     if (!basicsReady(problems) || most === undefined || tooMany) {
+      focusFirstProblem(event.currentTarget as HTMLFormElement);
       return;
     }
     onSave(
@@ -709,7 +733,7 @@ function AddonForm({
           isNew
             ? undefined
             : {
-                description: `No ticket offers it any more.${ordersNote(published)}`,
+                description: `No ticket offers it any more.${namedNote(fields, addon.id, main)}${ordersNote(published)}`,
                 label: "Delete add-on",
                 onDelete,
                 title: `Delete ${name || "this add-on"}?`,

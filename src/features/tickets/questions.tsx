@@ -35,6 +35,7 @@ import {
 } from "@/features/tickets/item-list";
 import {
   Field,
+  focusFirstProblem,
   Problem,
   TranslatedText,
 } from "@/features/tickets/ticket-fields";
@@ -69,12 +70,25 @@ const TYPE_NAMES: Record<QuestionType, string> = {
   "yes-no": "Yes or no",
 };
 
-/** The tickets and add-ons a question is asked for, in the event's order. */
+/** The tickets and add-ons a question is asked for, in the event's order, as short as reads clearly. */
 function askedFor(
   fields: EventFields,
   question: Question,
   locales: readonly string[]
-): string {
+): string[] {
+  const asked = (id: string) => question.items.includes(id);
+  if (
+    fields.tickets.length > 1 &&
+    fields.tickets.every((ticket) => asked(ticket.id))
+  ) {
+    const addons = fields.addons.filter((addon) => asked(addon.id));
+    if (addons.length === 0) {
+      return ["For every ticket"];
+    }
+    if (addons.length === fields.addons.length && addons.length > 1) {
+      return ["For every ticket and add-on"];
+    }
+  }
   const items = [
     ...fields.tickets.map((ticket) => ({
       id: ticket.id,
@@ -84,10 +98,10 @@ function askedFor(
       id: addon.id,
       name: firstText(addon.name, locales) || "Untitled add-on",
     })),
-  ].filter((item) => question.items.includes(item.id));
+  ].filter((item) => asked(item.id));
   return items.length > 0
-    ? `For ${items.map((item) => item.name).join(", ")}`
-    : "Not asked yet";
+    ? [`For ${items.map((item) => item.name).join(", ")}`]
+    : [];
 }
 
 function questionDetails(
@@ -102,8 +116,13 @@ function questionDetails(
   return [
     kind,
     question.required ? "Required" : "Optional",
-    askedFor(fields, question, locales),
+    ...askedFor(fields, question, locales),
   ];
+}
+
+/** Whether an answer has anything written in it, in any language. */
+function isWritten(option: QuestionOption): boolean {
+  return Object.values(option.label).some((text) => text.trim());
 }
 
 interface Problems {
@@ -112,17 +131,33 @@ interface Problems {
   items?: string;
 }
 
+/** What a question's row says stops the event being published, if anything. */
+function rowProblem(question: Question, main: string): string | undefined {
+  if (question.items.length === 0) {
+    return "Not asked for anything";
+  }
+  if (question.type !== "choice") {
+    return undefined;
+  }
+  return question.options.length < 2 ||
+    question.options.some((option) => !textIn(option.label, main))
+    ? "Answers to finish"
+    : undefined;
+}
+
 function questionProblems(
   question: Pick<Question, "label" | "type" | "options" | "items">,
   main: string
 ): Problems {
   const language = languageName(main);
+  // Answers left empty are dropped on saving, so they're no problem.
+  const written = question.options.filter(isWritten);
   let options: string | undefined;
-  if (question.type === "choice" && question.options.length < 2) {
+  if (question.type === "choice" && written.length < 2) {
     options = "Add at least two answers.";
   } else if (
     question.type === "choice" &&
-    question.options.some((option) => !textIn(option.label, main))
+    written.some((option) => !textIn(option.label, main))
   ) {
     options = `Write every answer in ${language}.`;
   }
@@ -151,6 +186,9 @@ function AnswersField({
   onChange: (options: QuestionOption[]) => void;
 }) {
   const id = useId();
+  const [main = ""] = website.locales;
+  // Only an answer just added takes focus, not those there already.
+  const [added, setAdded] = useState<string>();
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={`${id}-0`}>Answers</Label>
@@ -158,8 +196,10 @@ function AnswersField({
         <div className="flex items-start gap-1" key={option.id}>
           <div className="min-w-0 grow">
             <TranslatedText
-              autoFocus={index > 0 && index === options.length - 1}
+              autoFocus={option.id === added}
               id={`${id}-${index}`}
+              invalid={problem !== undefined && !textIn(option.label, main)}
+              label={`Answer ${index + 1}`}
               locales={website.locales}
               onChange={(label) =>
                 onChange(
@@ -168,6 +208,7 @@ function AnswersField({
                   )
                 )
               }
+              placeholder={`Answer ${index + 1}`}
               value={option.label}
             />
           </div>
@@ -183,7 +224,11 @@ function AnswersField({
       ))}
       <Button
         className="self-start"
-        onClick={() => onChange([...options, newOption()])}
+        onClick={() => {
+          const option = newOption();
+          setAdded(option.id);
+          onChange([...options, option]);
+        }}
         size="sm"
         type="button"
         variant="outline"
@@ -234,17 +279,13 @@ function QuestionForm({
     event.preventDefault();
     setChecked(true);
     if (problems.label || problems.options || problems.items) {
+      focusFirstProblem(event.currentTarget as HTMLFormElement);
       return;
     }
     onSave({
       ...draft,
       // Only a choice keeps its answers; one with none written goes.
-      options:
-        draft.type === "choice"
-          ? draft.options.filter((option) =>
-              Object.values(option.label).some((text) => text.trim())
-            )
-          : [],
+      options: draft.type === "choice" ? draft.options.filter(isWritten) : [],
     });
   };
 
@@ -265,12 +306,13 @@ function QuestionForm({
         <TranslatedText
           autoFocus
           id={`${id}-label`}
+          invalid={shown.label !== undefined}
           locales={website.locales}
           onChange={(label) => change({ label })}
           value={draft.label}
         />
       </Field>
-      <Field id={`${id}-type`} label="Answer">
+      <Field id={`${id}-type`} label="Kind of answer">
         <Select
           items={QUESTION_TYPES.map((value) => ({
             label: TYPE_LABELS[value],
@@ -376,6 +418,7 @@ export function QuestionsSection({
   onSave: (change: (fields: EventFields) => EventFields) => void;
 }) {
   const { locales } = website;
+  const [main = ""] = locales;
   // Kept while the dialog closes, so it doesn't empty as it fades.
   const [editing, setEditing] = useState<{
     question: Question;
@@ -391,7 +434,8 @@ export function QuestionsSection({
   return (
     <Section
       action={
-        editable && (
+        editable &&
+        fields.tickets.length > 0 && (
           <Button
             onClick={() => edit(newQuestion(fields), true)}
             size="sm"
@@ -411,7 +455,7 @@ export function QuestionsSection({
       {fields.questions.length === 0 ? (
         <EmptyList>
           {editable
-            ? "No questions yet. Ask what you need to know, like t-shirt sizes or what people eat at dinner."
+            ? `No questions yet. ${fields.tickets.length > 0 ? "Ask" : "Once there’s a ticket, ask"} what you need to know, like t-shirt sizes or what people eat at dinner.`
             : "No questions yet."}
         </EmptyList>
       ) : (
@@ -434,6 +478,7 @@ export function QuestionsSection({
               name={firstText(question.label, locales)}
               onOpen={editable ? () => edit(question, false) : undefined}
               placeholder="Untitled question"
+              problem={rowProblem(question, main)}
               translation={translationNote(
                 question.label,
                 question.type === "choice"
