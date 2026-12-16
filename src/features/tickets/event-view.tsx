@@ -8,7 +8,7 @@ import {
   TicketIcon,
   Trash2Icon,
 } from "lucide-react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { KeyboardEvent } from "react";
 import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
@@ -47,12 +47,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { WebsiteConfig } from "@/config";
+import { CoverField } from "@/features/tickets/cover-field";
 import { AddonDialog, TicketDialog } from "@/features/tickets/item-dialogs";
+import {
+  EmptyList,
+  ItemRow,
+  SortableItems,
+  translationNote,
+  UNFINISHED,
+} from "@/features/tickets/item-list";
+import { QuestionsSection } from "@/features/tickets/questions";
 import {
   CountInput,
   DateTimeInput,
   Field,
   Problem,
+  RateInput,
   readCount,
   TranslatedText,
 } from "@/features/tickets/ticket-fields";
@@ -70,6 +80,7 @@ import {
   zoneCity,
   zoneLabel,
 } from "@/features/tickets/tickets-context";
+import { VouchersSection } from "@/features/tickets/vouchers";
 import { onLeave } from "@/lib/leaving";
 import { canEdit } from "@/lib/model";
 import type { Project } from "@/lib/project";
@@ -94,13 +105,15 @@ import {
   currentVersion,
   eventStatus,
   firstText,
+  inOrder,
+  isEmail,
   isPrice,
   missingTexts,
   newAddon,
   newTicket,
+  parseRate,
   publishProblem,
   TICKET_CURRENCIES,
-  textIn,
   ticketsOffering,
   withAddon,
   withoutAddon,
@@ -259,9 +272,6 @@ function StatusLine({ event }: { event: TicketedEvent }) {
   );
 }
 
-/** Amber, for what's set but not finished: dark enough to read on the page. */
-const UNFINISHED = "text-amber-700 dark:text-amber-400";
-
 /** Texts written in the main language that another language lacks, if any. */
 function MissingNote({
   fields,
@@ -311,7 +321,11 @@ function PublishBar({
   const [stopping, setStopping] = useState(false);
   const status = eventStatus(event);
   // What has to change first, said beside the button.
-  const fix = publishProblem(fields, website.locales);
+  const fix = publishProblem(
+    fields,
+    website.locales,
+    languageName(website.locales[0] ?? "")
+  );
   const problem =
     fix ?? (status === "published" && !typing ? NOTHING_NEW : undefined);
   const name = eventName(event, website);
@@ -407,7 +421,17 @@ function PublishBar({
 
 /** The fields typed into, kept here until focus leaves them. */
 type Typed = Partial<
-  Pick<EventFields, "title" | "description" | "venue" | "capacity">
+  Pick<
+    EventFields,
+    | "title"
+    | "description"
+    | "venue"
+    | "capacity"
+    | "contact"
+    | "included"
+    | "refundPolicy"
+    | "coverAlt"
+  >
 >;
 
 function DetailsSection({
@@ -465,6 +489,15 @@ function DetailsSection({
             value={fields.description}
           />
         </Field>
+        <CoverField
+          alt={fields.coverAlt}
+          cover={fields.cover}
+          editable={editable}
+          onAlt={(coverAlt) => onType({ coverAlt })}
+          onCover={(cover) => onChange({ cover })}
+          onTyped={onTyped}
+          website={website}
+        />
         <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
           <Field id={`${id}-venue`} label="Venue">
             <Input
@@ -538,107 +571,97 @@ function DetailsSection({
   );
 }
 
-/** A ticket or add-on in a list: its name and what's set about it, opened to edit. */
-function ItemRow({
-  name,
-  placeholder,
-  details,
-  price,
-  priced,
-  translation,
-  onOpen,
+/** What buyers read before they buy, and where they write with questions. */
+function BuyersSection({
+  website,
+  fields,
+  editable,
+  onType,
+  onTyped,
 }: {
-  name: string;
-  placeholder: string;
-  details: string[];
-  price: string;
-  /** Whether its price is one the website can charge. */
-  priced: boolean;
-  /** What isn't translated yet, if anything. */
-  translation?: string;
-  onOpen?: () => void;
+  website: WebsiteConfig;
+  fields: EventFields;
+  editable: boolean;
+  onType: (typed: Typed) => void;
+  onTyped: () => void;
 }) {
-  const body = (
-    <>
-      <span className="flex min-w-0 grow flex-col gap-0.5">
-        <span
-          className={cn(
-            "truncate font-medium",
-            !name && "text-muted-foreground"
-          )}
-        >
-          {name || placeholder}
-        </span>
-        {(details.length > 0 || translation) && (
-          <span className="text-muted-foreground truncate text-xs">
-            {details.join(" · ")}
-            {translation && (
-              <span className={UNFINISHED}>
-                {details.length > 0 && " · "}
-                {translation}
-              </span>
-            )}
-          </span>
-        )}
-      </span>
-      <span
-        className={cn("shrink-0 text-sm font-medium", !priced && UNFINISHED)}
-      >
-        {price}
-      </span>
-    </>
-  );
-  const row = "flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left";
+  const id = useId();
+  const contact = fields.contact.trim();
+  // Checked once focus leaves it, not on every key.
+  const [left, setLeft] = useState(false);
+  const wrong = left && contact !== "" && !isEmail(contact);
   return (
-    <li>
-      {onOpen ? (
-        <button
-          className={cn(
-            row,
-            "hover:bg-foreground/5 focus-visible:ring-ring/50 transition-colors duration-150 outline-none focus-visible:ring-3"
-          )}
-          onClick={onOpen}
-          type="button"
+    <Section title="For buyers">
+      <div className="flex flex-col gap-6">
+        <Field
+          hint="Shown before buying, like talks, lunch and the after-party."
+          id={`${id}-included`}
+          label="What’s included"
         >
-          {body}
-        </button>
-      ) : (
-        <div className={row}>{body}</div>
-      )}
-    </li>
+          <TranslatedText
+            id={`${id}-included`}
+            locales={website.locales}
+            multiline
+            onBlur={onTyped}
+            onChange={(included: Texts) => onType({ included })}
+            placeholder="What a ticket gets you."
+            readOnly={!editable}
+            value={fields.included}
+          />
+        </Field>
+        <Field id={`${id}-refunds`} label="Refund policy">
+          <TranslatedText
+            id={`${id}-refunds`}
+            locales={website.locales}
+            multiline
+            onBlur={onTyped}
+            onChange={(refundPolicy: Texts) => onType({ refundPolicy })}
+            placeholder="Whether and until when buyers get their money back."
+            readOnly={!editable}
+            value={fields.refundPolicy}
+          />
+        </Field>
+        <Field
+          hint={
+            wrong ? (
+              <Problem>That doesn’t look like an email address.</Problem>
+            ) : (
+              "Where buyers write with questions about their tickets."
+            )
+          }
+          id={`${id}-contact`}
+          label="Contact email"
+        >
+          <Input
+            aria-invalid={wrong}
+            autoComplete="off"
+            id={`${id}-contact`}
+            onBlur={() => {
+              setLeft(true);
+              onTyped();
+            }}
+            onChange={(event) => onType({ contact: event.target.value })}
+            placeholder="tickets@example.org"
+            readOnly={!editable}
+            type="email"
+            value={fields.contact}
+          />
+        </Field>
+      </div>
+    </Section>
   );
 }
 
-/** A quiet box for a list with nothing in it yet. */
-function EmptyList({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-muted-foreground bg-muted/60 rounded-2xl px-4 py-6 text-center text-sm">
-      {children}
-    </p>
-  );
-}
-
-/** The languages a text written in the main one isn't in yet. */
-function missingLanguages(texts: Texts, locales: readonly string[]): string[] {
-  const [main = "", ...others] = locales;
-  return textIn(texts, main)
-    ? others.filter((locale) => !textIn(texts, locale))
-    : [];
-}
-
-/** What a ticket or add-on lacks in other languages: its name, or else its description. */
-function translationNote(
-  item: Pick<Ticket, "name" | "description">,
-  locales: readonly string[]
-): string | undefined {
-  const name = missingLanguages(item.name, locales);
-  if (name.length > 0) {
-    return `Not in ${name.map(languageName).join(" or ")}`;
+/** How many of something one order can have, as short as reads clearly. */
+function perOrder(ticket: Ticket): string | undefined {
+  const { minPerOrder: min, maxPerOrder: max } = ticket;
+  if (min !== undefined && max !== undefined) {
+    return min === max ? `${min} per order` : `${min}–${max} per order`;
   }
-  const description = missingLanguages(item.description, locales);
-  return description.length > 0
-    ? `Description not in ${description.map(languageName).join(" or ")}`
-    : undefined;
+  if (max !== undefined) {
+    return `Up to ${max} per order`;
+  }
+  return min === undefined ? undefined : `At least ${min} per order`;
 }
 
 function ticketDetails(
@@ -647,16 +670,29 @@ function ticketDetails(
   locales: readonly string[]
 ): string[] {
   const details: string[] = [];
+  if (ticket.paused) {
+    details.push("Paused");
+  }
+  if (ticket.voucherOnly) {
+    details.push("Only with a voucher");
+  }
   if (ticket.capacity !== undefined) {
     details.push(
       `${ticket.capacity.toLocaleString()} ${ticket.capacity === 1 ? "ticket" : "tickets"}`
     );
+  }
+  const limits = perOrder(ticket);
+  if (limits) {
+    details.push(limits);
   }
   if (ticket.saleStart) {
     details.push(`From ${formatMoment(ticket.saleStart)}`);
   }
   if (ticket.saleEnd) {
     details.push(`Until ${formatMoment(ticket.saleEnd)}`);
+  }
+  if (ticket.vat) {
+    details.push(`VAT ${ticket.vat}%`);
   }
   const addons = addonsOf(fields, ticket).map(
     (addon) => firstText(addon.name, locales) || "Untitled add-on"
@@ -692,6 +728,9 @@ function addonDetails(
   const details = [`Up to ${addon.perTicket} per ticket`];
   if (addon.capacity !== undefined) {
     details.push(`${addon.capacity.toLocaleString()} in all`);
+  }
+  if (addon.vat) {
+    details.push(`VAT ${addon.vat}%`);
   }
   details.push(offerSummary(fields, addon, locales));
   return details;
@@ -804,6 +843,63 @@ function CurrencyDialog({
   );
 }
 
+/** The event's VAT rate, saved once focus leaves it and it reads as one. */
+function VatField({
+  fields,
+  editable,
+  onChange,
+}: {
+  fields: EventFields;
+  editable: boolean;
+  onChange: (change: Partial<EventFields>) => void;
+}) {
+  const id = useId();
+  const [typed, setTyped] = useState<string>();
+  const [wrong, setWrong] = useState(false);
+  const commit = () => {
+    if (typed === undefined) {
+      return;
+    }
+    const value = typed.trim();
+    const vat = value ? parseRate(value) : undefined;
+    if (value && vat === undefined) {
+      setWrong(true);
+      return;
+    }
+    setWrong(false);
+    setTyped(undefined);
+    if (vat !== fields.vat) {
+      onChange({ vat });
+    }
+  };
+  // A rate typed and not saved yet saves when the page goes, too.
+  const flush = useEffectEvent(commit);
+  useEffect(() => () => flush(), []);
+  return (
+    <Field
+      hint={
+        wrong ? (
+          <Problem>Write it like 22 or 5.5.</Problem>
+        ) : (
+          "Included in the prices, for invoices. Tickets and add-ons can have their own."
+        )
+      }
+      id={id}
+      label="VAT"
+    >
+      <RateInput
+        id={id}
+        invalid={wrong}
+        onBlur={commit}
+        onChange={setTyped}
+        placeholder="Not set"
+        readOnly={!editable}
+        value={typed ?? fields.vat ?? ""}
+      />
+    </Field>
+  );
+}
+
 function SalesSection({
   website,
   fields,
@@ -901,6 +997,7 @@ function SalesSection({
               }
             />
           </Field>
+          <VatField editable={editable} fields={fields} onChange={onChange} />
         </div>
       </Section>
       <Section
@@ -927,11 +1024,23 @@ function SalesSection({
               : "No tickets yet."}
           </EmptyList>
         ) : (
-          <ul className="-mx-3 flex flex-col">
-            {fields.tickets.map((ticket) => (
+          <SortableItems
+            editable={editable}
+            group="tickets"
+            items={fields.tickets}
+            label={(ticket) =>
+              firstText(ticket.name, locales) || "untitled ticket"
+            }
+            onMove={(ids) =>
+              onSave((current) => ({
+                ...current,
+                tickets: inOrder(current.tickets, ids),
+              }))
+            }
+            render={(ticket) => (
               <ItemRow
+                aside={formatPrice(ticket.price, fields.currency)}
                 details={ticketDetails(fields, ticket, locales)}
-                key={ticket.id}
                 name={firstText(ticket.name, locales)}
                 onOpen={
                   editable
@@ -939,12 +1048,15 @@ function SalesSection({
                     : undefined
                 }
                 placeholder="Untitled ticket"
-                price={formatPrice(ticket.price, fields.currency)}
-                priced={isPrice(fields.currency, ticket.price)}
-                translation={translationNote(ticket, locales)}
+                translation={translationNote(
+                  ticket.name,
+                  [{ name: "Description", texts: [ticket.description] }],
+                  locales
+                )}
+                unfinished={!isPrice(fields.currency, ticket.price)}
               />
-            ))}
-          </ul>
+            )}
+          />
         )}
       </Section>
       <Section
@@ -971,11 +1083,23 @@ function SalesSection({
               : "No add-ons yet."}
           </EmptyList>
         ) : (
-          <ul className="-mx-3 flex flex-col">
-            {fields.addons.map((addon) => (
+          <SortableItems
+            editable={editable}
+            group="addons"
+            items={fields.addons}
+            label={(addon) =>
+              firstText(addon.name, locales) || "untitled add-on"
+            }
+            onMove={(ids) =>
+              onSave((current) => ({
+                ...current,
+                addons: inOrder(current.addons, ids),
+              }))
+            }
+            render={(addon) => (
               <ItemRow
+                aside={formatPrice(addon.price, fields.currency)}
                 details={addonDetails(fields, addon, locales)}
-                key={addon.id}
                 name={firstText(addon.name, locales)}
                 onOpen={
                   editable
@@ -983,12 +1107,15 @@ function SalesSection({
                     : undefined
                 }
                 placeholder="Untitled add-on"
-                price={formatPrice(addon.price, fields.currency)}
-                priced={isPrice(fields.currency, addon.price)}
-                translation={translationNote(addon, locales)}
+                translation={translationNote(
+                  addon.name,
+                  [{ name: "Description", texts: [addon.description] }],
+                  locales
+                )}
+                unfinished={!isPrice(fields.currency, addon.price)}
               />
-            ))}
-          </ul>
+            )}
+          />
         )}
       </Section>
       {editing?.type === "ticket" && (
@@ -1092,8 +1219,9 @@ function NameHeading({
 }
 
 /**
- * An event a website sells tickets for: its details, pricing, tickets and
- * add-ons, in every language the website publishes. Changes save as a draft;
+ * An event a website sells tickets for: its details, what buyers read, its
+ * pricing, tickets and add-ons, what checkout asks and the voucher codes it
+ * takes, in every language the website publishes. Changes save as a draft;
  * publishing puts the draft on sale.
  */
 export function EventView({ project, website, event, pubkey }: EventViewProps) {
@@ -1103,6 +1231,7 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
   const [edits, setEdits] = useState<Typed>({});
   const pending = useRef<Typed>({});
   const fields: EventFields = { ...base, ...edits };
+  const published = event.publishedEvent !== undefined;
 
   const save = (change: (current: EventFields) => EventFields) =>
     updateEvent(project, event.id, change);
@@ -1150,6 +1279,11 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
   const change = (next: Partial<EventFields>) => {
     settle();
     save((current) => ({ ...current, ...next }));
+  };
+
+  const saveWith = (next: (current: EventFields) => EventFields) => {
+    settle();
+    save(next);
   };
 
   const publishNow = async () => {
@@ -1211,17 +1345,35 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
           onTyped={settle}
           website={website}
         />
+        <BuyersSection
+          editable={editable}
+          fields={fields}
+          onType={type}
+          onTyped={settle}
+          website={website}
+        />
         <SalesSection
           editable={editable}
           fields={fields}
           onChange={change}
-          onSave={(next) => {
-            settle();
-            save(next);
-          }}
+          onSave={saveWith}
           onType={type}
           onTyped={settle}
-          published={event.publishedEvent !== undefined}
+          published={published}
+          website={website}
+        />
+        <QuestionsSection
+          editable={editable}
+          fields={fields}
+          onSave={saveWith}
+          published={published}
+          website={website}
+        />
+        <VouchersSection
+          editable={editable}
+          fields={fields}
+          onSave={saveWith}
+          published={published}
           website={website}
         />
       </main>
