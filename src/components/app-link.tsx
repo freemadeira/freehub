@@ -174,7 +174,9 @@ export function appTarget(href: string): AppTarget | undefined {
     const brand = record ? parseBrandParam(record) : undefined;
     return brand ? { brand, project, type: "brand" } : undefined;
   }
-  // The blog isn't a table; its links show as written.
+  // The blog isn't a table; its links show as written. Tickets are left to
+  // read as a table: a project selling them has none by that link, so they
+  // show as written too.
   if (table === BLOG_SEGMENT) {
     return undefined;
   }

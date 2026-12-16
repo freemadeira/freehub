@@ -42,9 +42,19 @@ import {
 } from "@/features/drive/drive-context";
 import { DriveRoute } from "@/features/drive/drive-page";
 import { ProjectPage } from "@/features/projects/project-page";
+import { EventView } from "@/features/tickets/event-view";
+import {
+  eventName,
+  eventPath,
+  parseEventParam,
+  TICKETS_SEGMENT,
+  ticketsPath,
+} from "@/features/tickets/tickets-context";
+import { TicketsPage } from "@/features/tickets/tickets-page";
 import { useBlog } from "@/hooks/use-blog";
 import { useProjectContent } from "@/hooks/use-project-content";
 import { useSources } from "@/hooks/use-sources";
+import { useTickets } from "@/hooks/use-tickets";
 import { useVisit } from "@/hooks/use-visit";
 import { websiteOf } from "@/lib/blog-actions";
 import { hasBlossom } from "@/lib/blossom";
@@ -57,6 +67,7 @@ import { EMPTY_DOCS } from "@/lib/docs";
 import type { Board } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import type { PlaceKind } from "@/lib/search";
+import { ticketsSiteOf } from "@/lib/ticket-actions";
 
 /** The place a link in the project opens, for the places the user opened lately. */
 function usePlaceAt(
@@ -71,6 +82,10 @@ function usePlaceAt(
   // Pages, folders and records sit in the project; their ids follow its address.
   const inside = (kind: PlaceKind, id?: string) =>
     id ? { id: `${project.address}/${id}`, kind } : undefined;
+  // Events aren't among the places opened lately.
+  if (segment === TICKETS_SEGMENT && ticketsSiteOf(project)) {
+    return undefined;
+  }
   switch (segment) {
     case undefined: {
       return { id: project.address, kind: "project" };
@@ -313,6 +328,77 @@ function BlogView({ project, website, postParam, pubkey }: BlogViewProps) {
   );
 }
 
+interface TicketsViewProps {
+  project: Project;
+  website: WebsiteConfig;
+  /** The event part of the link: its name, then its id. */
+  eventParam?: string;
+  pubkey: string;
+}
+
+function TicketsView({
+  project,
+  website,
+  eventParam,
+  pubkey,
+}: TicketsViewProps) {
+  const [, navigate] = useLocation();
+  const { tickets, loaded } = useTickets(project);
+  const id = eventParam ? parseEventParam(eventParam) : undefined;
+  const event = id ? tickets.byId.get(id) : undefined;
+  const path = event
+    ? eventPath(project, event, eventName(event, website))
+    : undefined;
+  // The link follows the name as it changes; any name before the id still opens the event.
+  useEffect(() => {
+    if (path && eventParam && !path.endsWith(`/${eventParam}`)) {
+      navigate(path, { replace: true });
+    }
+  }, [navigate, eventParam, path]);
+
+  if (!eventParam) {
+    return (
+      <TicketsPage
+        loaded={loaded}
+        project={project}
+        pubkey={pubkey}
+        tickets={tickets}
+        website={website}
+      />
+    );
+  }
+  if (event) {
+    return (
+      <EventView
+        event={event}
+        key={event.id}
+        project={project}
+        pubkey={pubkey}
+        website={website}
+      />
+    );
+  }
+  return (
+    <>
+      <TopBar
+        crumbs={[
+          { href: `/p/${project.slug}`, label: project.title },
+          { href: ticketsPath(project), label: "Tickets" },
+        ]}
+      />
+      {loaded ? (
+        <NotFound
+          href={ticketsPath(project)}
+          label="Tickets"
+          title="Event not found"
+        />
+      ) : (
+        <Loading />
+      )}
+    </>
+  );
+}
+
 interface ProjectRouteProps extends Omit<
   ProjectViewProps,
   "project" | "docs" | "catalogs" | "brands"
@@ -441,6 +527,21 @@ export function ProjectRoute({
       />
     ) : (
       <Redirect replace to={`/p/${project.slug}`} />
+    );
+  }
+  // Only projects a website lists in config.json with tickets on sell them;
+  // elsewhere `tickets` can be a table's link.
+  const ticketsSite =
+    project && segment === TICKETS_SEGMENT ? ticketsSiteOf(project) : undefined;
+  if (project && ticketsSite) {
+    return (
+      <TicketsView
+        eventParam={props.recordId}
+        key={project.address}
+        project={project}
+        pubkey={props.pubkey}
+        website={ticketsSite}
+      />
     );
   }
   const content =

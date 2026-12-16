@@ -257,7 +257,7 @@ function SearchField({
 
 /** The kinds there are to search: posts only where a website's blog is written here. */
 function searchedKinds(): SearchKind[] {
-  const blogs = getConfig().websites.length > 0;
+  const blogs = getConfig().websites.some((website) => website.blog);
   return SEARCH_KINDS.filter((kind) => kind !== "post" || blogs);
 }
 

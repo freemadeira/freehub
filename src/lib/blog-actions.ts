@@ -55,12 +55,12 @@ type SharedSaver = (shared: Partial<SharedFields>) => void;
 /** The languages open in an editor on this device, by their `d` tag. */
 const openLanguages = new Map<string, SharedSaver>();
 
-/** The website whose blog the project writes, if one lists it in `config.json`. */
+/** The website whose blog the project writes, if one lists it in `config.json` with its blog on. */
 export function websiteOf(
   project: Pick<Project, "address">
 ): WebsiteConfig | undefined {
   return getConfig().websites.find(
-    (website) => website.project === project.address
+    (website) => website.blog && website.project === project.address
   );
 }
 
@@ -334,6 +334,10 @@ export async function uploadImage(
   if (file.size > MAX_IMAGE_BYTES) {
     throw new Error("Pictures can be up to 25 MB.");
   }
+  const { media } = website;
+  if (!media) {
+    throw new Error("This website has no media server for pictures.");
+  }
   const sizes = await drawSizes(file);
   const largest = sizes.at(-1);
   if (!largest) {
@@ -357,13 +361,13 @@ export async function uploadImage(
           sent[index] = loaded;
           onProgress?.(sent.reduce((sum, bytes) => sum + bytes, 0) / total);
         },
-        server: website.media,
+        server: media,
         signal,
         type: WEBP,
       })
     )
   );
-  const urlOf = (hash: string) => `${website.media}/${hash}.webp`;
+  const urlOf = (hash: string) => `${media}/${hash}.webp`;
   const image: ImageMeta = {
     alt: "",
     hash: largest.hash,

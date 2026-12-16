@@ -27,6 +27,10 @@ export const RELATION_KIND = 30_323;
 export const BRAND_KIND = 30_324;
 /** One part of a brand: a color, a typeface, or a file like a logo. */
 export const BRAND_PART_KIND = 30_325;
+/** An event a website sells tickets for, as on sale: its tickets and add-ons, in each language. */
+export const TICKETED_EVENT_KIND = 30_326;
+/** The same event as it's being set up, never read by the website. */
+export const TICKETED_EVENT_DRAFT_KIND = 30_327;
 /** NIP-23: one language of a blog post, as published on its website. */
 export const POST_KIND = 30_023;
 /** NIP-23: one language of a blog post as it's being written, never published. */

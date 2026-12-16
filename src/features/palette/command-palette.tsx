@@ -16,6 +16,7 @@ import {
   SquareKanbanIcon,
   SquarePenIcon,
   SunIcon,
+  TicketPlusIcon,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useDeferredValue, useState } from "react";
@@ -41,6 +42,7 @@ import { SearchList } from "@/features/search/search-list";
 import { SEARCH_PATH, searchHref } from "@/features/search/search-path";
 import type { SearchIndex } from "@/features/search/use-found";
 import { useFound, useSearchIndex } from "@/features/search/use-found";
+import { eventPath } from "@/features/tickets/tickets-context";
 import { useObservableValue } from "@/hooks/use-observable-value";
 import { createPost, websiteOf } from "@/lib/blog-actions";
 import { EMPTY_DOCS } from "@/lib/docs";
@@ -52,6 +54,7 @@ import { searchTerms } from "@/lib/search";
 import { PROJECT_KEYS, SHORTCUTS } from "@/lib/shortcuts";
 import type { Theme } from "@/lib/theme";
 import { setTheme, theme$ } from "@/lib/theme";
+import { createEvent, ticketsSiteOf } from "@/lib/ticket-actions";
 
 /** What the palette needs from the app around it. */
 export interface PaletteCommands {
@@ -158,6 +161,20 @@ function useAppGroups(
         navigate(postPath(here, { id }));
       },
       title: "New post",
+    });
+  }
+  const ticketsSite = here && ticketsSiteOf(here);
+  if (here && ticketsSite && canEdit(here, pubkey)) {
+    create.push({
+      context: ticketsSite.name,
+      icon: <TicketPlusIcon className={ICON} />,
+      key: "new-event",
+      keywords: "add create tickets conference sell",
+      run: () => {
+        const { id } = createEvent(here);
+        navigate(eventPath(here, { id }));
+      },
+      title: "New event",
     });
   }
   if (commands.saveLink) {

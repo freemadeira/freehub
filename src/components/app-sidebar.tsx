@@ -6,6 +6,7 @@ import {
   KanbanIcon,
   MapIcon,
   NewspaperIcon,
+  TicketIcon,
   PlusIcon,
   SearchIcon,
   SquareArrowOutUpRightIcon,
@@ -67,6 +68,7 @@ import { INBOX_PATH } from "@/features/inbox/inbox-page";
 import { MAP_PATH } from "@/features/map/map-path";
 import { SEARCH_PATH } from "@/features/search/search-path";
 import { useAppCommands } from "@/features/shortcuts/app-commands";
+import { ticketsPath } from "@/features/tickets/tickets-context";
 import { useCatalogMarks } from "@/hooks/use-catalogs";
 import { websiteOf } from "@/lib/blog-actions";
 import type { BrandsContent } from "@/lib/brands";
@@ -86,6 +88,7 @@ import { canEdit } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import { inProject, outsideProjects } from "@/lib/project";
 import { SHORTCUTS } from "@/lib/shortcuts";
+import { ticketsSiteOf } from "@/lib/ticket-actions";
 import { readStorage, writeStorage } from "@/lib/utils";
 
 /** Projects shown open until the user folds them. */
@@ -190,6 +193,9 @@ function ProjectItem({
   // Only projects a website lists write its blog.
   const website = websiteOf(project);
   const blog = blogPath(project);
+  // Only projects a website lists with tickets on sell them.
+  const ticketsSite = ticketsSiteOf(project);
+  const tickets = ticketsPath(project);
   return (
     <Collapsible
       onOpenChange={onOpenChange}
@@ -311,6 +317,20 @@ function ProjectItem({
               >
                 <NewspaperIcon />
                 <span>Blog</span>
+              </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+          )}
+          {ticketsSite && (
+            <SidebarMenuSubItem>
+              <SidebarMenuSubButton
+                isActive={
+                  location === tickets || location.startsWith(`${tickets}/`)
+                }
+                render={<NavLink href={tickets} />}
+                title={`Tickets sold on ${ticketsSite.name}`}
+              >
+                <TicketIcon />
+                <span>Tickets</span>
               </SidebarMenuSubButton>
             </SidebarMenuSubItem>
           )}

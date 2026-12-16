@@ -18,9 +18,9 @@ export interface ReaderConfig {
   pubkey: string;
 }
 
-/** A website whose blog is written in a project of the app. */
+/** A website whose blog is written, or whose tickets are set up, in a project of the app. */
 export interface WebsiteConfig {
-  /** The key the website's indexer files posts under, like `example`. */
+  /** The key the website's indexer files posts and events under, like `example`. */
   site: string;
   /** How the app names it, like `example.org`. */
   name: string;
@@ -28,10 +28,14 @@ export interface WebsiteConfig {
   url: string;
   /** The languages it publishes, as ISO 639-1 codes, its main one first. */
   locales: string[];
-  /** Address of the project whose blog it publishes: `30304:<owner>:<d>`. */
+  /** Address of the project it publishes from: `30304:<owner>:<d>`. */
   project: string;
-  /** The Blossom server its posts' pictures go to, and are read from. */
-  media: string;
+  /** Whether the project writes its blog. On unless `"blog": false`. */
+  blog: boolean;
+  /** Whether the project sets up the events it sells tickets for. Off unless `"tickets": true`. */
+  tickets: boolean;
+  /** The Blossom server its posts' pictures go to, and are read from. Only a blog needs one. */
+  media?: string;
 }
 
 export interface Config {
@@ -58,7 +62,10 @@ export interface Config {
    * to catalogs. Without one, links show as saved.
    */
   reader?: ReaderConfig;
-  /** Websites whose blogs are written here. Only the projects they name get a Blog. */
+  /**
+   * Websites whose blogs are written, or whose tickets are set up, here. Only
+   * the projects they name get a Blog or Tickets.
+   */
   websites: WebsiteConfig[];
 }
 
@@ -223,6 +230,17 @@ function readerConfig(value: unknown): ReaderConfig | undefined {
   return { pubkey };
 }
 
+/** A setting that's on or off, as `true` or `false`, or the fallback when it's left out. */
+function switchOn(field: string, value: unknown, fallback: boolean): boolean {
+  if (value === undefined) {
+    return fallback;
+  }
+  if (typeof value !== "boolean") {
+    throw new ConfigError(`"${field}" must be true or false.`);
+  }
+  return value;
+}
+
 function website(value: unknown): WebsiteConfig {
   const raw: Record<string, unknown> =
     typeof value === "object" && value !== null ? { ...value } : {};
@@ -244,21 +262,31 @@ function website(value: unknown): WebsiteConfig {
   const project = text(raw.project);
   if (!(project && PROJECT_ADDRESS.test(project))) {
     throw new ConfigError(
-      `"${field}" needs "project": the address of the project its blog is written in, as 30304:<owner hex>:<project d>.`
+      `"${field}" needs "project": the address of the project it publishes from, as 30304:<owner hex>:<project d>.`
     );
   }
-  if (raw.media === undefined) {
+  const blog = switchOn(`${field}.blog`, raw.blog, true);
+  const tickets = switchOn(`${field}.tickets`, raw.tickets, false);
+  if (!(blog || tickets)) {
+    throw new ConfigError(
+      `"${field}" has neither a blog nor tickets: leave "blog" on, or add "tickets": true.`
+    );
+  }
+  if (blog && raw.media === undefined) {
     throw new ConfigError(
       `"${field}" needs "media": the Blossom server its pictures go to.`
     );
   }
   const url = webAddress(field, raw.url);
   return {
+    blog,
     locales,
-    media: webAddress(field, raw.media).origin,
+    media:
+      raw.media === undefined ? undefined : webAddress(field, raw.media).origin,
     name: text(raw.name) ?? url.host,
     project,
     site,
+    tickets,
     url: url.href.replace(/\/+$/u, ""),
   };
 }
@@ -278,7 +306,7 @@ function websiteList(value: unknown): WebsiteConfig[] {
     }
     if (earlier.some((other) => other.project === project)) {
       throw new ConfigError(
-        `"websites.${site}" names a project another website already has: each project writes one website’s blog.`
+        `"websites.${site}" names a project another website already has: each project publishes to one website.`
       );
     }
   }

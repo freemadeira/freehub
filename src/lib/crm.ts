@@ -81,7 +81,10 @@ export type TableIcon = (typeof TABLE_ICONS)[number];
 export type Currency = (typeof CURRENCIES)[number];
 export type ActivityType = (typeof ACTIVITY_TYPES)[number]["id"];
 
-/** Table links that project pages use for themselves, like `/p/:project/docs`. */
+/**
+ * Table links that every project's pages use for themselves, like
+ * `/p/:project/docs`. A project can take more, given to `resolveTables`.
+ */
 export const RESERVED_TABLE_SLUGS: readonly string[] = [
   "docs",
   "drive",
@@ -620,7 +623,8 @@ export function parseRecord(
 
 export function resolveTables(
   project: Project,
-  events: NostrEvent[]
+  events: NostrEvent[],
+  reserved: readonly string[] = RESERVED_TABLE_SLUGS
 ): CrmTable[] {
   const authors = new Set(project.members);
   const tables = [...latestVersions(events, CRM_TABLE_KIND, authors)]
@@ -634,7 +638,7 @@ export function resolveTables(
     );
   // Two tables can share a slug when one was made before the other loaded.
   // The newer one gets a suffix, so each keeps its own address.
-  const taken = new Set(RESERVED_TABLE_SLUGS);
+  const taken = new Set(reserved);
   return tables.map((table) => {
     const slug = uniqueSlug(table.slug, taken);
     taken.add(slug);
@@ -645,9 +649,10 @@ export function resolveTables(
 /** Tables and records of a project, resolved across every member's versions. */
 export function resolveProject(
   project: Project,
-  events: NostrEvent[]
+  events: NostrEvent[],
+  reserved: readonly string[] = RESERVED_TABLE_SLUGS
 ): ProjectContent {
-  const tables = resolveTables(project, events);
+  const tables = resolveTables(project, events, reserved);
   const byTable = new Map(
     tables.map((table): [string, CrmRecord[]] => [table.id, []])
   );
