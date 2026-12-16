@@ -8,6 +8,7 @@ import { CRM_RECORD_KIND, CRM_TABLE_KIND } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
 import type { Project } from "@/lib/project";
 import { addressFilters, sync, whileLoading } from "@/lib/relays";
+import { reservedTableSlugs } from "@/lib/ticket-actions";
 
 /** CRM tables and records of a project, resolved across every member's versions. */
 export function useProjectContent(project: Project): {
@@ -27,7 +28,9 @@ export function useProjectContent(project: Project): {
   const content = useObservableValue(
     () =>
       whileLoading(eventStore.timeline(filters), feed()).pipe(
-        map((events) => resolveProject(project, events))
+        map((events) =>
+          resolveProject(project, events, reservedTableSlugs(project))
+        )
       ),
     [project.address, project.event.id]
   );
@@ -70,7 +73,8 @@ export function useProjectTables(projects: Project[]): Map<string, CrmTable[]> {
                           ([name, value]) =>
                             name === "a" && value === project.address
                         )
-                      )
+                      ),
+                      reservedTableSlugs(project)
                     ),
                   ])
                 )

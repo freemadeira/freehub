@@ -82,6 +82,10 @@ function usePlaceAt(
   // Pages, folders and records sit in the project; their ids follow its address.
   const inside = (kind: PlaceKind, id?: string) =>
     id ? { id: `${project.address}/${id}`, kind } : undefined;
+  // Events aren't among the places opened lately.
+  if (segment === TICKETS_SEGMENT && ticketsSiteOf(project)) {
+    return undefined;
+  }
   switch (segment) {
     case undefined: {
       return { id: project.address, kind: "project" };
@@ -100,10 +104,6 @@ function usePlaceAt(
     }
     case BLOG_SEGMENT: {
       return inside("post", param && parsePostParam(param));
-    }
-    case TICKETS_SEGMENT: {
-      // Events aren't among the places opened lately.
-      return undefined;
     }
     default: {
       if (param) {
@@ -529,19 +529,19 @@ export function ProjectRoute({
       <Redirect replace to={`/p/${project.slug}`} />
     );
   }
-  if (project && segment === TICKETS_SEGMENT) {
-    // Only projects a website lists in config.json with tickets on sell them.
-    const website = ticketsSiteOf(project);
-    return website ? (
+  // Only projects a website lists in config.json with tickets on sell them;
+  // elsewhere `tickets` can be a table's link.
+  const ticketsSite =
+    project && segment === TICKETS_SEGMENT ? ticketsSiteOf(project) : undefined;
+  if (project && ticketsSite) {
+    return (
       <TicketsView
         eventParam={props.recordId}
         key={project.address}
         project={project}
         pubkey={props.pubkey}
-        website={website}
+        website={ticketsSite}
       />
-    ) : (
-      <Redirect replace to={`/p/${project.slug}`} />
     );
   }
   const content =

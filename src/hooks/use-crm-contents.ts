@@ -8,6 +8,7 @@ import { CRM_RECORD_KIND, CRM_TABLE_KIND } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
 import type { Project } from "@/lib/project";
 import { addressFilters, sync, whileLoading } from "@/lib/relays";
+import { reservedTableSlugs } from "@/lib/ticket-actions";
 
 const KINDS = [CRM_TABLE_KIND, CRM_RECORD_KIND];
 const NO_CONTENTS = new Map<string, ProjectContent>();
@@ -49,7 +50,8 @@ export function useCrmContents(projects: Project[]): {
                           ([name, value]) =>
                             name === "a" && value === project.address
                         )
-                      )
+                      ),
+                      reservedTableSlugs(project)
                     ),
                   ])
                 )
