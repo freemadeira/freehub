@@ -15,6 +15,7 @@ import {
   eventTemplate,
   eventTombstoneTemplate,
   resolveTickets,
+  sameEvent,
 } from "@/lib/tickets";
 
 export const TICKET_KINDS = [TICKETED_EVENT_KIND, TICKETED_EVENT_DRAFT_KIND];
@@ -64,7 +65,7 @@ export function createEvent(project: Project): {
 /**
  * Saves a change to the event's draft, made to the event as the store has
  * it when it's saved, so a teammate's change to another part a moment
- * before stays.
+ * before stays. A change that leaves it as it was saves nothing.
  */
 export function updateEvent(
   project: Project,
@@ -76,8 +77,12 @@ export function updateEvent(
   if (!version) {
     return Promise.resolve(false);
   }
+  const next = change(version);
+  if (sameEvent(next, version)) {
+    return Promise.resolve(true);
+  }
   return publish(
-    eventTemplate(project, change(version), TICKETED_EVENT_DRAFT_KIND),
+    eventTemplate(project, next, TICKETED_EVENT_DRAFT_KIND),
     event.draft?.event
   );
 }
@@ -108,16 +113,13 @@ export function unpublishEvent(
   );
 }
 
-/** Takes the event off sale, and deletes its draft. */
+/** Takes the event off sale if it's on sale, and deletes its draft. */
 export function deleteEvent(
   project: Project,
   event: TicketedEvent
 ): Promise<boolean[]> {
   return Promise.all([
-    publish(
-      eventTombstoneTemplate(project, event.id, TICKETED_EVENT_KIND),
-      event.publishedEvent
-    ),
+    ...(event.published ? [unpublishEvent(project, event)] : []),
     publish(
       eventTombstoneTemplate(project, event.id, TICKETED_EVENT_DRAFT_KIND),
       event.draft?.event

@@ -17,6 +17,7 @@ import {
   parsePrice,
   publishProblem,
   resolveTickets,
+  sameEvent,
   withAddon,
   withoutAddon,
   withoutTicket,
@@ -238,6 +239,16 @@ describe("prices", () => {
     expect(parsePrice("EUR", "4.995")).toBe("4995");
     expect(parsePrice("EUR", "1.2.3")).toBeUndefined();
   });
+
+  it("refuses a zero before a group mark, and another currency's signs", () => {
+    expect(parsePrice("EUR", "0.500")).toBeUndefined();
+    expect(parsePrice("EUR", "0.50")).toBe("0.50");
+    expect(parsePrice("EUR", "100 sats")).toBeUndefined();
+    expect(parsePrice("USD", "€49")).toBeUndefined();
+    expect(parsePrice("SATS", "€5")).toBeUndefined();
+    expect(parsePrice("SATS", "$5")).toBeUndefined();
+    expect(parsePrice("USD", "49 USD")).toBe("49");
+  });
 });
 
 describe("tickets and add-ons", () => {
@@ -267,8 +278,24 @@ describe("tickets and add-ons", () => {
     );
     expect(moved.tickets.map((ticket) => ticket.addons)).toEqual([
       [WORKSHOP],
-      [addon.id, DINNER],
+      [DINNER, addon.id],
     ]);
+  });
+
+  it("changes nothing when an add-on is saved again or picked in another order", () => {
+    const [dinner] = conference.addons;
+    const saved = withAddon(
+      conference,
+      dinner as EventFields["addons"][number],
+      [GENERAL, VIP]
+    );
+    expect(sameEvent(saved, conference)).toBe(true);
+    const [general] = conference.tickets;
+    const repicked = withTicket(conference, {
+      ...(general as EventFields["tickets"][number]),
+      addons: [WORKSHOP, DINNER],
+    });
+    expect(sameEvent(repicked, conference)).toBe(true);
   });
 
   it("takes a removed add-on off every ticket", () => {

@@ -40,13 +40,19 @@ const ID = /^[0-9a-f]{16}$/u;
 /** A wall-clock time in the event's time zone, as `<input type="datetime-local">` writes it. */
 const LOCAL_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/u;
 const WHOLE = /^\d+$/u;
-const GROUPED = /^\d{1,3}(?:[.,]\d{3})+$/u;
+/** Thousands with marks between them, not starting with a zero group, which reads as cents. */
+const GROUPED = /^[1-9]\d{0,2}(?:[.,]\d{3})+$/u;
 /** Spaces and marks people put between groups of digits. */
 const GAPS = /[\s  '’_]/gu;
-/** Currency signs and names before or after an amount. */
-const SIGNS = /^(?:[€$]|eur|usd)|(?:[€$]|sats?|eur|usd)$/giu;
+/** The currency's own signs and names, before or after an amount: another's isn't read. */
+const SIGNS: Record<TicketCurrency, RegExp> = {
+  EUR: /^(?:€|eur)|(?:€|eur)$/giu,
+  SATS: /sats?$/giu,
+  USD: /^(?:\$|usd)|(?:\$|usd)$/giu,
+};
 /** An amount with cents after the last mark: one or two digits. */
-const CENTS = /^(?<units>\d+|\d{1,3}(?:[.,]\d{3})+)[.,](?<cents>\d{1,2})$/u;
+const CENTS =
+  /^(?<units>\d+|[1-9]\d{0,2}(?:[.,]\d{3})+)[.,](?<cents>\d{1,2})$/u;
 
 /** Text in each language, by ISO 639-1 code. A language not written is left out. */
 export type Texts = Readonly<Record<string, string>>;
@@ -183,14 +189,15 @@ export function withText(texts: Texts, locale: string, text: string): Texts {
 
 /**
  * A price as someone typed it, as it's kept: whole sats, or euros or dollars
- * with cents after a point or a comma. Spaces, group marks and currency
- * signs are let through. Nothing if it can't be read as one, or is negative.
+ * with cents after a point or a comma. Spaces, group marks and the
+ * currency's own signs are let through. Nothing if it can't be read as one,
+ * is negative, or names another currency.
  */
 export function parsePrice(
   currency: TicketCurrency,
   typed: string
 ): string | undefined {
-  const value = typed.replaceAll(GAPS, "").replaceAll(SIGNS, "");
+  const value = typed.replaceAll(GAPS, "").replaceAll(SIGNS[currency], "");
   if (WHOLE.test(value) || GROUPED.test(value)) {
     const whole = Number(value.replaceAll(/[.,]/gu, ""));
     return Number.isSafeInteger(whole) ? String(whole) : undefined;
@@ -275,20 +282,23 @@ export function withAddon(
   offeredWith: readonly string[]
 ): EventFields {
   const known = fields.addons.some((each) => each.id === addon.id);
+  const addons = known
+    ? fields.addons.map((each) => (each.id === addon.id ? addon : each))
+    : [...fields.addons, addon];
   return {
     ...fields,
-    addons: known
-      ? fields.addons.map((each) => (each.id === addon.id ? addon : each))
-      : [...fields.addons, addon],
-    tickets: fields.tickets.map((ticket) => {
-      const others = ticket.addons.filter((id) => id !== addon.id);
-      return {
-        ...ticket,
-        addons: offeredWith.includes(ticket.id)
-          ? [...others, addon.id]
-          : others,
-      };
-    }),
+    addons,
+    tickets: fields.tickets.map((ticket) => ({
+      ...ticket,
+      // In the event's order, so saving it again changes nothing.
+      addons: addons
+        .filter((each) =>
+          each.id === addon.id
+            ? offeredWith.includes(ticket.id)
+            : ticket.addons.includes(each.id)
+        )
+        .map((each) => each.id),
+    })),
   };
 }
 
@@ -345,7 +355,6 @@ function contentTags(fields: EventFields): string[][] {
     tags.push(["capacity", String(fields.capacity)]);
   }
   tags.push(...textTags("text", [], [fields.title, fields.description]));
-  const addons = new Set(fields.addons.map((addon) => addon.id));
   for (const ticket of fields.tickets) {
     tags.push(
       [
@@ -371,10 +380,11 @@ function contentTags(fields: EventFields): string[][] {
       ...textTags("addon-text", [addon.id], [addon.name, addon.description])
     );
   }
+  // In the event's order of add-ons, whatever order they were picked in.
   for (const ticket of fields.tickets) {
-    for (const addon of new Set(ticket.addons)) {
-      if (addons.has(addon)) {
-        tags.push(["offer", ticket.id, addon]);
+    for (const addon of fields.addons) {
+      if (ticket.addons.includes(addon.id)) {
+        tags.push(["offer", ticket.id, addon.id]);
       }
     }
   }
