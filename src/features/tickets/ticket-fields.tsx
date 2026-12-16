@@ -178,9 +178,48 @@ export function PriceInput({
   );
 }
 
+/** A percentage, like a VAT rate, with a % sign beside it. */
+export function RateInput({
+  id,
+  value,
+  placeholder,
+  invalid,
+  readOnly,
+  onChange,
+  onBlur,
+}: {
+  id?: string;
+  value: string;
+  placeholder?: string;
+  invalid?: boolean;
+  readOnly?: boolean;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+}) {
+  return (
+    <InputGroup>
+      <InputGroupInput
+        aria-invalid={invalid}
+        autoComplete="off"
+        id={id}
+        inputMode="decimal"
+        onBlur={onBlur}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        value={value}
+      />
+      <InputGroupAddon align="inline-end">
+        <InputGroupText>%</InputGroupText>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}
+
 /** A whole number of things, or empty for no limit. */
 export function CountInput({
   id,
+  ariaLabel,
   value,
   placeholder = "No limit",
   readOnly,
@@ -189,6 +228,8 @@ export function CountInput({
   onBlur,
 }: {
   id?: string;
+  /** Its name, when no label names it. */
+  ariaLabel?: string;
   value: string;
   placeholder?: string;
   readOnly?: boolean;
@@ -199,6 +240,7 @@ export function CountInput({
   return (
     <Input
       aria-invalid={invalid}
+      aria-label={ariaLabel}
       autoComplete="off"
       className="tabular-nums"
       id={id}
