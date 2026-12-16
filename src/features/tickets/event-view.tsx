@@ -8,8 +8,8 @@ import {
   TicketIcon,
   Trash2Icon,
 } from "lucide-react";
-import type { ReactNode } from "react";
-import { useId, useRef, useState } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
+import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
@@ -52,6 +52,7 @@ import {
   CountInput,
   DateTimeInput,
   Field,
+  Problem,
   readCount,
   TranslatedText,
 } from "@/features/tickets/ticket-fields";
@@ -66,15 +67,18 @@ import {
   STATUS_DOTS,
   STATUS_LABELS,
   ticketsPath,
+  zoneCity,
+  zoneLabel,
 } from "@/features/tickets/tickets-context";
+import { onLeave } from "@/lib/leaving";
 import { canEdit } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import {
+  currentEvent,
   deleteEvent,
   publishEvent,
   unpublishEvent,
   updateEvent,
-  currentEvent,
 } from "@/lib/ticket-actions";
 import type {
   Addon,
@@ -90,6 +94,7 @@ import {
   currentVersion,
   eventStatus,
   firstText,
+  isPrice,
   missingTexts,
   newAddon,
   newTicket,
@@ -100,10 +105,25 @@ import {
   withAddon,
   withoutAddon,
   withoutTicket,
+  withText,
   withTicket,
 } from "@/lib/tickets";
 
-const TIME_ZONES = Intl.supportedValuesOf("timeZone");
+const TITLE = "text-3xl leading-tight font-bold tracking-tight sm:text-4xl";
+
+/** Every time zone, by its place, to type the start of. */
+const TIME_ZONES = Intl.supportedValuesOf("timeZone")
+  .map((zone) => ({ label: zoneLabel(zone), value: zone }))
+  .toSorted((a, b) => a.label.localeCompare(b.label));
+
+/** The time zones to pick from, with the event's own even if this browser doesn't know it. */
+function timeZones(current: string): { label: string; value: string }[] {
+  return TIME_ZONES.some((zone) => zone.value === current)
+    ? TIME_ZONES
+    : [{ label: zoneLabel(current), value: current }, ...TIME_ZONES];
+}
+
+const NOTHING_NEW = "Nothing new to publish.";
 
 interface EventViewProps {
   project: Project;
@@ -239,6 +259,9 @@ function StatusLine({ event }: { event: TicketedEvent }) {
   );
 }
 
+/** Amber, for what's set but not finished: dark enough to read on the page. */
+const UNFINISHED = "text-amber-700 dark:text-amber-400";
+
 /** Texts written in the main language that another language lacks, if any. */
 function MissingNote({
   fields,
@@ -253,16 +276,14 @@ function MissingNote({
     return null;
   }
   return (
-    <p
-      className="text-xs text-amber-600 dark:text-amber-400"
-      title={`The website shows those in ${languageName(main)} instead.`}
-    >
+    <p className={cn("text-xs", UNFINISHED)}>
       {missing
         .map(
           ([locale, count]) =>
             `${count} ${count === 1 ? "text" : "texts"} not in ${languageName(locale)}`
         )
         .join(" · ")}
+      : buyers see the {languageName(main)}
     </p>
   );
 }
@@ -273,6 +294,7 @@ function PublishBar({
   website,
   event,
   fields,
+  typing,
   editable,
   onPublish,
 }: {
@@ -280,19 +302,26 @@ function PublishBar({
   website: WebsiteConfig;
   event: TicketedEvent;
   fields: EventFields;
+  /** Whether something's typed and not saved yet, which is new to publish. */
+  typing: boolean;
   editable: boolean;
   onPublish: () => void;
 }) {
+  const problemId = useId();
   const [stopping, setStopping] = useState(false);
   const status = eventStatus(event);
+  // What has to change first, said beside the button.
+  const fix = publishProblem(fields, website.locales);
   const problem =
-    publishProblem(fields, website.locales) ??
-    (status === "published" ? "Nothing new to publish." : undefined);
+    fix ?? (status === "published" && !typing ? NOTHING_NEW : undefined);
   const name = eventName(event, website);
   return (
     <div className="bg-background/85 sticky top-14 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 backdrop-blur-md sm:px-6">
       <div className="flex min-w-0 flex-col">
         <StatusLine event={event} />
+        {editable && fix && (
+          <p className="text-muted-foreground text-xs sm:hidden">{fix}</p>
+        )}
         <MissingNote fields={fields} website={website} />
       </div>
       <div className="ml-auto flex min-w-0 items-center gap-1">
@@ -309,9 +338,12 @@ function PublishBar({
         )}
         {editable && (
           <>
-            {problem && status !== "published" && (
-              <span className="text-muted-foreground truncate px-2 text-sm max-sm:hidden">
-                {problem}
+            {fix && (
+              <span
+                className="text-muted-foreground truncate px-2 text-sm max-sm:hidden"
+                id={problemId}
+              >
+                {fix}
               </span>
             )}
             {event.published && (
@@ -323,11 +355,20 @@ function PublishBar({
                 Unpublish
               </Button>
             )}
+            {/* Not disabled: it still says why when pressed, and a press that
+                saves what's typed on the way still publishes it. */}
             <Button
-              disabled={problem !== undefined}
-              onClick={onPublish}
+              aria-describedby={fix ? problemId : undefined}
+              aria-disabled={problem !== undefined}
+              className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50"
+              onClick={() => {
+                if (problem) {
+                  toast(problem);
+                } else {
+                  onPublish();
+                }
+              }}
               size="sm"
-              title={problem}
             >
               {event.published ? "Update" : "Publish"}
             </Button>
@@ -364,13 +405,10 @@ function PublishBar({
   );
 }
 
-/** The time zones to pick from, with the event's own even if this browser doesn't know it. */
-function timeZones(current: string): string[] {
-  return TIME_ZONES.includes(current) ? TIME_ZONES : [current, ...TIME_ZONES];
-}
-
 /** The fields typed into, kept here until focus leaves them. */
-type Typed = Partial<Pick<EventFields, "title" | "description" | "venue">>;
+type Typed = Partial<
+  Pick<EventFields, "title" | "description" | "venue" | "capacity">
+>;
 
 function DetailsSection({
   website,
@@ -388,62 +426,65 @@ function DetailsSection({
   onChange: (change: Partial<EventFields>) => void;
 }) {
   const id = useId();
+  const [, ...others] = website.locales;
+  const backwards = Boolean(
+    fields.start && fields.end && fields.end <= fields.start
+  );
   return (
     <Section title="Details">
       <div className="flex flex-col gap-6">
-        <Field id={`${id}-name`} label="Name">
-          <TranslatedText
-            disabled={!editable}
+        {others.length > 0 && (
+          <Field
             id={`${id}-name`}
-            locales={website.locales}
-            onBlur={onTyped}
-            onChange={(title: Texts) => onType({ title })}
-            placeholder="What buyers see it called"
-            value={fields.title}
-          />
-        </Field>
+            label={`Name in ${others.map(languageName).join(" and ")}`}
+          >
+            <TranslatedText
+              id={`${id}-name`}
+              locales={website.locales}
+              onBlur={onTyped}
+              onChange={(title: Texts) => onType({ title })}
+              readOnly={!editable}
+              shown={others}
+              value={fields.title}
+            />
+          </Field>
+        )}
         <Field
           hint="Shown on the event’s page, above its tickets."
           id={`${id}-description`}
           label="Description"
         >
           <TranslatedText
-            disabled={!editable}
             id={`${id}-description`}
             locales={website.locales}
             multiline
             onBlur={onTyped}
             onChange={(description: Texts) => onType({ description })}
             placeholder="What it’s about, and who it’s for."
+            readOnly={!editable}
             value={fields.description}
           />
         </Field>
         <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
-          <Field id={`${id}-start`} label="Starts">
-            <DateTimeInput
-              defaultTime="09:00"
-              disabled={!editable}
-              id={`${id}-start`}
-              onChange={(start) => onChange({ start })}
-              value={fields.start}
-            />
-          </Field>
-          <Field id={`${id}-end`} label="Ends">
-            <DateTimeInput
-              defaultTime="18:00"
-              disabled={!editable}
-              id={`${id}-end`}
-              onChange={(end) => onChange({ end })}
-              value={fields.end}
+          <Field id={`${id}-venue`} label="Venue">
+            <Input
+              autoComplete="off"
+              id={`${id}-venue`}
+              onBlur={onTyped}
+              onChange={(event) => onType({ venue: event.target.value })}
+              placeholder="Where it happens"
+              readOnly={!editable}
+              value={fields.venue}
             />
           </Field>
           <Field
-            hint="Times on this page are in it."
+            hint="Start, end and sale times are in this time zone."
             id={`${id}-zone`}
             label="Time zone"
           >
             <Select
               disabled={!editable}
+              items={timeZones(fields.timezone)}
               onValueChange={(timezone: string | null) => {
                 if (timezone) {
                   onChange({ timezone });
@@ -456,22 +497,39 @@ function DetailsSection({
               </SelectTrigger>
               <SelectContent>
                 {timeZones(fields.timezone).map((zone) => (
-                  <SelectItem key={zone} value={zone}>
-                    {zone.replaceAll("_", " ")}
+                  <SelectItem key={zone.value} value={zone.value}>
+                    {zone.label}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
           </Field>
-          <Field id={`${id}-venue`} label="Venue">
-            <Input
-              autoComplete="off"
+          <Field id={`${id}-start`} label="Starts">
+            <DateTimeInput
+              defaultTime="09:00"
               disabled={!editable}
-              id={`${id}-venue`}
-              onBlur={onTyped}
-              onChange={(event) => onType({ venue: event.target.value })}
-              placeholder="Where it happens"
-              value={fields.venue}
+              id={`${id}-start`}
+              label="Starts"
+              onChange={(start) => onChange({ start })}
+              value={fields.start}
+            />
+          </Field>
+          <Field
+            hint={
+              backwards && <Problem>It has to end after it starts.</Problem>
+            }
+            id={`${id}-end`}
+            label="Ends"
+          >
+            <DateTimeInput
+              defaultTime="18:00"
+              disabled={!editable}
+              earliest={fields.start}
+              id={`${id}-end`}
+              invalid={backwards}
+              label="Ends"
+              onChange={(end) => onChange({ end })}
+              value={fields.end}
             />
           </Field>
         </div>
@@ -486,15 +544,18 @@ function ItemRow({
   placeholder,
   details,
   price,
-  untranslated,
+  priced,
+  translation,
   onOpen,
 }: {
   name: string;
   placeholder: string;
   details: string[];
   price: string;
-  /** Languages its name isn't in yet. */
-  untranslated: string[];
+  /** Whether its price is one the website can charge. */
+  priced: boolean;
+  /** What isn't translated yet, if anything. */
+  translation?: string;
   onOpen?: () => void;
 }) {
   const body = (
@@ -508,19 +569,23 @@ function ItemRow({
         >
           {name || placeholder}
         </span>
-        {(details.length > 0 || untranslated.length > 0) && (
+        {(details.length > 0 || translation) && (
           <span className="text-muted-foreground truncate text-xs">
             {details.join(" · ")}
-            {untranslated.length > 0 && (
-              <span className="text-amber-600 dark:text-amber-400">
+            {translation && (
+              <span className={UNFINISHED}>
                 {details.length > 0 && " · "}
-                Not in {untranslated.map(languageName).join(" or ")}
+                {translation}
               </span>
             )}
           </span>
         )}
       </span>
-      <span className="shrink-0 text-sm font-medium">{price}</span>
+      <span
+        className={cn("shrink-0 text-sm font-medium", !priced && UNFINISHED)}
+      >
+        {price}
+      </span>
     </>
   );
   const row = "flex w-full items-center gap-4 rounded-xl px-3 py-3 text-left";
@@ -559,6 +624,21 @@ function missingLanguages(texts: Texts, locales: readonly string[]): string[] {
   return textIn(texts, main)
     ? others.filter((locale) => !textIn(texts, locale))
     : [];
+}
+
+/** What a ticket or add-on lacks in other languages: its name, or else its description. */
+function translationNote(
+  item: Pick<Ticket, "name" | "description">,
+  locales: readonly string[]
+): string | undefined {
+  const name = missingLanguages(item.name, locales);
+  if (name.length > 0) {
+    return `Not in ${name.map(languageName).join(" or ")}`;
+  }
+  const description = missingLanguages(item.description, locales);
+  return description.length > 0
+    ? `Description not in ${description.map(languageName).join(" or ")}`
+    : undefined;
 }
 
 function ticketDetails(
@@ -622,21 +702,125 @@ type Editing =
   | { type: "ticket"; item: Ticket; isNew: boolean }
   | { type: "addon"; item: Addon; isNew: boolean };
 
-/** Something about to be deleted, once its dialog's confirmed. */
-type Deleting =
-  | { type: "ticket"; item: Ticket }
-  | { type: "addon"; item: Addon };
+/** Whether a price is set and not free: what changing the currency changes. */
+function charged(item: Ticket | Addon): boolean {
+  return item.price !== "" && item.price !== "0";
+}
+
+/** The item with its price cleared, unless it's free. */
+function cleared<T extends Ticket | Addon>(item: T): T {
+  return charged(item) ? { ...item, price: "" } : item;
+}
+
+/** The event in another currency, its prices cleared to set again, free ones kept. */
+function inCurrency(
+  fields: EventFields,
+  currency: TicketCurrency
+): EventFields {
+  return {
+    ...fields,
+    addons: fields.addons.map(cleared),
+    currency,
+    tickets: fields.tickets.map(cleared),
+  };
+}
+
+/** Asks before the currency changes under prices set in the old one. */
+function CurrencyDialog({
+  website,
+  fields,
+  next,
+  onClose,
+  onChange,
+  onSave,
+}: {
+  website: WebsiteConfig;
+  fields: EventFields;
+  /** The currency picked, while asking. */
+  next?: TicketCurrency;
+  onClose: () => void;
+  onChange: (change: Partial<EventFields>) => void;
+  onSave: (change: (fields: EventFields) => EventFields) => void;
+}) {
+  const items = [...fields.tickets, ...fields.addons].filter(charged);
+  return (
+    <AlertDialog
+      onOpenChange={(open) => {
+        if (!open) {
+          onClose();
+        }
+      }}
+      open={next !== undefined}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>
+            Price in {next && CURRENCY_LABELS[next].toLowerCase()}?
+          </AlertDialogTitle>
+          <AlertDialogDescription>
+            Clear the prices to set each one again, or keep their numbers as
+            they are:
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        {next && (
+          <ul className="bg-muted/60 flex flex-col gap-1 rounded-xl px-3 py-2.5 text-sm">
+            {items.map((item) => (
+              <li className="flex min-w-0 items-baseline gap-2" key={item.id}>
+                <span className="truncate">
+                  {firstText(item.name, website.locales) || "Untitled"}
+                </span>
+                <span className="text-muted-foreground ml-auto shrink-0">
+                  {formatPrice(item.price, fields.currency)} →{" "}
+                  {formatPrice(item.price, next)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction
+            onClick={() => {
+              if (next) {
+                onChange({ currency: next });
+              }
+            }}
+            variant="outline"
+          >
+            Keep the numbers
+          </AlertDialogAction>
+          <AlertDialogAction
+            onClick={() => {
+              if (next) {
+                onSave((current) => inCurrency(current, next));
+              }
+            }}
+          >
+            Clear prices
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
+}
 
 function SalesSection({
   website,
   fields,
   editable,
+  published,
+  onType,
+  onTyped,
   onChange,
   onSave,
 }: {
   website: WebsiteConfig;
   fields: EventFields;
   editable: boolean;
+  /** Whether the event has ever been on sale. */
+  published: boolean;
+  onType: (typed: Typed) => void;
+  onTyped: () => void;
   onChange: (change: Partial<EventFields>) => void;
   onSave: (change: (fields: EventFields) => EventFields) => void;
 }) {
@@ -645,12 +829,7 @@ function SalesSection({
   // Kept while a dialog closes, so it doesn't empty as it fades.
   const [editing, setEditing] = useState<Editing>();
   const [open, setOpen] = useState(false);
-  const [deleting, setDeleting] = useState<Deleting>();
   const [currency, setCurrency] = useState<TicketCurrency>();
-  const [capacity, setCapacity] = useState<string>();
-  const priced = [...fields.tickets, ...fields.addons].some(
-    (item) => item.price && item.price !== "0"
-  );
 
   const edit = (next: Editing) => {
     setEditing(next);
@@ -662,26 +841,16 @@ function SalesSection({
     if (next === fields.currency) {
       return;
     }
-    if (priced) {
+    if ([...fields.tickets, ...fields.addons].some(charged)) {
       setCurrency(next);
     } else {
       onChange({ currency: next });
     }
   };
 
-  const commitCapacity = () => {
-    if (capacity !== undefined) {
-      const next = readCount(capacity);
-      if (next !== fields.capacity) {
-        onChange({ capacity: next });
-      }
-    }
-    setCapacity(undefined);
-  };
-
   return (
     <>
-      <Section title="Pricing">
+      <Section title="Sales">
         <div className="grid gap-x-4 gap-y-6 sm:grid-cols-2">
           <Field
             hint={
@@ -718,18 +887,17 @@ function SalesSection({
             </Select>
           </Field>
           <Field
-            hint="Tickets of every kind together."
+            hint="The most tickets sold in all. Leave it empty for no limit."
             id={`${id}-capacity`}
             label="Event capacity"
           >
             <CountInput
-              disabled={!editable}
               id={`${id}-capacity`}
-              onBlur={commitCapacity}
-              onChange={setCapacity}
+              onBlur={onTyped}
+              onChange={(typed) => onType({ capacity: readCount(typed) })}
+              readOnly={!editable}
               value={
-                capacity ??
-                (fields.capacity === undefined ? "" : String(fields.capacity))
+                fields.capacity === undefined ? "" : String(fields.capacity)
               }
             />
           </Field>
@@ -746,7 +914,7 @@ function SalesSection({
               variant="outline"
             >
               <PlusIcon />
-              Add ticket
+              New ticket
             </Button>
           )
         }
@@ -754,8 +922,9 @@ function SalesSection({
       >
         {fields.tickets.length === 0 ? (
           <EmptyList>
-            No tickets yet. Add the kinds buyers pick from, like General
-            admission and VIP.
+            {editable
+              ? "No tickets yet. Add the kinds buyers pick from, like General admission and VIP."
+              : "No tickets yet."}
           </EmptyList>
         ) : (
           <ul className="-mx-3 flex flex-col">
@@ -771,7 +940,8 @@ function SalesSection({
                 }
                 placeholder="Untitled ticket"
                 price={formatPrice(ticket.price, fields.currency)}
-                untranslated={missingLanguages(ticket.name, locales)}
+                priced={isPrice(fields.currency, ticket.price)}
+                translation={translationNote(ticket, locales)}
               />
             ))}
           </ul>
@@ -788,7 +958,7 @@ function SalesSection({
               variant="outline"
             >
               <PlusIcon />
-              Add add-on
+              New add-on
             </Button>
           )
         }
@@ -796,8 +966,9 @@ function SalesSection({
       >
         {fields.addons.length === 0 ? (
           <EmptyList>
-            No add-ons yet. Offer extras with a ticket, like a workshop or
-            dinner seats.
+            {editable
+              ? "No add-ons yet. Offer extras with a ticket, like a workshop or dinner seats."
+              : "No add-ons yet."}
           </EmptyList>
         ) : (
           <ul className="-mx-3 flex flex-col">
@@ -813,7 +984,8 @@ function SalesSection({
                 }
                 placeholder="Untitled add-on"
                 price={formatPrice(addon.price, fields.currency)}
-                untranslated={missingLanguages(addon.name, locales)}
+                priced={isPrice(fields.currency, addon.price)}
+                translation={translationNote(addon, locales)}
               />
             ))}
           </ul>
@@ -825,7 +997,7 @@ function SalesSection({
           isNew={editing.isNew}
           onDelete={() => {
             close();
-            setDeleting({ item: editing.item, type: "ticket" });
+            onSave((current) => withoutTicket(current, editing.item.id));
           }}
           onOpenChange={setOpen}
           onSave={(ticket) => {
@@ -833,6 +1005,7 @@ function SalesSection({
             onSave((current) => withTicket(current, ticket));
           }}
           open={open}
+          published={published}
           ticket={editing.item}
           website={website}
         />
@@ -844,7 +1017,7 @@ function SalesSection({
           isNew={editing.isNew}
           onDelete={() => {
             close();
-            setDeleting({ item: editing.item, type: "addon" });
+            onSave((current) => withoutAddon(current, editing.item.id));
           }}
           onOpenChange={setOpen}
           onSave={(addon, offeredWith) => {
@@ -852,88 +1025,69 @@ function SalesSection({
             onSave((current) => withAddon(current, addon, offeredWith));
           }}
           open={open}
+          published={published}
           website={website}
         />
       )}
-      <AlertDialog
-        onOpenChange={(next) => {
-          if (!next) {
-            setDeleting(undefined);
-          }
-        }}
-        open={deleting !== undefined}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Delete{" "}
-              {(deleting && firstText(deleting.item.name, locales)) ||
-                `this ${deleting?.type === "addon" ? "add-on" : "ticket"}`}
-              ?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {deleting?.type === "addon"
-                ? "No ticket offers it any more."
-                : "Buyers can’t pick it any more once you publish."}{" "}
-              Orders the website already took keep it.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (deleting) {
-                  const { id: gone } = deleting.item;
-                  onSave((current) =>
-                    deleting.type === "addon"
-                      ? withoutAddon(current, gone)
-                      : withoutTicket(current, gone)
-                  );
-                }
-                setDeleting(undefined);
-              }}
-              variant="destructive"
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog
-        onOpenChange={(next) => {
-          if (!next) {
-            setCurrency(undefined);
-          }
-        }}
-        open={currency !== undefined}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Price in {currency && CURRENCY_LABELS[currency].toLowerCase()}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              Prices keep their numbers: change each one after, or{" "}
-              {formatPrice("100", fields.currency)} becomes{" "}
-              {currency && formatPrice("100", currency)}.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (currency) {
-                  onChange({ currency });
-                }
-                setCurrency(undefined);
-              }}
-            >
-              Change currency
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <CurrencyDialog
+        fields={fields}
+        next={currency}
+        onChange={onChange}
+        onClose={() => setCurrency(undefined)}
+        onSave={onSave}
+        website={website}
+      />
     </>
+  );
+}
+
+/** Enter ends typing a one-line text, which saves it, as leaving it does. */
+function blurOnEnter(event: KeyboardEvent<HTMLTextAreaElement>) {
+  if (event.key === "Enter" && !event.nativeEvent.isComposing) {
+    event.preventDefault();
+    event.currentTarget.blur();
+  }
+}
+
+/** The event's name in the main language, as its heading, typed into in place. */
+function NameHeading({
+  website,
+  fields,
+  editable,
+  onType,
+  onTyped,
+}: {
+  website: WebsiteConfig;
+  fields: EventFields;
+  editable: boolean;
+  onType: (typed: Typed) => void;
+  onTyped: () => void;
+}) {
+  const [main = ""] = website.locales;
+  return (
+    <textarea
+      aria-label={`Name in ${languageName(main)}`}
+      className={cn(
+        TITLE,
+        "placeholder:text-muted-foreground/60 field-sizing-content w-full resize-none bg-transparent text-balance outline-none"
+      )}
+      lang={main}
+      onBlur={onTyped}
+      onChange={(event) =>
+        onType({
+          title: withText(
+            fields.title,
+            main,
+            event.target.value.replaceAll(/\s*\n\s*/gu, " ")
+          ),
+        })
+      }
+      onKeyDown={blurOnEnter}
+      placeholder="Untitled event"
+      readOnly={!editable}
+      rows={1}
+      value={fields.title[main] ?? ""}
+    />
   );
 }
 
@@ -949,7 +1103,6 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
   const [edits, setEdits] = useState<Typed>({});
   const pending = useRef<Typed>({});
   const fields: EventFields = { ...base, ...edits };
-  const name = firstText(fields.title, website.locales);
 
   const save = (change: (current: EventFields) => EventFields) =>
     updateEvent(project, event.id, change);
@@ -969,6 +1122,31 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
     }
   };
 
+  // Leaving the event, the page or the app keeps what was typed.
+  const flush = useEffectEvent(settle);
+  useEffect(() => {
+    const keep = (leaving: BeforeUnloadEvent) => {
+      if (Object.keys(pending.current).length > 0) {
+        flush();
+        leaving.preventDefault();
+      }
+    };
+    const hidden = () => {
+      if (document.visibilityState === "hidden") {
+        flush();
+      }
+    };
+    addEventListener("beforeunload", keep);
+    document.addEventListener("visibilitychange", hidden);
+    const stop = onLeave(() => flush());
+    return () => {
+      removeEventListener("beforeunload", keep);
+      document.removeEventListener("visibilitychange", hidden);
+      stop();
+      flush();
+    };
+  }, []);
+
   const change = (next: Partial<EventFields>) => {
     settle();
     save((current) => ({ ...current, ...next }));
@@ -985,7 +1163,12 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
   };
 
   const when = formatWhen(fields);
-  const meta = [when, fields.venue.trim()].filter(Boolean).join(" · ");
+  const meta = [
+    when && `${when}, ${zoneCity(fields.timezone)} time`,
+    fields.venue.trim(),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <>
@@ -1003,18 +1186,18 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
         fields={fields}
         onPublish={publishNow}
         project={project}
+        typing={Object.keys(edits).length > 0}
         website={website}
       />
       <main className="mx-auto flex w-full max-w-3xl flex-col gap-12 px-4 pt-6 pb-16 sm:px-6 sm:pt-10">
         <header className="flex flex-col gap-2">
-          <h1
-            className={cn(
-              "text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl",
-              !name && "text-muted-foreground/60"
-            )}
-          >
-            {name || "Untitled event"}
-          </h1>
+          <NameHeading
+            editable={editable}
+            fields={fields}
+            onType={type}
+            onTyped={settle}
+            website={website}
+          />
           <p className="text-muted-foreground text-sm">
             {meta ||
               `Sold on ${website.name}, in ${website.locales.map(languageName).join(" and ")}.`}
@@ -1036,6 +1219,9 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
             settle();
             save(next);
           }}
+          onType={type}
+          onTyped={settle}
+          published={event.publishedEvent !== undefined}
           website={website}
         />
       </main>

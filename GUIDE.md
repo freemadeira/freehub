@@ -202,14 +202,14 @@ A website can sell tickets for events set up in one of your projects, such as a 
 
 The project then gets **Tickets**, listing its events, the latest to start first. Each event has:
 
-- **Details.** Its name and description, in each language the website publishes; when it starts and ends, in its time zone; and its venue.
-- **Pricing.** What its prices are in: sats, euros or US dollars. Buyers of an event priced in sats see what each price comes to in euros beside it, at the rate when they buy; the website works that out, not the app. Changing the currency keeps the numbers, so the app asks first. An event can also cap how many tickets it holds, of every kind together.
+- **Details.** Its name, typed in the heading in the main language and below it in the others, and its description, in each language the website publishes; its venue; and when it starts and ends, in its time zone.
+- **Sales.** What its prices are in: sats, euros or US dollars. Buyers of an event priced in sats see what each price comes to in euros beside it, at the rate when they buy; the website works that out, not the app. Changing the currency asks first, listing the prices, whether to clear them to set again or keep their numbers. An event can also cap how many tickets it holds, of every kind together.
 - **Tickets.** The kinds of ticket buyers pick from, like General admission and VIP: each with its name and description in each language, its price, how many there are, when it's on sale, and the add-ons buyers can add to it.
 - **Add-ons.** What a ticket can come with, like a workshop or dinner seats: each with its price, how many there are across every ticket, the most one ticket can have (2 lets a buyer bring a guest to dinner), and the tickets it's offered with.
 
-Every text has a line for each language. One left empty shows in the website's main language instead: the event says how many texts each language lacks, and marks the tickets and add-ons whose names aren't translated yet.
+Every text has a line for each language. One left empty shows in the website's main language instead: the event says how many texts each language lacks, and marks the tickets and add-ons whose names or descriptions aren't translated yet.
 
-- **Drafts.** Each change is saved as the event's draft: what's typed once focus leaves the field, and the rest at once. Drafts stay on the team relay; the website never sees them.
+- **Drafts.** Each change is saved as the event's draft: what's typed once focus leaves the field or the page, and the rest at once. A change that leaves the event as it was saves nothing. Drafts stay on the team relay; the website never sees them.
 - **Publishing.** Publish puts the event on sale as its draft has it, once it has a name in the main language, a start and an end, and at least one ticket, with every ticket and add-on named and priced. Update does so again after changes; until then the event shows "Changes not published". Unpublish takes it off sale, and its draft stays.
 
 The website reads its published events from the team relay, with a key of its own on the whitelist, and sells them. It keeps the orders, takes the payments and counts what's left, since a relay can't stop two buyers taking the last ticket at once. Each ticket and add-on keeps its id for good, so orders still name it after it's renamed or repriced; deleting one takes it off sale once the event is published again, and orders already taken keep it.

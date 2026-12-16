@@ -24,7 +24,7 @@ import type { TicketedEvent, TicketsContent } from "@/lib/tickets";
 import { currentVersion, eventStatus } from "@/lib/tickets";
 
 const ROW =
-  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 sm:grid-cols-[minmax(0,1fr)_11rem_5rem_11rem_7rem]";
+  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 sm:grid-cols-[minmax(0,1fr)_11rem_6rem_11rem_7rem]";
 
 /** Starts an event and opens it. */
 export function useNewEvent(project: Project) {
@@ -57,19 +57,30 @@ function EventRow({
         )}
         href={eventPath(project, event, name)}
       >
-        <span
-          className={cn(
-            "truncate font-medium",
-            !name && "text-muted-foreground"
-          )}
-        >
-          {name || "Untitled event"}
+        <span className="flex min-w-0 items-center gap-2">
+          {/* On a phone the status has no column: its dot goes by the name. */}
+          <span
+            aria-hidden
+            className={cn(
+              "size-2 shrink-0 rounded-full sm:hidden",
+              STATUS_DOTS[status]
+            )}
+          />
+          <span
+            className={cn(
+              "truncate font-medium",
+              !name && "text-muted-foreground"
+            )}
+          >
+            {name || "Untitled event"}
+          </span>
+          <span className="sr-only sm:hidden">, {STATUS_LABELS[status]}</span>
         </span>
         <span className="text-muted-foreground truncate text-sm">
           {(version && formatWhen(version)) || "No dates yet"}
         </span>
         <span className="text-muted-foreground text-sm tabular-nums max-sm:hidden">
-          {tickets === 1 ? "1 ticket" : `${tickets} tickets`}
+          {tickets === 1 ? "1 kind" : `${tickets} kinds`}
         </span>
         <span className="text-muted-foreground flex items-center gap-2 text-sm max-sm:hidden">
           <span
@@ -113,7 +124,7 @@ export function TicketsPage({
       >
         <span>Event</span>
         <span>When</span>
-        <span>Tickets</span>
+        <span>Ticket kinds</span>
         <span>Status</span>
         <span>Last change</span>
       </div>

@@ -2,7 +2,7 @@ import { cn } from "cn";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -50,32 +50,41 @@ export function Field({
   );
 }
 
+/** A hint that says what's wrong. */
+export function Problem({ children }: { children: ReactNode }) {
+  return <span className="text-destructive">{children}</span>;
+}
+
 const LOCALE_TAG =
   "bg-foreground/6 text-foreground/70 rounded-md px-1.5 py-0.5 text-xs font-medium uppercase";
 
 /**
  * A text in each of the website's languages, the main one first: a line
- * each, tagged with its language. An empty one shows what the main
- * language says, which the website shows in its place.
+ * each, tagged with its language. An empty one says the website shows the
+ * main language's text in its place.
  */
 export function TranslatedText({
   id,
   locales,
+  shown = locales,
   value,
   multiline = false,
   placeholder,
-  disabled,
+  readOnly,
   autoFocus,
   onChange,
   onBlur,
 }: {
-  /** Given to the main language's field, for its label. */
+  /** Given to the first field shown, for its label. */
   id?: string;
+  /** The website's languages, the main one first. */
   locales: readonly string[];
+  /** The languages to show a field for, if not every one. */
+  shown?: readonly string[];
   value: Texts;
   multiline?: boolean;
   placeholder?: string;
-  disabled?: boolean;
+  readOnly?: boolean;
   autoFocus?: boolean;
   onChange: (value: Texts) => void;
   onBlur?: () => void;
@@ -83,17 +92,21 @@ export function TranslatedText({
   const [main = ""] = locales;
   return (
     <div className="flex flex-col gap-1.5">
-      {locales.map((locale, index) => {
-        const fallback = index > 0 ? value[main]?.trim() : undefined;
+      {shown.map((locale, index) => {
+        const translation = locale !== main;
+        const fallback = translation && Boolean(value[main]?.trim());
         const props = {
-          "aria-label":
-            index > 0 ? `${languageName(locale)} translation` : undefined,
+          "aria-label": translation
+            ? `${languageName(locale)} translation`
+            : undefined,
           autoFocus: autoFocus && index === 0,
-          disabled,
           id: index === 0 ? id : undefined,
           lang: locale,
           onBlur,
-          placeholder: fallback || placeholder,
+          placeholder: fallback
+            ? `Not translated: buyers see the ${languageName(main)}`
+            : placeholder,
+          readOnly,
           value: value[locale] ?? "",
         };
         const tag = (
@@ -137,26 +150,25 @@ export function PriceInput({
   currency,
   value,
   invalid,
-  disabled,
   onChange,
+  onBlur,
 }: {
   id?: string;
   currency: TicketCurrency;
   value: string;
   invalid?: boolean;
-  disabled?: boolean;
   onChange: (value: string) => void;
+  onBlur?: () => void;
 }) {
   return (
     <InputGroup>
       <InputGroupInput
         aria-invalid={invalid}
         autoComplete="off"
-        disabled={disabled}
         id={id}
         inputMode={currency === "SATS" ? "numeric" : "decimal"}
+        onBlur={onBlur}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={currency === "SATS" ? "21000" : "0.00"}
         value={value}
       />
       <InputGroupAddon align="inline-end">
@@ -171,27 +183,30 @@ export function CountInput({
   id,
   value,
   placeholder = "No limit",
-  disabled,
+  readOnly,
+  invalid,
   onChange,
   onBlur,
 }: {
   id?: string;
   value: string;
   placeholder?: string;
-  disabled?: boolean;
+  readOnly?: boolean;
+  invalid?: boolean;
   onChange: (value: string) => void;
   onBlur?: () => void;
 }) {
   return (
     <Input
+      aria-invalid={invalid}
       autoComplete="off"
       className="tabular-nums"
-      disabled={disabled}
       id={id}
       inputMode="numeric"
       onBlur={onBlur}
       onChange={(event) => onChange(event.target.value.replaceAll(/\D/gu, ""))}
       placeholder={placeholder}
+      readOnly={readOnly}
       value={value}
     />
   );
@@ -204,25 +219,33 @@ export function readCount(value: string): number | undefined {
 }
 
 const TRIGGER =
-  "border-input bg-card dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/30 flex h-9 min-w-0 grow items-center gap-2 rounded-lg border px-3 text-left text-sm transition-[border-color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50";
+  "border-input bg-card dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 flex h-9 min-w-0 grow items-center gap-2 rounded-lg border px-3 text-left text-sm transition-[border-color,box-shadow] outline-none focus-visible:ring-3 aria-invalid:ring-3 disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * A day and a time on the event's clock, as `YYYY-MM-DDTHH:mm`, or empty.
- * The day saves when picked, the time once focus leaves it.
+ * The day saves when picked, the time once focus leaves it or the field goes.
  */
 export function DateTimeInput({
   id,
+  label,
   value,
   defaultTime,
+  earliest,
+  invalid,
   placeholder = "Pick a day",
   clearable = false,
   disabled,
   onChange,
 }: {
   id?: string;
+  /** What it's for, like "Starts": named on its time and clear button too. */
+  label: string;
   value: string;
   /** The time a newly picked day starts at, as `HH:mm`. */
   defaultTime: string;
+  /** The first day that can be picked, as `YYYY-MM-DD…`, which the calendar opens on when nothing's picked. */
+  earliest?: string;
+  invalid?: boolean;
   placeholder?: string;
   clearable?: boolean;
   disabled?: boolean;
@@ -232,6 +255,8 @@ export function DateTimeInput({
   const [typed, setTyped] = useState<string>();
   const [day = "", time = ""] = value.split("T");
   const date = day ? parseISO(day) : undefined;
+  const [earliestDay = ""] = (earliest ?? "").split("T");
+  const first = earliestDay ? parseISO(earliestDay) : undefined;
 
   const pick = (picked?: Date) => {
     setOpen(false);
@@ -247,10 +272,20 @@ export function DateTimeInput({
     setTyped(undefined);
   };
 
+  // A time typed and not committed yet saves when the field goes, too.
+  const flush = useEffectEvent(commitTime);
+  useEffect(() => () => flush(), []);
+
   return (
     <div className="flex min-w-0 items-center gap-2">
       <Popover onOpenChange={setOpen} open={open}>
-        <PopoverTrigger className={TRIGGER} disabled={disabled} id={id}>
+        <PopoverTrigger
+          aria-invalid={invalid}
+          aria-label={id ? undefined : label}
+          className={TRIGGER}
+          disabled={disabled}
+          id={id}
+        >
           <CalendarIcon className="text-muted-foreground size-4 shrink-0" />
           {date ? (
             <span className="truncate">{format(date, "EEE, MMM d, yyyy")}</span>
@@ -262,7 +297,8 @@ export function DateTimeInput({
         </PopoverTrigger>
         <PopoverContent align="start" className="w-auto p-2">
           <Calendar
-            defaultMonth={date}
+            defaultMonth={date ?? first}
+            disabled={first ? { before: first } : undefined}
             mode="single"
             onSelect={pick}
             selected={date}
@@ -270,7 +306,8 @@ export function DateTimeInput({
         </PopoverContent>
       </Popover>
       <Input
-        aria-label="Time"
+        aria-invalid={invalid}
+        aria-label={`${label} time`}
         className="w-36 shrink-0"
         disabled={disabled || !day}
         onBlur={commitTime}
@@ -280,12 +317,13 @@ export function DateTimeInput({
             commitTime();
           }
         }}
+        title={day ? undefined : "Pick a day first"}
         type="time"
         value={typed ?? time}
       />
       {clearable && value && !disabled && (
         <Button
-          aria-label="Clear"
+          aria-label={`Clear ${label.toLowerCase()}`}
           onClick={() => onChange("")}
           size="icon-sm"
           variant="ghost"

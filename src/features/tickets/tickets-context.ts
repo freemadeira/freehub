@@ -92,7 +92,7 @@ function wallClock(value: string): Date {
   return parseISO(value);
 }
 
-/** When an event happens, as short as reads clearly: "Mar 1 – 3, 2027". */
+/** When an event happens, as short as reads clearly: "Mar 1 – 3, 2027". Only its start while it ends before that. */
 export function formatWhen({
   start,
   end,
@@ -102,7 +102,7 @@ export function formatWhen({
   }
   const from = wallClock(start);
   const to = end ? wallClock(end) : undefined;
-  if (!to || isSameDay(from, to)) {
+  if (!to || to <= from || isSameDay(from, to)) {
     return format(from, "MMM d, yyyy");
   }
   if (isSameMonth(from, to)) {
@@ -117,4 +117,18 @@ export function formatWhen({
 /** A moment in the event's time zone, in full: "Mar 1, 2027, 9:00 AM". */
 export function formatMoment(value: string): string {
   return value ? format(wallClock(value), "PPp") : "";
+}
+
+/** A time zone by its place, as people look for it: "Madeira" for `Atlantic/Madeira`. */
+export function zoneCity(zone: string): string {
+  return (zone.split("/").at(-1) ?? zone).replaceAll("_", " ");
+}
+
+/** A time zone as a list shows it, its place first to type to: "Buenos Aires, Argentina". */
+export function zoneLabel(zone: string): string {
+  const parts = zone.split("/");
+  const region = parts.length > 1 ? parts.at(-2) : undefined;
+  return region
+    ? `${zoneCity(zone)}, ${region.replaceAll("_", " ")}`
+    : zoneCity(zone);
 }

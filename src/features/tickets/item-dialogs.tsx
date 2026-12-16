@@ -1,6 +1,17 @@
 import type { FormEvent, ReactNode } from "react";
 import { useId, useState } from "react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -18,10 +29,15 @@ import {
   DateTimeInput,
   Field,
   PriceInput,
+  Problem,
   readCount,
   TranslatedText,
 } from "@/features/tickets/ticket-fields";
-import { formatPrice, languageName } from "@/features/tickets/tickets-context";
+import {
+  formatPrice,
+  languageName,
+  zoneCity,
+} from "@/features/tickets/tickets-context";
 import type { Addon, EventFields, Texts, Ticket } from "@/lib/tickets";
 import {
   firstText,
@@ -77,12 +93,27 @@ function keptPrice(basics: Basics, fields: EventFields): string {
   return price ? (parsePrice(fields.currency, price) ?? price) : "";
 }
 
+/** What the price field says under it: what's wrong, what it comes to, or how to make it free. */
+function priceHint(
+  basics: Basics,
+  fields: EventFields,
+  problem: string | undefined
+): ReactNode {
+  if (problem) {
+    return <Problem>{problem}</Problem>;
+  }
+  return basics.price.trim()
+    ? formatPrice(keptPrice(basics, fields), fields.currency)
+    : "0 makes it free.";
+}
+
 function BasicsFields({
   idPrefix,
   website,
   fields,
   basics,
   problems,
+  checked,
   capacityLabel,
   capacityHint,
   onChange,
@@ -93,21 +124,21 @@ function BasicsFields({
   fields: EventFields;
   basics: Basics;
   problems: { name?: string; price?: string };
+  /** Whether Save was tried, which shows every problem. */
+  checked: boolean;
   capacityLabel: string;
   capacityHint: string;
   onChange: (basics: Basics) => void;
   /** Fields that go beside the capacity. */
   children?: ReactNode;
 }) {
-  const [touched, setTouched] = useState(false);
+  // A price is checked once focus leaves it, not on every key.
+  const [priced, setPriced] = useState(false);
+  const priceProblem = checked || priced ? problems.price : undefined;
   return (
     <>
       <Field
-        hint={
-          touched && problems.name ? (
-            <span className="text-destructive">{problems.name}</span>
-          ) : undefined
-        }
+        hint={checked && problems.name && <Problem>{problems.name}</Problem>}
         id={`${idPrefix}-name`}
         label="Name"
       >
@@ -115,7 +146,6 @@ function BasicsFields({
           autoFocus
           id={`${idPrefix}-name`}
           locales={website.locales}
-          onBlur={() => setTouched(true)}
           onChange={(name) => onChange({ ...basics, name })}
           value={basics.name}
         />
@@ -135,21 +165,15 @@ function BasicsFields({
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
-          hint={
-            problems.price ? (
-              <span className="text-destructive">{problems.price}</span>
-            ) : (
-              basics.price.trim() &&
-              formatPrice(keptPrice(basics, fields), fields.currency)
-            )
-          }
+          hint={priceHint(basics, fields, priceProblem)}
           id={`${idPrefix}-price`}
           label="Price"
         >
           <PriceInput
             currency={fields.currency}
             id={`${idPrefix}-price`}
-            invalid={problems.price !== undefined}
+            invalid={priceProblem !== undefined}
+            onBlur={() => setPriced(true)}
             onChange={(price) => onChange({ ...basics, price })}
             value={basics.price}
           />
@@ -221,43 +245,77 @@ function toggled(list: readonly string[], id: string, on: boolean): string[] {
   return on ? [...others, id] : others;
 }
 
+/** What deleting a ticket or an add-on asks first, over its dialog, so going back keeps what's typed. */
+interface Deleting {
+  label: string;
+  title: string;
+  description: string;
+  onDelete: () => void;
+}
+
 function ItemFooter({
-  canSave,
-  onDelete,
-  deleteLabel,
+  submitLabel,
+  deleting,
 }: {
-  canSave: boolean;
-  onDelete?: () => void;
-  deleteLabel: string;
+  submitLabel: string;
+  /** For one there is: deleting it. */
+  deleting?: Deleting;
 }) {
   return (
     <DialogFooter>
-      {onDelete && (
-        <Button
-          className="text-destructive hover:text-destructive sm:mr-auto"
-          onClick={onDelete}
-          type="button"
-          variant="ghost"
-        >
-          {deleteLabel}
-        </Button>
+      {deleting && (
+        <AlertDialog>
+          <AlertDialogTrigger
+            render={
+              <Button
+                className="sm:mr-auto"
+                type="button"
+                variant="destructive"
+              />
+            }
+          >
+            {deleting.label}
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{deleting.title}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {deleting.description}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => deleting.onDelete()}
+                variant="destructive"
+              >
+                {deleting.label}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       )}
-      <DialogClose render={<Button type="button" variant="outline" />}>
+      <DialogClose render={<Button type="button" variant="ghost" />}>
         Cancel
       </DialogClose>
-      <Button disabled={!canSave} type="submit">
-        Save
-      </Button>
+      <Button type="submit">{submitLabel}</Button>
     </DialogFooter>
   );
+}
+
+/** What deleting says about orders: only once the event's been on sale. */
+function ordersNote(published: boolean): string {
+  return published ? " Orders the website already took keep it." : "";
 }
 
 interface TicketFormProps {
   website: WebsiteConfig;
   fields: EventFields;
-  /** The ticket to change, or none for a new one, which this is a blank of. */
+  /** The ticket to change, or a blank one to add. */
   ticket: Ticket;
   isNew: boolean;
+  /** Whether the event has been on sale, so orders may name the ticket. */
+  published: boolean;
   onSave: (ticket: Ticket) => void;
   onDelete: () => void;
 }
@@ -267,6 +325,7 @@ function TicketForm({
   fields,
   ticket,
   isNew,
+  published,
   onSave,
   onDelete,
 }: TicketFormProps) {
@@ -276,13 +335,15 @@ function TicketForm({
   const [saleStart, setSaleStart] = useState(ticket.saleStart ?? "");
   const [saleEnd, setSaleEnd] = useState(ticket.saleEnd ?? "");
   const [addons, setAddons] = useState(ticket.addons);
+  const [checked, setChecked] = useState(false);
   const problems = basicsProblems(basics, fields, main);
   const backwards = Boolean(saleStart && saleEnd && saleEnd <= saleStart);
-  const canSave = !(problems.name || problems.price || backwards);
+  const name = textIn(ticket.name, main);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!canSave) {
+    setChecked(true);
+    if (problems.name || problems.price || backwards) {
       return;
     }
     onSave({
@@ -298,7 +359,7 @@ function TicketForm({
   };
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={submit}>
+    <form className="flex flex-col gap-5" noValidate onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>{isNew ? "New ticket" : "Edit ticket"}</DialogTitle>
         <DialogDescription>
@@ -309,6 +370,7 @@ function TicketForm({
         basics={basics}
         capacityHint="Tickets of this kind to sell."
         capacityLabel="Quantity"
+        checked={checked}
         fields={fields}
         idPrefix={id}
         onChange={setBasics}
@@ -318,11 +380,9 @@ function TicketForm({
       <Field
         hint={
           backwards ? (
-            <span className="text-destructive">
-              It has to come off sale after it goes on sale.
-            </span>
+            <Problem>It has to come off sale after it goes on sale.</Problem>
           ) : (
-            `Optional, in ${fields.timezone}. Without them, it sells for as long as the event is published.`
+            `Optional, in ${zoneCity(fields.timezone)} time. Without them, it sells for as long as the event is published.`
           )
         }
         id={`${id}-sale`}
@@ -333,6 +393,7 @@ function TicketForm({
             clearable
             defaultTime="00:00"
             id={`${id}-sale`}
+            label="On sale from"
             onChange={setSaleStart}
             placeholder="From publishing"
             value={saleStart}
@@ -340,8 +401,11 @@ function TicketForm({
           <DateTimeInput
             clearable
             defaultTime="23:59"
+            earliest={saleStart}
+            invalid={backwards}
+            label="On sale until"
             onChange={setSaleEnd}
-            placeholder="Until the event"
+            placeholder="Until you unpublish"
             value={saleEnd}
           />
         </div>
@@ -358,9 +422,17 @@ function TicketForm({
         picked={addons}
       />
       <ItemFooter
-        canSave={canSave}
-        deleteLabel="Delete ticket"
-        onDelete={isNew ? undefined : onDelete}
+        deleting={
+          isNew
+            ? undefined
+            : {
+                description: `Buyers can’t pick it any more once you publish.${ordersNote(published)}`,
+                label: "Delete ticket",
+                onDelete,
+                title: `Delete ${name || "this ticket"}?`,
+              }
+        }
+        submitLabel={isNew ? "Add ticket" : "Save"}
       />
     </form>
   );
@@ -389,6 +461,8 @@ interface AddonFormProps {
   fields: EventFields;
   addon: Addon;
   isNew: boolean;
+  /** Whether the event has been on sale, so orders may name the add-on. */
+  published: boolean;
   onSave: (addon: Addon, offeredWith: string[]) => void;
   onDelete: () => void;
 }
@@ -398,6 +472,7 @@ function AddonForm({
   fields,
   addon,
   isNew,
+  published,
   onSave,
   onDelete,
 }: AddonFormProps) {
@@ -410,14 +485,17 @@ function AddonForm({
       ? fields.tickets.map((ticket) => ticket.id)
       : ticketsOffering(fields, addon.id).map((ticket) => ticket.id)
   );
+  const [checked, setChecked] = useState(false);
   const problems = basicsProblems(basics, fields, main);
-  const most = readCount(perTicket);
+  // Left empty, it's one per ticket.
+  const most = perTicket ? readCount(perTicket) : 1;
   const tooMany = most === undefined || most > MAX_PER_TICKET;
-  const canSave = !(problems.name || problems.price || tooMany);
+  const name = textIn(addon.name, main);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!canSave) {
+    setChecked(true);
+    if (problems.name || problems.price || most === undefined || tooMany) {
       return;
     }
     onSave(
@@ -426,7 +504,7 @@ function AddonForm({
         capacity: readCount(basics.capacity),
         description: basics.description,
         name: basics.name,
-        perTicket: most ?? 1,
+        perTicket: most,
         price: keptPrice(basics, fields),
       },
       offeredWith
@@ -434,7 +512,7 @@ function AddonForm({
   };
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={submit}>
+    <form className="flex flex-col gap-5" noValidate onSubmit={submit}>
       <DialogHeader>
         <DialogTitle>{isNew ? "New add-on" : "Edit add-on"}</DialogTitle>
         <DialogDescription>
@@ -443,8 +521,9 @@ function AddonForm({
       </DialogHeader>
       <BasicsFields
         basics={basics}
-        capacityHint="Across every ticket."
+        capacityHint="How many to sell in all, across every ticket."
         capacityLabel="Quantity"
+        checked={checked}
         fields={fields}
         idPrefix={id}
         onChange={setBasics}
@@ -455,11 +534,9 @@ function AddonForm({
           className="sm:col-span-2"
           hint={
             tooMany ? (
-              <span className="text-destructive">
-                From 1 to {MAX_PER_TICKET}.
-              </span>
+              <Problem>From 1 to {MAX_PER_TICKET}.</Problem>
             ) : (
-              "How many one ticket can come with: 2 lets a buyer bring a guest to dinner."
+              "The most a buyer can add to one ticket: 2 lets them bring a guest."
             )
           }
           id={`${id}-per-ticket`}
@@ -467,6 +544,7 @@ function AddonForm({
         >
           <CountInput
             id={`${id}-per-ticket`}
+            invalid={tooMany}
             onChange={setPerTicket}
             placeholder="1"
             value={perTicket}
@@ -487,9 +565,17 @@ function AddonForm({
         picked={offeredWith}
       />
       <ItemFooter
-        canSave={canSave}
-        deleteLabel="Delete add-on"
-        onDelete={isNew ? undefined : onDelete}
+        deleting={
+          isNew
+            ? undefined
+            : {
+                description: `No ticket offers it any more.${ordersNote(published)}`,
+                label: "Delete add-on",
+                onDelete,
+                title: `Delete ${name || "this add-on"}?`,
+              }
+        }
+        submitLabel={isNew ? "Add add-on" : "Save"}
       />
     </form>
   );
