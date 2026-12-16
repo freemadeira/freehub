@@ -4,14 +4,16 @@ import { describe, expect, it } from "vitest";
 import type { Template } from "@/lib/model";
 import { TICKETED_EVENT_DRAFT_KIND, TICKETED_EVENT_KIND } from "@/lib/model";
 import type { Project } from "@/lib/project";
-import type { EventFields } from "@/lib/tickets";
+import type { EventFields, Ticket } from "@/lib/tickets";
 import {
   blankEvent,
   eventStatus,
   eventTemplate,
   eventTombstoneTemplate,
+  inCurrency,
   inOrder,
   isCode,
+  MAX_CODES,
   missingTexts,
   newAddon,
   newCodes,
@@ -20,6 +22,7 @@ import {
   parseEventVersion,
   parsePrice,
   parseRate,
+  pricedIn,
   publishProblem,
   resolveTickets,
   sameEvent,
@@ -576,7 +579,7 @@ describe("publishing what else an event can have", () => {
       publishProblem(withVoucher(full, { ...voucher, codes: [] }), LOCALES)
     ).toBe("Add codes to “Speakers”.");
     const twice = withVoucher(full, {
-      ...newVoucher(full),
+      ...newVoucher([GENERAL]),
       codes: ["ABCD-EFGH"],
       name: "Press",
     });
@@ -595,6 +598,66 @@ describe("publishing what else an event can have", () => {
     expect(publishProblem({ ...full, vat: "120" }, LOCALES)).toBe(
       "Check the event’s VAT rate."
     );
+  });
+
+  it("needs tickets there are enough of, and codes that buy enough", () => {
+    const [general, , speaker] = full.tickets as Ticket[];
+    expect(
+      publishProblem(
+        withTicket(full, { ...general, capacity: 2, minPerOrder: 3 } as Ticket),
+        LOCALES
+      )
+    ).toBe("“General admission” needs more per order than there are.");
+    expect(
+      publishProblem(
+        withTicket(full, {
+          ...speaker,
+          maxPerOrder: 3,
+          minPerOrder: 3,
+        } as Ticket),
+        LOCALES
+      )
+    ).toBe("“Speaker pass” needs 3 per order, more than a code for it buys.");
+  });
+
+  it("gives out a limited number of codes in all", () => {
+    const many = newCodes(MAX_CODES, new Set());
+    const press = {
+      ...newVoucher([GENERAL], "Press"),
+      codes: many,
+    };
+    expect(publishProblem(withVoucher(full, press), LOCALES)).toBe(
+      `Give out up to ${MAX_CODES} codes in all, across every voucher.`
+    );
+    const fewer = { ...press, codes: many.slice(2) };
+    expect(publishProblem(withVoucher(full, fewer), LOCALES)).toBeUndefined();
+  });
+});
+
+describe("changing the currency", () => {
+  it("clears prices and amounts off, and keeps what's free or a percentage", () => {
+    const amount = {
+      ...newVoucher([GENERAL], "Friends"),
+      codes: ["FRIENDS-2027"],
+      discount: "amount" as const,
+      value: "21000",
+    };
+    const priced = withVoucher(full, amount);
+    expect(pricedIn(priced)).toBe(true);
+    const euros = inCurrency(priced, "EUR");
+    expect(euros.currency).toBe("EUR");
+    expect(euros.tickets.map((ticket) => ticket.price)).toEqual(["", "", "0"]);
+    expect(euros.vouchers.map((voucher) => voucher.value)).toEqual(["50", ""]);
+    expect(publishProblem(euros, LOCALES)).toBe(
+      "Give “General admission” a price."
+    );
+    const free = {
+      ...priced,
+      addons: [],
+      tickets: priced.tickets.map((ticket) => ({ ...ticket, price: "0" })),
+    };
+    expect(pricedIn(free)).toBe(true);
+    expect(pricedIn({ ...free, vouchers: [] })).toBe(false);
   });
 });
 

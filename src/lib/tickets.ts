@@ -47,7 +47,11 @@ export type QuestionType = (typeof QUESTION_TYPES)[number];
 export const DISCOUNT_KINDS = ["free", "percent", "amount"] as const;
 export type DiscountKind = (typeof DISCOUNT_KINDS)[number];
 
-/** The most codes one voucher holds, which keeps the event small enough to save. */
+/**
+ * The most codes one event gives out, every voucher together: plenty for a
+ * conference, with one code good for many tickets for a public discount, and
+ * few enough to keep the event small enough for the relay to take.
+ */
 export const MAX_CODES = 500;
 
 const ID = /^[0-9a-f]{16}$/u;
@@ -421,13 +425,17 @@ export function newOption(): QuestionOption {
 }
 
 /** Vouchers to fill in, free, once per code, for every ticket. */
-export function newVoucher(fields: Pick<EventFields, "tickets">): Voucher {
+/** A voucher to fill in: free, for the tickets given, which are none unless picked. */
+export function newVoucher(
+  tickets: readonly string[] = [],
+  name = ""
+): Voucher {
   return {
     codes: [],
     discount: "free",
     id: newId(),
-    name: "",
-    tickets: fields.tickets.map((ticket) => ticket.id),
+    name,
+    tickets: [...tickets],
     uses: 1,
     value: "",
   };
@@ -561,6 +569,50 @@ export function addonsOf(fields: EventFields, ticket: Ticket): Addon[] {
 /** The vouchers for the ticket, in the event's order. */
 export function vouchersFor(fields: EventFields, ticket: string): Voucher[] {
   return fields.vouchers.filter((voucher) => voucher.tickets.includes(ticket));
+}
+
+/** Whether a price is set and not free: what changing the currency changes. */
+export function charged(item: Pick<Ticket | Addon, "price">): boolean {
+  return item.price !== "" && item.price !== "0";
+}
+
+/** Whether a voucher takes an amount off, which is in the event's currency. */
+export function amountOff(
+  voucher: Pick<Voucher, "discount" | "value">
+): boolean {
+  return voucher.discount === "amount" && voucher.value !== "";
+}
+
+/** Whether anything is priced in the event's currency: a ticket, an add-on or an amount off. */
+export function pricedIn(fields: EventFields): boolean {
+  return (
+    [...fields.tickets, ...fields.addons].some(charged) ||
+    fields.vouchers.some(amountOff)
+  );
+}
+
+/** The item with its price cleared, unless it's free. */
+function cleared<T extends Ticket | Addon>(item: T): T {
+  return charged(item) ? { ...item, price: "" } : item;
+}
+
+/**
+ * The event in another currency, its prices and amounts off cleared to set
+ * again, free ones and percentages kept.
+ */
+export function inCurrency(
+  fields: EventFields,
+  currency: TicketCurrency
+): EventFields {
+  return {
+    ...fields,
+    addons: fields.addons.map(cleared),
+    currency,
+    tickets: fields.tickets.map(cleared),
+    vouchers: fields.vouchers.map((voucher) =>
+      amountOff(voucher) ? { ...voucher, value: "" } : voucher
+    ),
+  };
 }
 
 /** Every code of the event's vouchers but the one's named, to make new ones apart from. */
@@ -1113,8 +1165,22 @@ function ticketProblem(
   if (min !== undefined && max !== undefined && min > max) {
     return `“${name}” needs more per order than it allows.`;
   }
-  if (ticket.voucherOnly && vouchersFor(fields, ticket.id).length === 0) {
+  if (
+    min !== undefined &&
+    ticket.capacity !== undefined &&
+    min > ticket.capacity
+  ) {
+    return `“${name}” needs more per order than there are.`;
+  }
+  if (!ticket.voucherOnly) {
+    return undefined;
+  }
+  const vouchers = vouchersFor(fields, ticket.id);
+  if (vouchers.length === 0) {
     return `“${name}” is sold only with a voucher, but no voucher is for it.`;
+  }
+  if (min !== undefined && vouchers.every((voucher) => voucher.uses < min)) {
+    return `“${name}” needs ${min} per order, more than a code for it buys.`;
   }
   return undefined;
 }
@@ -1249,7 +1315,9 @@ export function publishProblem(
       return found;
     }
   }
-  return undefined;
+  return seen.size > MAX_CODES
+    ? `Give out up to ${MAX_CODES} codes in all, across every voucher.`
+    : undefined;
 }
 
 function ofProject(project: Project) {

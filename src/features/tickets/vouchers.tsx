@@ -34,6 +34,7 @@ import {
   CountInput,
   DateTimeInput,
   Field,
+  focusFirstProblem,
   PriceInput,
   Problem,
   RateInput,
@@ -57,18 +58,19 @@ import {
   newVoucher,
   parsePrice,
   parseRate,
+  vouchersFor,
   withoutVoucher,
   withVoucher,
 } from "@/lib/tickets";
 
 const DISCOUNT_LABELS: Record<DiscountKind, string> = {
   amount: "An amount off",
-  free: "Free",
+  free: "Free tickets",
   percent: "A percentage off",
 };
 
 /** What a voucher takes off, as its row says it: "Free", "50% off", "€20 off". */
-export function discountLabel(
+function discountLabel(
   voucher: Pick<Voucher, "discount" | "value">,
   currency: EventFields["currency"]
 ): string {
@@ -90,12 +92,18 @@ function voucherDetails(
     voucher.tickets.includes(ticket.id)
   );
   const codes = voucher.codes.length;
+  let forWhat: string[] = [];
+  if (tickets.length > 1 && tickets.length === fields.tickets.length) {
+    forWhat = ["For every ticket"];
+  } else if (tickets.length > 0) {
+    forWhat = [
+      `For ${tickets.map((ticket) => firstText(ticket.name, locales) || "Untitled ticket").join(", ")}`,
+    ];
+  }
   return [
-    `${codes} ${codes === 1 ? "code" : "codes"}`,
+    ...(codes > 0 ? [`${codes} ${codes === 1 ? "code" : "codes"}`] : []),
     voucher.uses === 1 ? "1 ticket each" : `${voucher.uses} tickets each`,
-    tickets.length > 0
-      ? `For ${tickets.map((ticket) => firstText(ticket.name, locales) || "Untitled ticket").join(", ")}`
-      : "For no ticket",
+    ...forWhat,
     ...(voucher.validUntil
       ? [`Until ${formatMoment(voucher.validUntil)}`]
       : []),
@@ -132,8 +140,10 @@ function codesProblem(
   if (twice.length > 0) {
     return `Already in another voucher: ${someCodes(twice)}.`;
   }
-  if (codes.length > MAX_CODES) {
-    return `Up to ${MAX_CODES} codes in one voucher: make another for the rest.`;
+  if (taken.size + codes.length > MAX_CODES) {
+    return taken.size > 0
+      ? `An event gives out up to ${MAX_CODES} codes, and ${taken.size} are in its other vouchers.`
+      : `An event gives out up to ${MAX_CODES} codes.`;
   }
   if (codes.length === 0) {
     return "Add codes, or make some.";
@@ -178,6 +188,22 @@ function keptValue(
   return value !== undefined && Number(value) > 0 ? value : undefined;
 }
 
+/** What a voucher's row says stops the event being published, if anything. */
+function rowProblem(
+  voucher: Voucher,
+  currency: EventFields["currency"]
+): string | undefined {
+  if (voucher.tickets.length === 0) {
+    return "For no ticket";
+  }
+  if (voucher.codes.length === 0) {
+    return "No codes";
+  }
+  return keptValue(draftOf(voucher), currency) === undefined
+    ? "Discount to check"
+    : undefined;
+}
+
 interface Problems {
   name?: string;
   value?: string;
@@ -196,7 +222,7 @@ function voucherProblems(
   if (keptValue(draft, fields.currency) === undefined) {
     value =
       draft.discount === "percent"
-        ? "Write a percentage from 1 to 100."
+        ? "Write a percentage above 0, up to 100, like 50."
         : `Write an amount to take off, like ${fields.currency === "SATS" ? "21000" : "20"}.`;
   }
   return {
@@ -247,11 +273,7 @@ function DiscountFields({
   }
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field
-        hint={problem ? <Problem>{problem}</Problem> : undefined}
-        id={`${idPrefix}-discount`}
-        label="Takes off"
-      >
+      <Field id={`${idPrefix}-discount`} label="Discount">
         <Select
           items={DISCOUNT_KINDS.map((value) => ({
             label: DISCOUNT_LABELS[value],
@@ -278,6 +300,7 @@ function DiscountFields({
       </Field>
       {amount && (
         <Field
+          hint={problem && <Problem>{problem}</Problem>}
           id={`${idPrefix}-value`}
           label={draft.discount === "percent" ? "Percentage" : "Amount"}
         >
@@ -292,12 +315,17 @@ function DiscountFields({
 function CodesField({
   idPrefix,
   draft,
+  saved,
+  published,
   taken,
   problem,
   onChange,
 }: {
   idPrefix: string;
   draft: Draft;
+  /** The codes as saved, which work once published. */
+  saved: readonly string[];
+  published: boolean;
   taken: ReadonlySet<string>;
   problem?: string;
   onChange: (codes: string) => void;
@@ -307,10 +335,12 @@ function CodesField({
   const make = () => {
     const count = Math.min(
       readCount(wanted) ?? 1,
-      Math.max(MAX_CODES - codes.length, 0)
+      Math.max(MAX_CODES - taken.size - codes.length, 0)
     );
     if (count === 0) {
-      toast(`A voucher holds up to ${MAX_CODES} codes.`);
+      toast(
+        `An event gives out up to ${MAX_CODES} codes, every voucher together.`
+      );
       return;
     }
     const made = newCodes(count, new Set([...taken, ...codes]));
@@ -345,6 +375,12 @@ function CodesField({
           <CountInput
             ariaLabel="How many codes to make"
             onChange={setWanted}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                make();
+              }
+            }}
             placeholder="10"
             value={wanted}
           />
@@ -358,8 +394,16 @@ function CodesField({
             className="ml-auto"
             onClick={async () => {
               if (await copyText(codes.join("\n"))) {
+                const live =
+                  published && codes.every((code) => saved.includes(code));
                 toast.success(
-                  codes.length === 1 ? "Code copied" : "Codes copied"
+                  codes.length === 1 ? "Code copied" : "Codes copied",
+                  live
+                    ? undefined
+                    : {
+                        description:
+                          "They work once you save the vouchers and publish.",
+                      }
                 );
               }
             }}
@@ -410,6 +454,7 @@ function VoucherForm({
     const value = keptValue(draft, fields.currency);
     const uses = draft.uses ? readCount(draft.uses) : 1;
     if (Object.values(problems).some(Boolean) || !uses || value === undefined) {
+      focusFirstProblem(event.currentTarget as HTMLFormElement);
       return;
     }
     onSave({
@@ -522,6 +567,8 @@ function VoucherForm({
         idPrefix={id}
         onChange={(codes) => change({ codes })}
         problem={shown.codes}
+        published={published}
+        saved={voucher.codes}
         taken={taken}
       />
       <ItemFooter
@@ -572,9 +619,10 @@ export function VouchersSection({
   return (
     <Section
       action={
-        editable && (
+        editable &&
+        fields.tickets.length > 0 && (
           <Button
-            onClick={() => edit(newVoucher(fields), true)}
+            onClick={() => edit(newVoucher(), true)}
             size="sm"
             variant="outline"
           >
@@ -588,7 +636,7 @@ export function VouchersSection({
       {fields.vouchers.length === 0 ? (
         <EmptyList>
           {editable
-            ? "No vouchers yet. Make codes for speakers, sponsors or press, free or for less."
+            ? `No vouchers yet. ${fields.tickets.length > 0 ? "Make" : "Once there’s a ticket, make"} codes for speakers, sponsors or press, free or for less.`
             : "No vouchers yet."}
         </EmptyList>
       ) : (
@@ -610,22 +658,39 @@ export function VouchersSection({
               name={voucher.name}
               onOpen={editable ? () => edit(voucher, false) : undefined}
               placeholder="Untitled vouchers"
-              unfinished={voucher.codes.length === 0}
+              problem={rowProblem(voucher, fields.currency)}
             />
           )}
         />
       )}
-      {fields.tickets.some(
-        (ticket) =>
-          ticket.voucherOnly &&
-          !fields.vouchers.some((voucher) =>
-            voucher.tickets.includes(ticket.id)
-          )
-      ) && (
-        <p className={`text-xs ${UNFINISHED}`}>
-          A ticket sold only with a voucher has no voucher for it yet.
-        </p>
-      )}
+      {fields.tickets
+        .filter(
+          (ticket) =>
+            ticket.voucherOnly && vouchersFor(fields, ticket.id).length === 0
+        )
+        .map((ticket) => {
+          const name = firstText(ticket.name, locales) || "Untitled ticket";
+          return (
+            <div
+              className="bg-muted/60 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-3 py-2.5"
+              key={ticket.id}
+            >
+              <p className={`grow text-sm ${UNFINISHED}`}>
+                “{name}” is sold only with a voucher, and none is for it yet.
+              </p>
+              {editable && (
+                <Button
+                  onClick={() => edit(newVoucher([ticket.id], name), true)}
+                  size="sm"
+                  variant="outline"
+                >
+                  <PlusIcon />
+                  Make vouchers for it
+                </Button>
+              )}
+            </div>
+          );
+        })}
       {editing && (
         <Dialog onOpenChange={setOpen} open={open}>
           <DialogContent className="sm:max-w-lg">

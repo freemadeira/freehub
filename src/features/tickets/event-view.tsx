@@ -101,10 +101,13 @@ import type {
 } from "@/lib/tickets";
 import {
   addonsOf,
+  amountOff,
   blankEvent,
+  charged,
   currentVersion,
   eventStatus,
   firstText,
+  inCurrency,
   inOrder,
   isEmail,
   isPrice,
@@ -112,6 +115,7 @@ import {
   newAddon,
   newTicket,
   parseRate,
+  pricedIn,
   publishProblem,
   TICKET_CURRENCIES,
   ticketsOffering,
@@ -356,6 +360,7 @@ function PublishBar({
               <span
                 className="text-muted-foreground truncate px-2 text-sm max-sm:hidden"
                 id={problemId}
+                title={fix}
               >
                 {fix}
               </span>
@@ -431,6 +436,7 @@ type Typed = Partial<
     | "included"
     | "refundPolicy"
     | "coverAlt"
+    | "vat"
   >
 >;
 
@@ -494,7 +500,7 @@ function DetailsSection({
           cover={fields.cover}
           editable={editable}
           onAlt={(coverAlt) => onType({ coverAlt })}
-          onCover={(cover) => onChange({ cover })}
+          onCover={(cover) => onChange({ cover, coverAlt: {} })}
           onTyped={onTyped}
           website={website}
         />
@@ -741,29 +747,6 @@ type Editing =
   | { type: "ticket"; item: Ticket; isNew: boolean }
   | { type: "addon"; item: Addon; isNew: boolean };
 
-/** Whether a price is set and not free: what changing the currency changes. */
-function charged(item: Ticket | Addon): boolean {
-  return item.price !== "" && item.price !== "0";
-}
-
-/** The item with its price cleared, unless it's free. */
-function cleared<T extends Ticket | Addon>(item: T): T {
-  return charged(item) ? { ...item, price: "" } : item;
-}
-
-/** The event in another currency, its prices cleared to set again, free ones kept. */
-function inCurrency(
-  fields: EventFields,
-  currency: TicketCurrency
-): EventFields {
-  return {
-    ...fields,
-    addons: fields.addons.map(cleared),
-    currency,
-    tickets: fields.tickets.map(cleared),
-  };
-}
-
 /** Asks before the currency changes under prices set in the old one. */
 function CurrencyDialog({
   website,
@@ -781,7 +764,20 @@ function CurrencyDialog({
   onChange: (change: Partial<EventFields>) => void;
   onSave: (change: (fields: EventFields) => EventFields) => void;
 }) {
-  const items = [...fields.tickets, ...fields.addons].filter(charged);
+  const items = [...fields.tickets, ...fields.addons]
+    .filter(charged)
+    .map((item) => ({
+      from: formatPrice(item.price, fields.currency),
+      id: item.id,
+      name: firstText(item.name, website.locales) || "Untitled",
+      to: next && formatPrice(item.price, next),
+    }));
+  const amounts = fields.vouchers.filter(amountOff).map((voucher) => ({
+    from: `${formatPrice(voucher.value, fields.currency)} off`,
+    id: voucher.id,
+    name: voucher.name.trim() || "Untitled vouchers",
+    to: next && `${formatPrice(voucher.value, next)} off`,
+  }));
   return (
     <AlertDialog
       onOpenChange={(open) => {
@@ -797,20 +793,17 @@ function CurrencyDialog({
             Price in {next && CURRENCY_LABELS[next].toLowerCase()}?
           </AlertDialogTitle>
           <AlertDialogDescription>
-            Clear the prices to set each one again, or keep their numbers as
-            they are:
+            Clear the prices{amounts.length > 0 && " and amounts off"} to set
+            each one again, or keep their numbers as they are:
           </AlertDialogDescription>
         </AlertDialogHeader>
         {next && (
           <ul className="bg-muted/60 flex flex-col gap-1 rounded-xl px-3 py-2.5 text-sm">
-            {items.map((item) => (
+            {[...items, ...amounts].map((item) => (
               <li className="flex min-w-0 items-baseline gap-2" key={item.id}>
-                <span className="truncate">
-                  {firstText(item.name, website.locales) || "Untitled"}
-                </span>
+                <span className="truncate">{item.name}</span>
                 <span className="text-muted-foreground ml-auto shrink-0">
-                  {formatPrice(item.price, fields.currency)} →{" "}
-                  {formatPrice(item.price, next)}
+                  {item.from} → {item.to}
                 </span>
               </li>
             ))}
@@ -843,38 +836,23 @@ function CurrencyDialog({
   );
 }
 
-/** The event's VAT rate, saved once focus leaves it and it reads as one. */
+/** The event's VAT rate, saved once focus leaves it, if it reads as one. */
 function VatField({
   fields,
   editable,
-  onChange,
+  onType,
+  onTyped,
 }: {
   fields: EventFields;
   editable: boolean;
-  onChange: (change: Partial<EventFields>) => void;
+  onType: (typed: Typed) => void;
+  onTyped: () => void;
 }) {
   const id = useId();
-  const [typed, setTyped] = useState<string>();
-  const [wrong, setWrong] = useState(false);
-  const commit = () => {
-    if (typed === undefined) {
-      return;
-    }
-    const value = typed.trim();
-    const vat = value ? parseRate(value) : undefined;
-    if (value && vat === undefined) {
-      setWrong(true);
-      return;
-    }
-    setWrong(false);
-    setTyped(undefined);
-    if (vat !== fields.vat) {
-      onChange({ vat });
-    }
-  };
-  // A rate typed and not saved yet saves when the page goes, too.
-  const flush = useEffectEvent(commit);
-  useEffect(() => () => flush(), []);
+  // Checked once focus leaves it, not on every key.
+  const [left, setLeft] = useState(false);
+  const wrong =
+    left && fields.vat !== undefined && parseRate(fields.vat) === undefined;
   return (
     <Field
       hint={
@@ -890,11 +868,14 @@ function VatField({
       <RateInput
         id={id}
         invalid={wrong}
-        onBlur={commit}
-        onChange={setTyped}
+        onBlur={() => {
+          setLeft(true);
+          onTyped();
+        }}
+        onChange={(vat) => onType({ vat })}
         placeholder="Not set"
         readOnly={!editable}
-        value={typed ?? fields.vat ?? ""}
+        value={fields.vat ?? ""}
       />
     </Field>
   );
@@ -937,7 +918,7 @@ function SalesSection({
     if (next === fields.currency) {
       return;
     }
-    if ([...fields.tickets, ...fields.addons].some(charged)) {
+    if (pricedIn(fields)) {
       setCurrency(next);
     } else {
       onChange({ currency: next });
@@ -997,7 +978,12 @@ function SalesSection({
               }
             />
           </Field>
-          <VatField editable={editable} fields={fields} onChange={onChange} />
+          <VatField
+            editable={editable}
+            fields={fields}
+            onType={onType}
+            onTyped={onTyped}
+          />
         </div>
       </Section>
       <Section
@@ -1241,11 +1227,19 @@ export function EventView({ project, website, event, pubkey }: EventViewProps) {
     setEdits(pending.current);
   };
 
-  /** Saves what was typed, if anything; the saved version shows from then on. */
+  /**
+   * Saves what was typed, if anything; the saved version shows from then on.
+   * A VAT rate that can't be read stays typed, and stops publishing, rather
+   * than being saved as none.
+   */
   const settle = () => {
-    const typed = pending.current;
-    pending.current = {};
-    setEdits({});
+    const { vat, ...rest } = pending.current;
+    const rate = vat?.trim() ? parseRate(vat) : undefined;
+    const unreadable = vat?.trim() && rate === undefined;
+    const typed: Typed =
+      "vat" in pending.current && !unreadable ? { ...rest, vat: rate } : rest;
+    pending.current = unreadable ? { vat } : {};
+    setEdits(pending.current);
     if (Object.keys(typed).length > 0) {
       save((current) => ({ ...current, ...typed }));
     }
