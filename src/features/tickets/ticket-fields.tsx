@@ -1,7 +1,7 @@
 import { cn } from "cn";
 import { format, parseISO } from "date-fns";
 import { CalendarIcon, XIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useEffect, useEffectEvent, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,13 @@ import {
 } from "@/features/tickets/tickets-context";
 import type { TicketCurrency, Texts } from "@/lib/tickets";
 import { withText } from "@/lib/tickets";
+
+/** Takes focus to the first field a form marks wrong, once its problems show, so they're seen in a long dialog. */
+export function focusFirstProblem(form: HTMLFormElement) {
+  requestAnimationFrame(() => {
+    form.querySelector<HTMLElement>("[aria-invalid=true]")?.focus();
+  });
+}
 
 /** A label above what it names, with a hint below it. */
 export function Field({
@@ -72,11 +79,17 @@ export function TranslatedText({
   placeholder,
   readOnly,
   autoFocus,
+  label,
+  invalid = false,
   onChange,
   onBlur,
 }: {
   /** Given to the first field shown, for its label. */
   id?: string;
+  /** What it's called, for the fields a label doesn't name, as "Answer 2 in Portuguese". */
+  label?: string;
+  /** Whether the main language's text is wrong, as when it's missing. */
+  invalid?: boolean;
   /** The website's languages, the main one first. */
   locales: readonly string[];
   /** The languages to show a field for, if not every one. */
@@ -95,10 +108,17 @@ export function TranslatedText({
       {shown.map((locale, index) => {
         const translation = locale !== main;
         const fallback = translation && Boolean(value[main]?.trim());
+        let name: string | undefined;
+        if (translation) {
+          name = label
+            ? `${label} in ${languageName(locale)}`
+            : `${languageName(locale)} translation`;
+        } else if (!(id && index === 0)) {
+          name = label;
+        }
         const props = {
-          "aria-label": translation
-            ? `${languageName(locale)} translation`
-            : undefined,
+          "aria-invalid": (!translation && invalid) || undefined,
+          "aria-label": name,
           autoFocus: autoFocus && index === 0,
           id: index === 0 ? id : undefined,
           lang: locale,
@@ -178,32 +198,77 @@ export function PriceInput({
   );
 }
 
-/** A whole number of things, or empty for no limit. */
-export function CountInput({
+/** A percentage, like a VAT rate, with a % sign beside it. */
+export function RateInput({
   id,
   value,
-  placeholder = "No limit",
-  readOnly,
+  placeholder,
   invalid,
+  readOnly,
   onChange,
   onBlur,
 }: {
   id?: string;
   value: string;
   placeholder?: string;
-  readOnly?: boolean;
   invalid?: boolean;
+  readOnly?: boolean;
   onChange: (value: string) => void;
   onBlur?: () => void;
 }) {
   return (
+    <InputGroup>
+      <InputGroupInput
+        aria-invalid={invalid}
+        autoComplete="off"
+        id={id}
+        inputMode="decimal"
+        onBlur={onBlur}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        value={value}
+      />
+      <InputGroupAddon align="inline-end">
+        <InputGroupText>%</InputGroupText>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}
+
+/** A whole number of things, or empty for no limit. */
+export function CountInput({
+  id,
+  ariaLabel,
+  value,
+  placeholder = "No limit",
+  readOnly,
+  invalid,
+  onChange,
+  onBlur,
+  onKeyDown,
+}: {
+  id?: string;
+  /** Its name, when no label names it. */
+  ariaLabel?: string;
+  value: string;
+  placeholder?: string;
+  readOnly?: boolean;
+  invalid?: boolean;
+  onChange: (value: string) => void;
+  onBlur?: () => void;
+  onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
+}) {
+  return (
     <Input
       aria-invalid={invalid}
+      aria-label={ariaLabel}
       autoComplete="off"
       className="tabular-nums"
       id={id}
       inputMode="numeric"
       onBlur={onBlur}
+      onKeyDown={onKeyDown}
       onChange={(event) => onChange(event.target.value.replaceAll(/\D/gu, ""))}
       placeholder={placeholder}
       readOnly={readOnly}

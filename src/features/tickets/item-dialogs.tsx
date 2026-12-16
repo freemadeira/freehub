@@ -23,13 +23,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Switch } from "@/components/ui/switch";
 import type { WebsiteConfig } from "@/config";
 import {
   CountInput,
   DateTimeInput,
   Field,
+  focusFirstProblem,
   PriceInput,
   Problem,
+  RateInput,
   readCount,
   TranslatedText,
 } from "@/features/tickets/ticket-fields";
@@ -43,6 +46,7 @@ import {
   firstText,
   MAX_PER_TICKET,
   parsePrice,
+  parseRate,
   textIn,
   ticketsOffering,
 } from "@/lib/tickets";
@@ -53,6 +57,7 @@ interface Basics {
   description: Texts;
   price: string;
   capacity: string;
+  vat: string;
 }
 
 function basicsOf(item?: Ticket | Addon): Basics {
@@ -61,6 +66,7 @@ function basicsOf(item?: Ticket | Addon): Basics {
     description: item?.description ?? {},
     name: item?.name ?? {},
     price: item?.price ?? "",
+    vat: item?.vat ?? "",
   };
 }
 
@@ -71,20 +77,42 @@ const PRICE_HELP: Record<EventFields["currency"], string> = {
   USD: "Write it like 49 or 49.50.",
 };
 
+interface BasicsProblems {
+  name?: string;
+  price?: string;
+  vat?: string;
+}
+
 /** Why the basics can't be saved yet, by field. */
 function basicsProblems(
   basics: Basics,
   fields: EventFields,
   main: string
-): { name?: string; price?: string } {
+): BasicsProblems {
   const price = basics.price.trim();
   const unreadable = price && parsePrice(fields.currency, price) === undefined;
+  const vat = basics.vat.trim();
   return {
     name: textIn(basics.name, main)
       ? undefined
       : `Name it in ${languageName(main)}.`,
     price: unreadable ? PRICE_HELP[fields.currency] : undefined,
+    vat:
+      vat && parseRate(vat) === undefined
+        ? "Write it like 22 or 5.5."
+        : undefined,
   };
+}
+
+/** The VAT rate as kept: read from what was typed, or none for the event's. */
+function keptVat(basics: Basics): string | undefined {
+  const vat = basics.vat.trim();
+  return vat ? parseRate(vat) : undefined;
+}
+
+/** Whether nothing stops the basics from being saved. */
+function basicsReady(problems: BasicsProblems): boolean {
+  return !(problems.name || problems.price || problems.vat);
 }
 
 /** The price as kept: read from what was typed, or nothing yet. */
@@ -123,18 +151,20 @@ function BasicsFields({
   website: WebsiteConfig;
   fields: EventFields;
   basics: Basics;
-  problems: { name?: string; price?: string };
+  problems: BasicsProblems;
   /** Whether Save was tried, which shows every problem. */
   checked: boolean;
   capacityLabel: string;
   capacityHint: string;
   onChange: (basics: Basics) => void;
-  /** Fields that go beside the capacity. */
+  /** Fields that go between the capacity and the VAT rate. */
   children?: ReactNode;
 }) {
-  // A price is checked once focus leaves it, not on every key.
+  // A price or a rate is checked once focus leaves it, not on every key.
   const [priced, setPriced] = useState(false);
+  const [rated, setRated] = useState(false);
   const priceProblem = checked || priced ? problems.price : undefined;
+  const vatProblem = checked || rated ? problems.vat : undefined;
   return (
     <>
       <Field
@@ -145,6 +175,7 @@ function BasicsFields({
         <TranslatedText
           autoFocus
           id={`${idPrefix}-name`}
+          invalid={checked && problems.name !== undefined}
           locales={website.locales}
           onChange={(name) => onChange({ ...basics, name })}
           value={basics.name}
@@ -190,13 +221,35 @@ function BasicsFields({
           />
         </Field>
         {children}
+        <Field
+          hint={
+            vatProblem ? (
+              <Problem>{vatProblem}</Problem>
+            ) : (
+              `Included in the price. Leave it empty for the event’s${fields.vat ? `, ${fields.vat}%` : ""}.`
+            )
+          }
+          id={`${idPrefix}-vat`}
+          label="VAT"
+        >
+          <RateInput
+            id={`${idPrefix}-vat`}
+            invalid={vatProblem !== undefined}
+            onBlur={() => setRated(true)}
+            onChange={(vat) => onChange({ ...basics, vat })}
+            placeholder={
+              fields.vat ? `${fields.vat} (the event’s)` : "The event’s"
+            }
+            value={basics.vat}
+          />
+        </Field>
       </div>
     </>
   );
 }
 
 /** Ticks one of a list of things on or off, with what it is beside it. */
-function PickList({
+export function PickList({
   label,
   items,
   picked,
@@ -240,7 +293,11 @@ function PickList({
   );
 }
 
-function toggled(list: readonly string[], id: string, on: boolean): string[] {
+export function toggled(
+  list: readonly string[],
+  id: string,
+  on: boolean
+): string[] {
   const others = list.filter((each) => each !== id);
   return on ? [...others, id] : others;
 }
@@ -253,7 +310,7 @@ interface Deleting {
   onDelete: () => void;
 }
 
-function ItemFooter({
+export function ItemFooter({
   submitLabel,
   deleting,
 }: {
@@ -308,6 +365,43 @@ function ordersNote(published: boolean): string {
   return published ? " Orders the website already took keep it." : "";
 }
 
+/** What deleting says about the questions and vouchers that name the item, which lose it. */
+function namedNote(fields: EventFields, id: string, main: string): string {
+  const names = [
+    ...fields.questions
+      .filter((question) => question.items.includes(id))
+      .map((question) => textIn(question.label, main) || "Untitled question"),
+    ...fields.vouchers
+      .filter((voucher) => voucher.tickets.includes(id))
+      .map((voucher) => voucher.name.trim() || "Untitled vouchers"),
+  ];
+  return names.length > 0 ? ` It comes off ${names.join(", ")}.` : "";
+}
+
+/** A switch with what it does beside it, and a word on what that means. */
+export function SwitchRow({
+  label,
+  hint,
+  checked,
+  onChange,
+}: {
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the switch renders its own input
+    <label className="hover:bg-muted -mx-2 flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors duration-150">
+      <Switch checked={checked} className="mt-0.5" onCheckedChange={onChange} />
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <span className="text-sm font-medium">{label}</span>
+        <span className="text-muted-foreground text-xs">{hint}</span>
+      </span>
+    </label>
+  );
+}
+
 interface TicketFormProps {
   website: WebsiteConfig;
   fields: EventFields;
@@ -318,6 +412,15 @@ interface TicketFormProps {
   published: boolean;
   onSave: (ticket: Ticket) => void;
   onDelete: () => void;
+}
+
+/** What the limits per order say under them: what's wrong, or what they mean. */
+function limitsHint(wrong: boolean): ReactNode {
+  return wrong ? (
+    <Problem>The fewest can’t be more than the most.</Problem>
+  ) : (
+    "How many of it one order can have."
+  );
 }
 
 function TicketForm({
@@ -335,15 +438,30 @@ function TicketForm({
   const [saleStart, setSaleStart] = useState(ticket.saleStart ?? "");
   const [saleEnd, setSaleEnd] = useState(ticket.saleEnd ?? "");
   const [addons, setAddons] = useState(ticket.addons);
+  const [fewest, setFewest] = useState(
+    ticket.minPerOrder === undefined ? "" : String(ticket.minPerOrder)
+  );
+  const [most, setMost] = useState(
+    ticket.maxPerOrder === undefined ? "" : String(ticket.maxPerOrder)
+  );
+  const [paused, setPaused] = useState(ticket.paused);
+  const [voucherOnly, setVoucherOnly] = useState(ticket.voucherOnly);
   const [checked, setChecked] = useState(false);
+  // Checked once focus leaves them, not while the second digit is still to come.
+  const [limited, setLimited] = useState(false);
   const problems = basicsProblems(basics, fields, main);
   const backwards = Boolean(saleStart && saleEnd && saleEnd <= saleStart);
+  const min = readCount(fewest);
+  const max = readCount(most);
+  const tooFew = min !== undefined && max !== undefined && min > max;
+  const limitsWrong = (checked || limited) && tooFew;
   const name = textIn(ticket.name, main);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setChecked(true);
-    if (problems.name || problems.price || backwards) {
+    if (!basicsReady(problems) || backwards || tooFew) {
+      focusFirstProblem(event.currentTarget as HTMLFormElement);
       return;
     }
     onSave({
@@ -351,10 +469,15 @@ function TicketForm({
       addons,
       capacity: readCount(basics.capacity),
       description: basics.description,
+      maxPerOrder: max,
+      minPerOrder: min,
       name: basics.name,
+      paused,
       price: keptPrice(basics, fields),
       saleEnd: saleEnd || undefined,
       saleStart: saleStart || undefined,
+      vat: keptVat(basics),
+      voucherOnly,
     });
   };
 
@@ -376,7 +499,33 @@ function TicketForm({
         onChange={setBasics}
         problems={problems}
         website={website}
-      />
+      >
+        <Field
+          hint={limitsHint(limitsWrong)}
+          id={`${id}-min`}
+          label="Per order"
+        >
+          <div className="flex items-center gap-2">
+            <CountInput
+              ariaLabel="Fewest per order"
+              id={`${id}-min`}
+              invalid={limitsWrong}
+              onBlur={() => setLimited(true)}
+              onChange={setFewest}
+              placeholder="1"
+              value={fewest}
+            />
+            <span className="text-muted-foreground text-sm">to</span>
+            <CountInput
+              ariaLabel="Most per order"
+              invalid={limitsWrong}
+              onBlur={() => setLimited(true)}
+              onChange={setMost}
+              value={most}
+            />
+          </div>
+        </Field>
+      </BasicsFields>
       <Field
         hint={
           backwards ? (
@@ -410,6 +559,20 @@ function TicketForm({
           />
         </div>
       </Field>
+      <div className="flex flex-col">
+        <SwitchRow
+          checked={paused}
+          hint="Once published, buyers see it but can’t buy it, until you switch this off and update."
+          label="Paused"
+          onChange={setPaused}
+        />
+        <SwitchRow
+          checked={voucherOnly}
+          hint="Hidden from buyers without a voucher for it, like a speaker pass."
+          label="Only with a voucher"
+          onChange={setVoucherOnly}
+        />
+      </div>
       <PickList
         empty="No add-ons yet. Add them under Add-ons, then pick them here."
         items={fields.addons.map((addon) => ({
@@ -426,7 +589,7 @@ function TicketForm({
           isNew
             ? undefined
             : {
-                description: `Buyers can’t pick it any more once you publish.${ordersNote(published)}`,
+                description: `Buyers can’t pick it any more once you publish.${namedNote(fields, ticket.id, main)}${ordersNote(published)}`,
                 label: "Delete ticket",
                 onDelete,
                 title: `Delete ${name || "this ticket"}?`,
@@ -495,7 +658,8 @@ function AddonForm({
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setChecked(true);
-    if (problems.name || problems.price || most === undefined || tooMany) {
+    if (!basicsReady(problems) || most === undefined || tooMany) {
+      focusFirstProblem(event.currentTarget as HTMLFormElement);
       return;
     }
     onSave(
@@ -506,6 +670,7 @@ function AddonForm({
         name: basics.name,
         perTicket: most,
         price: keptPrice(basics, fields),
+        vat: keptVat(basics),
       },
       offeredWith
     );
@@ -531,7 +696,6 @@ function AddonForm({
         website={website}
       >
         <Field
-          className="sm:col-span-2"
           hint={
             tooMany ? (
               <Problem>From 1 to {MAX_PER_TICKET}.</Problem>
@@ -569,7 +733,7 @@ function AddonForm({
           isNew
             ? undefined
             : {
-                description: `No ticket offers it any more.${ordersNote(published)}`,
+                description: `No ticket offers it any more.${namedNote(fields, addon.id, main)}${ordersNote(published)}`,
                 label: "Delete add-on",
                 onDelete,
                 title: `Delete ${name || "this add-on"}?`,
