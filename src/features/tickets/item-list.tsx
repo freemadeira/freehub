@@ -1,9 +1,14 @@
+import type { Plugins } from "@dnd-kit/abstract";
+import type { Draggable } from "@dnd-kit/dom";
+import { Accessibility } from "@dnd-kit/dom";
+import { isSortable } from "@dnd-kit/dom/sortable";
 import { move } from "@dnd-kit/helpers";
 import { DragDropProvider } from "@dnd-kit/react";
 import { useSortable } from "@dnd-kit/react/sortable";
 import { cn } from "cn";
 import { GripVerticalIcon } from "lucide-react";
-import type { ReactNode } from "react";
+import type { ReactNode, RefObject } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 
 import { SENSORS } from "@/features/board/use-card-drag";
 import { languageName } from "@/features/tickets/tickets-context";
@@ -14,10 +19,7 @@ import { textIn } from "@/lib/tickets";
 export const UNFINISHED = "text-amber-700 dark:text-amber-400";
 
 /** The languages a text written in the main one isn't in yet. */
-export function missingLanguages(
-  texts: Texts,
-  locales: readonly string[]
-): string[] {
+function missingLanguages(texts: Texts, locales: readonly string[]): string[] {
   const [main = "", ...others] = locales;
   return textIn(texts, main)
     ? others.filter((locale) => !textIn(texts, locale))
@@ -62,6 +64,7 @@ export function ItemRow({
   details,
   aside,
   unfinished = false,
+  problem,
   translation,
   onOpen,
 }: {
@@ -72,10 +75,13 @@ export function ItemRow({
   aside?: string;
   /** Whether what's aside isn't set right yet, like a price the website can't charge. */
   unfinished?: boolean;
+  /** What stops it being published, if anything. */
+  problem?: string;
   /** What isn't translated yet, if anything. */
   translation?: string;
   onOpen?: () => void;
 }) {
+  const notes = [problem, translation].filter(Boolean);
   const body = (
     <>
       <span className="flex min-w-0 grow flex-col gap-0.5">
@@ -87,13 +93,13 @@ export function ItemRow({
         >
           {name || placeholder}
         </span>
-        {(details.length > 0 || translation) && (
-          <span className="text-muted-foreground truncate text-xs">
+        {(details.length > 0 || notes.length > 0) && (
+          <span className="text-muted-foreground line-clamp-2 text-xs">
             {details.join(" · ")}
-            {translation && (
+            {notes.length > 0 && (
               <span className={UNFINISHED}>
                 {details.length > 0 && " · "}
-                {translation}
+                {notes.join(" · ")}
               </span>
             )}
           </span>
@@ -182,6 +188,55 @@ function SortableItem<T extends { id: string }>({
   );
 }
 
+/** The names and number of the items being moved, kept current for what's read out. */
+interface Moving {
+  name: (id: Draggable["id"]) => string;
+  count: number;
+}
+
+/** Where an item is, as read out: "2 of 3". */
+function placeOf(source: Draggable, moving: Moving, initial = false): string {
+  if (!isSortable(source)) {
+    return "";
+  }
+  const index = initial ? source.initialIndex : source.index;
+  return `${index + 1} of ${moving.count}`;
+}
+
+type AccessibilityOptions = NonNullable<
+  ConstructorParameters<typeof Accessibility>[1]
+>;
+
+/** What screen readers say as an item moves, by its name and place rather than its id. */
+function announcing(moving: RefObject<Moving>): Plugins {
+  const options: AccessibilityOptions = {
+    announcements: {
+      dragend: ({ operation: { source }, canceled }) => {
+        if (!source) {
+          return;
+        }
+        const name = moving.current.name(source.id);
+        return canceled
+          ? `${name} put back at ${placeOf(source, moving.current, true)}.`
+          : `${name} dropped at ${placeOf(source, moving.current)}.`;
+      },
+      dragover: ({ operation: { source } }) =>
+        source
+          ? `${moving.current.name(source.id)} moved to ${placeOf(source, moving.current)}.`
+          : undefined,
+      dragstart: ({ operation: { source } }) =>
+        source
+          ? `Picked up ${moving.current.name(source.id)}, at ${placeOf(source, moving.current)}.`
+          : undefined,
+    },
+    screenReaderInstructions: {
+      draggable:
+        "To move it, press Space, then the up and down arrows, then Space again to drop it, or Escape to put it back.",
+    },
+  };
+  return [Accessibility.configure(options)];
+}
+
 /**
  * Items its editors drag into the order the website shows them in, by a
  * handle beside each, with the mouse, a finger or the keyboard.
@@ -204,10 +259,28 @@ export function SortableItems<T extends { id: string }>({
   /** The ids in their new order, once one has moved. */
   onMove: (ids: string[]) => void;
 }) {
+  const moving = useRef<Moving>({ count: 0, name: String });
+  useLayoutEffect(() => {
+    moving.current = {
+      count: items.length,
+      name: (id) => {
+        const item = items.find((each) => each.id === id);
+        return item ? label(item) : "It";
+      },
+    };
+  });
+  // Made once: the provider sets its plugins up again whenever they change.
+  const plugins = useMemo(
+    () => (defaults: Plugins) => [
+      ...defaults.filter((plugin) => plugin !== Accessibility),
+      ...announcing(moving),
+    ],
+    []
+  );
   return (
     <DragDropProvider
       onDragEnd={(event) => {
-        if (event.canceled || !editable) {
+        if (event.canceled) {
           return;
         }
         const ordered = move(items, event);
@@ -215,6 +288,7 @@ export function SortableItems<T extends { id: string }>({
           onMove(ordered.map((item) => item.id));
         }
       }}
+      plugins={plugins}
       sensors={SENSORS}
     >
       <ul
