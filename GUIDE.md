@@ -7,7 +7,7 @@ How to run Freehub for your team, and how it works inside. To try it on your own
 You need a private Nostr relay for the team. It must:
 
 - require NIP-42 AUTH for reads and writes, and only let whitelisted pubkeys in;
-- store kinds 0, 30078, 30023, 30024, 30301–30310, 30320–30322, 1111, 1010, 7 and 5;
+- store kinds 0, 30078, 30023, 30024, 30301–30310, 30320–30327, 1111, 1010, 7 and 5;
 - keep its database on persistent storage, since the relay holds the only copy of the team's data;
 - be reachable over `wss://`.
 
@@ -24,7 +24,8 @@ Then:
 7. Optionally, have the links people save to catalogs read, titled and filed for them: see [Reader](#reader).
 8. Optionally, keep [BTC Map](https://btcmap.org/) in line with a merchants table: see [BTC Map sync](#btc-map-sync).
 9. Optionally, write the blog of a website in a project: see [Websites](#websites).
-10. Whitelist the npub of everyone who uses the app, viewers too, on the relay. Anyone who isn't whitelisted gets a "No access" screen showing their npub, ready to copy and send to you. The app can't read the whitelist, so the first time someone joins a project or board, paste their npub (or the whole whitelist file) into its members field; after that they're suggested by name everywhere.
+10. Optionally, set up the events a website sells tickets for in a project: see [Tickets](#tickets).
+11. Whitelist the npub of everyone who uses the app, viewers too, on the relay. Anyone who isn't whitelisted gets a "No access" screen showing their npub, ready to copy and send to you. The app can't read the whitelist, so the first time someone joins a project or board, paste their npub (or the whole whitelist file) into its members field; after that they're suggested by name everywhere.
 
 ### Configuration
 
@@ -44,7 +45,7 @@ All settings live in `public/config.json`:
 | `blossom` | none | Blossom servers for the team's files, as `https://` URLs. Uploads go to the first; files are read from whichever has them. Without it there's no Drive. See [Drive](#drive). |
 | `notifier` | none | `{ "pubkey": "npub…", "vapidKey": "B…" }`, the notifier's npub and VAPID public key. Without it, notifications only show while the app is open. See [Notifications](#notifications). |
 | `reader` | none | `{ "pubkey": "npub…" }`, the reader's npub. Only its readings of links count. Without it, saved links show by their address until someone titles them. See [Reader](#reader). |
-| `websites` | none | Websites whose blogs are written in a project, each with its `site`, `name`, `url`, `locales`, `project` and `media`. Only the projects they name get a Blog. See [Websites](#websites). |
+| `websites` | none | Websites whose blogs are written, or whose tickets are set up, in a project, each with its `site`, `name`, `url`, `locales` and `project`, and `media` for a blog. Only the projects they name get a Blog or Tickets. See [Websites](#websites) and [Tickets](#tickets). |
 
 Relay URLs must start with `wss://`. `ws://` is accepted only for localhost.
 
@@ -154,9 +155,11 @@ A website can publish a blog written in one of your projects. The project's memb
 | `site` | The key the website's indexer files its posts under: lowercase letters, digits and hyphens. |
 | `name` | How the app names the website. Defaults to its host. |
 | `url` | Where the website lives. "View on site" links start from it: `/blog/<link>` in its main language, `/<code>/blog/<link>` in the others. |
-| `locales` | The languages it publishes, as two-letter codes, its main one first. Each post has a tab for each. |
-| `project` | The address of the project whose blog it publishes: `30304`, the hex pubkey of whoever made the project, and the project's `d` tag. Each project writes one website's blog at most. |
-| `media` | The Blossom server the posts' pictures go to, which readers load them from. `http://` is accepted only for localhost. |
+| `locales` | The languages it publishes, as two-letter codes, its main one first. Each post has a tab for each, and each text of an event a line. |
+| `project` | The address of the project it publishes from: `30304`, the hex pubkey of whoever made the project, and the project's `d` tag. Each project publishes to one website at most. |
+| `blog` | Whether the project writes the website's blog. On unless it's `false`. |
+| `tickets` | Whether the project sets up the events the website sells tickets for: see [Tickets](#tickets). Off unless it's `true`. |
+| `media` | The Blossom server the posts' pictures go to, which readers load them from. Needed only with a blog. `http://` is accepted only for localhost. |
 
 A project gets a Blog only through `config.json`, so nobody can point a website at another project from the app. The website's indexer keeps the same mapping in its own settings, and only publishes posts by the project's members.
 
@@ -178,6 +181,38 @@ Each language of a post is a document of its own, written in place like a doc pa
 - answer cross-origin requests from the app, with the `Authorization`, `Content-Type` and `X-SHA-256` headers allowed.
 
 [blossom-server](https://github.com/hzrd149/blossom-server) does this with a storage rule like the [Drive's](#drive) that lists the writers' pubkeys and lasts for good, and the Drive's server can be the website's as well. To try it on your machine, make a project, add a `websites` entry with its address, and run any Blossom server locally for `media`.
+
+### Tickets
+
+A website can sell tickets for events set up in one of your projects, such as a conference. Turn it on with `"tickets": true` in the website's entry in `websites`, and `"blog": false` if the project doesn't write the website's blog too:
+
+```json
+"websites": [
+  {
+    "site": "atlantis",
+    "name": "Bitcoin Atlantis",
+    "url": "https://atlantis.example.org",
+    "locales": ["en", "pt"],
+    "project": "30304:<owner hex>:<project d>",
+    "blog": false,
+    "tickets": true
+  }
+]
+```
+
+The project then gets **Tickets**, listing its events, the latest to start first. Each event has:
+
+- **Details.** Its name and description, in each language the website publishes; when it starts and ends, in its time zone; and its venue.
+- **Pricing.** What its prices are in: sats, euros or US dollars. Buyers of an event priced in sats see what each price comes to in euros beside it, at the rate when they buy; the website works that out, not the app. Changing the currency keeps the numbers, so the app asks first. An event can also cap how many tickets it holds, of every kind together.
+- **Tickets.** The kinds of ticket buyers pick from, like General admission and VIP: each with its name and description in each language, its price, how many there are, when it's on sale, and the add-ons buyers can add to it.
+- **Add-ons.** What a ticket can come with, like a workshop or dinner seats: each with its price, how many there are across every ticket, the most one ticket can have (2 lets a buyer bring a guest to dinner), and the tickets it's offered with.
+
+Every text has a line for each language. One left empty shows in the website's main language instead: the event says how many texts each language lacks, and marks the tickets and add-ons whose names aren't translated yet.
+
+- **Drafts.** Each change is saved as the event's draft: what's typed once focus leaves the field, and the rest at once. Drafts stay on the team relay; the website never sees them.
+- **Publishing.** Publish puts the event on sale as its draft has it, once it has a name in the main language, a start and an end, and at least one ticket, with every ticket and add-on named and priced. Update does so again after changes; until then the event shows "Changes not published". Unpublish takes it off sale, and its draft stays.
+
+The website reads its published events from the team relay, with a key of its own on the whitelist, and sells them. It keeps the orders, takes the payments and counts what's left, since a relay can't stop two buyers taking the last ticket at once. Each ticket and add-on keeps its id for good, so orders still name it after it's renamed or repriced; deleting one takes it off sale once the event is published again, and orders already taken keep it.
 
 ## Deploy
 
@@ -363,6 +398,8 @@ Boards and cards follow the draft kanban NIP used by [kanbanstr](https://github.
 | 30310 | Drive file | `d`, `a` (project), `name`, `folder`, `size`, `m` (MIME type), `dim`, `duration`, `x` (hash of the encrypted file), `encryption-algorithm`, `decryption-key`, `decryption-nonce`, `thumbnail` (hash, nonce), `creator`, `created`, `updated`, `trashed` (time, who) |
 | 30023 | One language of a blog post, as published ([NIP-23](https://github.com/nostr-protocol/nips/blob/master/23.md)) | `d` (`<post id>-<language>`), `a` (project), `post` (the post's id), `L` and `l` (the language, `ISO-639-1`), `title`, `slug`, `old_slug` (links it was published under before), `summary`, `image` (the cover), `published_at`, `t` (topics), `p` (the byline, as `["p", pubkey, "", "author"]`), `imeta` (one per picture: `url`, `m`, `x`, `dim`, `alt`, `srcset`), `deleted` |
 | 30024 | One language of a blog post, as a draft ([NIP-23](https://github.com/nostr-protocol/nips/blob/master/23.md)) | As 30023, plus `prev` (the draft it was edited from) |
+| 30326 | An event a website sells tickets for, as on sale | `d`, `a` (project), `start` and `end` (`YYYY-MM-DDTHH:mm`), `tzid`, `location`, `currency` (`SATS`, `EUR` or `USD`), `capacity`, `text` (language, name, description), `ticket` (id, price, how many, on sale from, until), `ticket-text` (ticket, language, name, description), `addon` (id, price, how many, most per ticket), `addon-text` (add-on, language, name, description), `offer` (ticket, add-on), `deleted` |
+| 30327 | The same event as it's being set up | As 30326 |
 | 30320 | Catalog | `d`, `a` (project), `title`, `description`, `category` (id, name, color), `dismissed` (a suggested category waved away), `sort` (category, when it was asked for), `created`, `creator` |
 | 30321 | Saved link | `d`, `a` (project), `catalog`, `r` (its address), `creator`, `created`, `read` (when a new reading was asked for), and what members set by hand: `title`, `summary`, `type`, `byline` (name, address), `filed` (category ids) |
 | 30322 | The reader's reading of a link, or how sorting a catalog went | `d` (the link's or the catalog's), `a` (project), `k` (`30321` or `30320`). A reading: `r`, `state`, `read`, `title`, `original`, `summary`, `type`, `byline`, `published`, `duration`, `site`, `thumb` (hash, nonce, key, MIME type), `dim`, `image`, `c` (category ids), `suggest` (category names). A catalog's: `sorted` (category, when, filed, checked) or `unsorted` (category, when, why) |
@@ -400,6 +437,8 @@ A saved link is versioned like a card, and its content is the note saved with it
 
 A blog post is one event per language and kind, sharing the post's id: its `d` tag is that id then the language, like `0123456789abcdef-pt`, so it stays put when the title or link changes. For each `d` and kind, the newest version by a member of the project that names it in `a` wins, as for cards. The content is Markdown in the app's dialect, with pictures as `![alt](address "caption")` on lines of their own, each described by an `imeta` tag with its sizes for `srcset`, the cover's too. A pull quote is a quote whose first line is `[!PULLQUOTE]`, as GitHub marks its alerts, holding one paragraph; highlighted text is `==text==`, its first and last characters not spaces. A `=` in text that could read as part of those marks is written `\=`. A draft's `prev` lets editors merge as on doc pages. Publishing writes a 30023 from the draft, always after the language's last one; unpublishing writes one tagged `deleted`, and deleting the post does the same for its drafts. Those keep `d`, `a`, `post` and the language, so the website's indexer knows what to take down, and an unpublished language's also keeps the links it was published under as `old_slug` tags, for when it's published again. A language whose published link changes keeps every link it was published under as an `old_slug` tag, on its draft and every later version, since the relay keeps only the newest; taking a link back drops it from them.
 
+A ticketed event is one event per kind, sharing the event's id as its `d` tag: the draft (30327) and the version on sale (30326). For each, the newest version by a member of the project that names it in `a` wins, as for cards. A change is made to the newest version the app has when it's saved, so a teammate's change to another part a moment before stays. Times are wall-clock times in the event's time zone, as `<input type="datetime-local">` writes them. Prices are decimals in the event's currency: whole sats, or euros and dollars with up to two decimals after a point. A text tag is left out for a language with nothing written in it. Each ticket and add-on has 16 hex characters of its own as its id, which stay when it changes. Unpublishing publishes a 30326 tagged `deleted`; deleting the event does that and the same for its draft.
+
 A doc page's text is the event's content, as Markdown. Its `parent` is the `d` tag of the page it sits under, and pages at the top have none. `prev` is the id of the version the editor started from, so a teammate's editor knows what each side changed when it merges two versions saved at once. Deleting a page deletes the pages under it too. Everyone the text mentions gets a `p` tag, and a `mention` tag with who mentioned them and when, in seconds; each version carries these on from the one it was edited from, so every member's version names the same notification, and the newest time wins when they differ.
 
 ## Project layout
@@ -415,6 +454,8 @@ A doc page's text is the event's content, as Markdown. Its `parent` is the `d` t
 | `src/lib/docs.ts` | Doc pages and how they nest |
 | `src/lib/blog.ts` | Blog posts: their events, how languages and versions resolve, links and pictures |
 | `src/lib/blog-actions.ts`, `src/features/blog/` | Writing, publishing and uploading pictures for posts, and the Blog's screens |
+| `src/lib/tickets.ts` | Ticketed events, their tickets and add-ons: prices, how versions resolve, and what publishing needs |
+| `src/lib/ticket-actions.ts`, `src/features/tickets/` | Setting up, publishing and deleting events, and the Tickets screens |
 | `src/components/markdown-editor/article.ts` | What a blog post's text can hold, and its Markdown |
 | `src/lib/images.ts` | Decoding and drawing pictures in the browser, for thumbnails and blog pictures |
 | `src/lib/drive.ts` | Drive folders and files, and how they nest |
@@ -482,6 +523,8 @@ A doc page's text is the event's content, as Markdown. Its `parent` is the `d` t
 - The BTC Map sync reads one address format so far, Portugal's.
 - A doc page is saved whole, as one event, so a long page costs a little more with each save. Edits merge line by line: a paragraph is one line, so two people rewriting the same paragraph at once keep only one version of it.
 - A blog picture still uploading isn't saved yet, nor is one being replaced until its new one is up. Links out of the post and closing the tab ask first, but going back, or a keyboard shortcut that opens another page, leaves at once and loses it.
+- A ticketed event is saved whole, as one event, so two people changing it at the same moment can undo one another's change, as with CRM records.
+- The app only sets up what's sold. Selling it, the orders, payments, what's left, and checking tickets at the door are up to the website.
 - Blog pictures are drawn in the browser that adds them, so animated GIFs become still pictures, and Safari can't make the WebP sizes. Pictures pasted from other websites over `https://` stay linked where they are, without sizes, so readers' browsers load them from there; those over plain `http://` are left out.
 - Blog pictures stay on the media server after their post is deleted, and only their uploader's key could delete them.
 - A deleted page can't be brought back. Deleting a page while someone else has it open drops whatever they hadn't saved yet.
@@ -493,4 +536,4 @@ A doc page's text is the event's content, as Markdown. Its `parent` is the `d` t
 - Due reminders go out at 9:00 the day before: in each device's own time zone in the app, and in the notifier's `TZ` for pushes.
 - The map needs WebGL 2. It draws one region per app, and a pin per record, so thousands of located records crowd it.
 - The map guesses most building heights, since few are tagged in OpenStreetMap, and builds windows and roofs from rules rather than the real buildings.
-- `INBOX`, `MAP` and `SEARCH` can't be board codes, since the inbox lives at `/inbox`, the map at `/map` and search at `/search`. Likewise a table named "Docs", "Drive", "Catalogs" or "Blog" gets the link `docs-2`, `drive-2`, `catalogs-2` or `blog-2`, since a project's docs, Drive, catalogs and blog live at `/p/<project>/docs`, `/p/<project>/drive`, `/p/<project>/catalogs` and `/p/<project>/blog`. A table made before the blog came, with the link `blog`, now gets `blog-2`, so links saved to it go to the project's blog, or to the project when it has none.
+- `INBOX`, `MAP` and `SEARCH` can't be board codes, since the inbox lives at `/inbox`, the map at `/map` and search at `/search`. Likewise a table named "Docs", "Drive", "Catalogs", "Blog" or "Tickets" gets the link `docs-2`, `drive-2`, `catalogs-2`, `blog-2` or `tickets-2`, since a project's docs, Drive, catalogs, blog and tickets live at `/p/<project>/docs`, `/p/<project>/drive`, `/p/<project>/catalogs`, `/p/<project>/blog` and `/p/<project>/tickets`. A table made before the blog came, with the link `blog`, now gets `blog-2`, so links saved to it go to the project's blog, or to the project when it has none.
