@@ -10,17 +10,24 @@ import {
   eventStatus,
   eventTemplate,
   eventTombstoneTemplate,
+  inOrder,
+  isCode,
   missingTexts,
   newAddon,
+  newCodes,
   newTicket,
+  newVoucher,
   parseEventVersion,
   parsePrice,
+  parseRate,
   publishProblem,
   resolveTickets,
   sameEvent,
   withAddon,
   withoutAddon,
   withoutTicket,
+  withQuestion,
+  withVoucher,
   withText,
   withTicket,
 } from "@/lib/tickets";
@@ -74,10 +81,15 @@ const conference: EventFields = {
     },
   ],
   capacity: 500,
+  contact: "",
+  coverAlt: {},
   currency: "SATS",
   description: { en: "Bitcoin on the island.", pt: "Bitcoin na ilha." },
   end: "2027-03-03T18:00",
   id: EVENT,
+  included: {},
+  questions: [],
+  refundPolicy: {},
   start: "2027-03-01T09:00",
   tickets: [
     {
@@ -86,20 +98,92 @@ const conference: EventFields = {
       description: { en: "All three days" },
       id: GENERAL,
       name: { en: "General admission", pt: "Entrada geral" },
+      paused: false,
       price: "210000",
       saleEnd: "2027-02-28T23:59",
+      voucherOnly: false,
     },
     {
       addons: [DINNER],
       description: {},
       id: VIP,
       name: { en: "VIP", pt: "VIP" },
+      paused: false,
       price: "1000000",
+      voucherOnly: false,
     },
   ],
   timezone: "Atlantic/Madeira",
   title: { en: "Bitcoin Atlantis", pt: "Bitcoin Atlantis" },
   venue: "Funchal",
+  vouchers: [],
+};
+
+const SPEAKER = "5555555555555555";
+const DIET = "6666666666666666";
+const VEGAN = "7777777777777777";
+const MEAT = "8888888888888888";
+const SPEAKERS = "9999999999999999";
+
+/** The conference with everything else an event can have set. */
+const full: EventFields = {
+  ...conference,
+  contact: "hello@example.org",
+  cover: {
+    alt: "",
+    hash: "a".repeat(64),
+    height: 1080,
+    sizes: [
+      { url: `https://media.example.org/${"b".repeat(64)}.webp`, width: 640 },
+      { url: `https://media.example.org/${"a".repeat(64)}.webp`, width: 1920 },
+    ],
+    url: `https://media.example.org/${"a".repeat(64)}.webp`,
+    width: 1920,
+  },
+  coverAlt: { en: "The bay at dusk" },
+  included: { en: "Talks and lunch", pt: "Palestras e almoço" },
+  questions: [
+    {
+      id: DIET,
+      items: [GENERAL, DINNER],
+      label: { en: "What do you eat?", pt: "O que come?" },
+      options: [
+        { id: VEGAN, label: { en: "Vegan", pt: "Vegano" } },
+        { id: MEAT, label: { en: "Anything", pt: "Tudo" } },
+      ],
+      required: true,
+      type: "choice",
+    },
+  ],
+  refundPolicy: { en: "Until a month before." },
+  tickets: [
+    ...conference.tickets,
+    {
+      addons: [],
+      description: {},
+      id: SPEAKER,
+      maxPerOrder: 1,
+      minPerOrder: 1,
+      name: { en: "Speaker pass" },
+      paused: true,
+      price: "0",
+      vat: "5",
+      voucherOnly: true,
+    },
+  ],
+  vat: "22",
+  vouchers: [
+    {
+      codes: ["ABCD-EFGH", "JKLM-NPQR"],
+      discount: "percent",
+      id: SPEAKERS,
+      name: "Speakers",
+      tickets: [GENERAL, SPEAKER],
+      uses: 2,
+      validUntil: "2027-02-01T00:00",
+      value: "50",
+    },
+  ],
 };
 
 describe("event versions", () => {
@@ -122,16 +206,16 @@ describe("event versions", () => {
       ["capacity", "500"],
       ["text", "en", "Bitcoin Atlantis", "Bitcoin on the island."],
       ["text", "pt", "Bitcoin Atlantis", "Bitcoin na ilha."],
-      ["ticket", GENERAL, "210000", "400", "", "2027-02-28T23:59"],
+      ["ticket", GENERAL, "210000", "400", "", "2027-02-28T23:59", "", "", ""],
       ["ticket-text", GENERAL, "en", "General admission", "All three days"],
       ["ticket-text", GENERAL, "pt", "Entrada geral", ""],
-      ["ticket", VIP, "1000000", "", "", ""],
+      ["ticket", VIP, "1000000", "", "", "", "", "", ""],
       ["ticket-text", VIP, "en", "VIP", ""],
       ["ticket-text", VIP, "pt", "VIP", ""],
-      ["addon", DINNER, "50000", "80", "2"],
+      ["addon", DINNER, "50000", "80", "2", ""],
       ["addon-text", DINNER, "en", "Dinner seat", "Three courses"],
       ["addon-text", DINNER, "pt", "Lugar no jantar", ""],
-      ["addon", WORKSHOP, "0", "", "1"],
+      ["addon", WORKSHOP, "0", "", "1", ""],
       ["addon-text", WORKSHOP, "en", "Workshop", ""],
       ["offer", GENERAL, DINNER],
       ["offer", GENERAL, WORKSHOP],
@@ -155,6 +239,24 @@ describe("event versions", () => {
     expect(source).toBe(event);
     expect(updatedAt).toBe(event.created_at);
     expect(fields).toEqual(conference);
+  });
+
+  it("reads back everything else an event can have", () => {
+    const event = signed(
+      eventTemplate(project, full, TICKETED_EVENT_DRAFT_KIND),
+      ALICE
+    );
+    const version = parseEventVersion(event);
+    expect(version).toEqual({
+      ...full,
+      author: ALICE,
+      event,
+      updatedAt: event.created_at,
+    });
+    expect(event.tags).toContainEqual(["voucher-only", SPEAKER]);
+    expect(event.tags).toContainEqual(["code", SPEAKERS, "ABCD-EFGH"]);
+    expect(event.tags).toContainEqual(["ask", DIET, DINNER]);
+    expect(event.tags).toContainEqual(["image-alt", "en", "The bay at dusk"]);
   });
 
   it("leaves out offers of add-ons the event doesn't have", () => {
@@ -368,6 +470,131 @@ describe("publishing", () => {
   it("counts the texts another language lacks", () => {
     expect(missingTexts(conference, LOCALES)).toEqual(new Map([["pt", 3]]));
     expect(missingTexts(conference, ["en"])).toEqual(new Map());
+  });
+});
+
+describe("order, vouchers and questions", () => {
+  it("puts items in the order dragged, keeping any not named after them", () => {
+    const items = [{ id: "a" }, { id: "b" }, { id: "c" }];
+    expect(inOrder(items, ["c", "a", "b"]).map((item) => item.id)).toEqual([
+      "c",
+      "a",
+      "b",
+    ]);
+    expect(inOrder(items, ["b"]).map((item) => item.id)).toEqual([
+      "b",
+      "a",
+      "c",
+    ]);
+  });
+
+  it("takes a removed ticket off every question and voucher", () => {
+    const fields = withoutTicket(full, GENERAL);
+    expect(fields.questions[0]?.items).toEqual([DINNER]);
+    expect(fields.vouchers[0]?.tickets).toEqual([SPEAKER]);
+    expect(withoutAddon(full, DINNER).questions[0]?.items).toEqual([GENERAL]);
+  });
+
+  it("reads VAT rates as percentages", () => {
+    expect(parseRate("22")).toBe("22");
+    expect(parseRate("22 %")).toBe("22");
+    expect(parseRate("5,50")).toBe("5.5");
+    expect(parseRate("0")).toBe("0");
+    expect(parseRate("100")).toBe("100");
+    expect(parseRate("100.5")).toBeUndefined();
+    expect(parseRate("-5")).toBeUndefined();
+    expect(parseRate("five")).toBeUndefined();
+  });
+
+  it("makes codes apart from those taken, and knows a code when it sees one", () => {
+    const codes = newCodes(50, new Set(["ABCD-EFGH"]));
+    expect(new Set(codes).size).toBe(50);
+    expect(codes.every(isCode)).toBe(true);
+    expect(codes).not.toContain("ABCD-EFGH");
+    expect(isCode("SPEAKER2027")).toBe(true);
+    expect(isCode("ab")).toBe(false);
+    expect(isCode("-ABC")).toBe(false);
+  });
+
+  it("counts the questions' texts another language lacks", () => {
+    const fields = withQuestion(full, {
+      ...(full.questions[0] as EventFields["questions"][number]),
+      label: { en: "What do you eat?" },
+    });
+    // The conference's three, the speaker pass, the question, the cover's alt text and the refund policy.
+    expect(missingTexts(fields, LOCALES)).toEqual(new Map([["pt", 7]]));
+  });
+});
+
+describe("publishing what else an event can have", () => {
+  it("passes an event with everything set", () => {
+    expect(publishProblem(full, LOCALES)).toBeUndefined();
+  });
+
+  it("needs a voucher for a ticket sold only with one", () => {
+    const fields = { ...full, vouchers: [] };
+    expect(publishProblem(fields, LOCALES)).toBe(
+      "“Speaker pass” is sold only with a voucher, but no voucher is for it."
+    );
+  });
+
+  it("needs a ticket's limits per order the right way round", () => {
+    const fields = withTicket(full, {
+      ...(full.tickets[2] as EventFields["tickets"][number]),
+      maxPerOrder: 1,
+      minPerOrder: 2,
+    });
+    expect(publishProblem(fields, LOCALES)).toBe(
+      "“Speaker pass” needs more per order than it allows."
+    );
+  });
+
+  it("needs questions written, asked for something, with answers", () => {
+    const [diet] = full.questions;
+    const question = diet as EventFields["questions"][number];
+    const nowhere = withQuestion(full, { ...question, items: [] });
+    expect(publishProblem(nowhere, LOCALES, "English")).toBe(
+      "Pick the tickets or add-ons “What do you eat?” is asked for."
+    );
+    const lonely = withQuestion(full, {
+      ...question,
+      options: question.options.slice(0, 1),
+    });
+    expect(publishProblem(lonely, LOCALES, "English")).toBe(
+      "Give “What do you eat?” at least two answers."
+    );
+    const unwritten = withQuestion(full, { ...question, label: {} });
+    expect(publishProblem(unwritten, LOCALES, "English")).toBe(
+      "Write every question in English."
+    );
+  });
+
+  it("needs vouchers named, for a ticket, with codes of their own", () => {
+    const [speakers] = full.vouchers;
+    const voucher = speakers as EventFields["vouchers"][number];
+    expect(
+      publishProblem(withVoucher(full, { ...voucher, codes: [] }), LOCALES)
+    ).toBe("Add codes to “Speakers”.");
+    const twice = withVoucher(full, {
+      ...newVoucher(full),
+      codes: ["ABCD-EFGH"],
+      name: "Press",
+    });
+    expect(publishProblem(twice, LOCALES)).toBe(
+      "The code ABCD-EFGH is given more than once."
+    );
+    expect(
+      publishProblem(withVoucher(full, { ...voucher, value: "0" }), LOCALES)
+    ).toBe("Check the discount of “Speakers”.");
+  });
+
+  it("checks the contact email and VAT rates", () => {
+    expect(publishProblem({ ...full, contact: "hello" }, LOCALES)).toBe(
+      "Check the contact email."
+    );
+    expect(publishProblem({ ...full, vat: "120" }, LOCALES)).toBe(
+      "Check the event’s VAT rate."
+    );
   });
 });
 
