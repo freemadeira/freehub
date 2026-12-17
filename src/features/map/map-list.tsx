@@ -150,7 +150,10 @@ export function MapList({
           <PanelLeftCloseIcon />
         </Button>
       </div>
-      <ul className="min-h-0 overflow-y-auto px-1.5 pb-1.5" ref={list}>
+      <ul
+        className="min-h-0 overflow-y-auto overscroll-contain px-1.5 pb-1.5"
+        ref={list}
+      >
         {sorted.map((pin) => {
           const reference = pinReference(pin);
           const current = reference === selected;

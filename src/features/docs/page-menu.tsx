@@ -6,10 +6,9 @@ import {
 } from "lucide-react";
 import type { ReactElement } from "react";
 import { useState } from "react";
-import { toast } from "sonner";
 import { useLocation } from "wouter";
 
-import { copyText } from "@/components/copy";
+import { copyAndTell } from "@/components/copy";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -68,13 +67,11 @@ export function PageMenu({
     navigate(pagePath(project, { id, title: "" }));
   };
 
-  const copyLink = async () => {
-    if (
-      await copyText(`${globalThis.location.origin}${pagePath(project, page)}`)
-    ) {
-      toast.success("Link copied");
-    }
-  };
+  const copyLink = () =>
+    copyAndTell(
+      `${globalThis.location.origin}${pagePath(project, page)}`,
+      "Link copied"
+    );
 
   const remove = () => {
     deletePage(project, docs, page);

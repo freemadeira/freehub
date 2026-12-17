@@ -1,12 +1,11 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { cn } from "cn";
 import {
-  CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
-  CopyIcon,
   EllipsisIcon,
   ExternalLinkIcon,
+  LinkIcon,
   MessageCircleIcon,
   RotateCwIcon,
   StarIcon,
@@ -16,6 +15,7 @@ import {
 import type { KeyboardEvent, PointerEvent } from "react";
 import { useEffect, useRef, useState } from "react";
 
+import { CopyButton, copyAndTell } from "@/components/copy";
 import { IconButton } from "@/components/icon-button";
 import { DialogOverlay, DialogPortal } from "@/components/ui/dialog";
 import {
@@ -50,32 +50,6 @@ import { readStorage, writeStorage } from "@/lib/utils";
 const PANEL_KEY = "catalog:panel";
 /** How far a swipe goes before it steps to the next link, in pixels. */
 const SWIPE = 60;
-
-/** Copies the link's address, and says so for a moment. */
-function CopyButton({ link }: { link: ShownLink }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const timer = setTimeout(() => setCopied(false), 1500);
-    return () => clearTimeout(timer);
-  }, [copied]);
-  return (
-    <IconButton
-      className="max-sm:hidden"
-      keepTooltipOnClick
-      label="Copy address"
-      onClick={async () => {
-        await navigator.clipboard.writeText(link.url);
-        setCopied(true);
-      }}
-      tooltip={copied ? "Copied" : "Copy address"}
-    >
-      {copied ? <CheckIcon /> : <CopyIcon />}
-    </IconButton>
-  );
-}
 
 function Viewer({
   link,
@@ -217,7 +191,11 @@ function Viewer({
             >
               <MessageCircleIcon />
             </IconButton>
-            <CopyButton link={link} />
+            <CopyButton
+              className="max-sm:hidden"
+              label="Copy address"
+              value={link.url}
+            />
             <IconButton
               label="Open"
               nativeButton={false}
@@ -233,46 +211,52 @@ function Viewer({
             >
               <ExternalLinkIcon />
             </IconButton>
-            {canEdit && (
-              <DropdownMenu>
-                <DropdownMenuTrigger render={<IconButton label="More" />}>
-                  <EllipsisIcon />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-52">
-                  {hasReader() && (
-                    <DropdownMenuItem onClick={() => rereadLink(project, link)}>
-                      <RotateCwIcon />
-                      Read the page again
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<IconButton label="More" />}>
+                <EllipsisIcon />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                <DropdownMenuItem
+                  onClick={() =>
+                    copyAndTell(
+                      `${location.origin}${linkPath(project, catalog, link.id)}`,
+                      "Link copied"
+                    )
+                  }
+                >
+                  <LinkIcon />
+                  Copy link
+                </DropdownMenuItem>
+                {canEdit && (
+                  <>
+                    <DropdownMenuSeparator />
+                    {hasReader() && (
+                      <DropdownMenuItem
+                        onClick={() => rereadLink(project, link)}
+                      >
+                        <RotateCwIcon />
+                        Read the page again
+                      </DropdownMenuItem>
+                    )}
+                    <MoveSubmenu
+                      links={[link]}
+                      onMoved={() => onNavigate(next ?? previous)}
+                    />
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem
+                      onClick={() => {
+                        removeLinks(project, [link]);
+                        onNavigate(next ?? previous);
+                      }}
+                      variant="destructive"
+                    >
+                      <Trash2Icon />
+                      Delete
                     </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem
-                    onClick={() =>
-                      navigator.clipboard.writeText(
-                        `${location.origin}${linkPath(project, catalog, link.id)}`
-                      )
-                    }
-                  >
-                    <CopyIcon />
-                    Copy link to this
-                  </DropdownMenuItem>
-                  <MoveSubmenu
-                    links={[link]}
-                    onMoved={() => onNavigate(next ?? previous)}
-                  />
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => {
-                      removeLinks(project, [link]);
-                      onNavigate(next ?? previous);
-                    }}
-                    variant="destructive"
-                  >
-                    <Trash2Icon />
-                    Delete
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+                  </>
+                )}
+              </DropdownMenuContent>
+            </DropdownMenu>
             <DialogPrimitive.Close render={<IconButton label="Close" />}>
               <XIcon />
             </DialogPrimitive.Close>

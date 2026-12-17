@@ -84,6 +84,7 @@ export function TablePage({
   const scope: CrmScope = {
     canEdit: canEdit(project, pubkey),
     content,
+    loaded,
     project,
     pubkey,
     recordHref: (record) => recordPath(project, table, record, query),

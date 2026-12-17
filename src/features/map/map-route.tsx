@@ -216,6 +216,7 @@ export function MapRoute({ projects, pubkey }: MapRouteProps) {
     ? {
         canEdit: canEdit(selected.project, pubkey),
         content: selected.content,
+        loaded: true,
         project: selected.project,
         pubkey,
         recordHref: (record) =>

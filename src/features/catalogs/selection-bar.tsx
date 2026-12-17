@@ -1,4 +1,4 @@
-import { FolderInputIcon, TagsIcon, Trash2Icon, XIcon } from "lucide-react";
+import { CornerUpRightIcon, TagsIcon, Trash2Icon, XIcon } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactElement } from "react";
 
@@ -98,7 +98,7 @@ export function MoveSubmenu({
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <FolderInputIcon />
+        <CornerUpRightIcon />
         Move to…
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-60">
@@ -186,7 +186,7 @@ export function SelectionBar({ onClear }: { onClear: () => void }) {
                 onMoved={onClear}
                 trigger={
                   <Button className="rounded-full" variant="ghost">
-                    <FolderInputIcon />
+                    <CornerUpRightIcon />
                     <span className="max-sm:sr-only">Move</span>
                   </Button>
                 }

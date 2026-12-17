@@ -1,4 +1,4 @@
-import { PlusIcon } from "lucide-react";
+import { HomeIcon, PlusIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { Fragment, useState } from "react";
 import { Link } from "wouter";
@@ -69,7 +69,7 @@ function CardsSkeleton() {
   return (
     <div aria-busy className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       <Skeleton className="h-36 rounded-2xl" />
-      <Skeleton className="h-36 rounded-2xl" />
+      <Skeleton className="h-36 rounded-2xl max-sm:hidden" />
       <Skeleton className="h-36 rounded-2xl max-lg:hidden" />
     </div>
   );
@@ -206,7 +206,16 @@ export function HomePage({
 
   return (
     <>
-      <TopBar crumbs={[{ label: "Home" }]}>
+      <TopBar
+        crumbs={[
+          {
+            icon: (
+              <HomeIcon className="text-muted-foreground size-4 shrink-0" />
+            ),
+            label: "Home",
+          },
+        ]}
+      >
         {!nothingYet && <CustomizeHome />}
       </TopBar>
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-10 px-4 pt-4 pb-10 sm:px-6">

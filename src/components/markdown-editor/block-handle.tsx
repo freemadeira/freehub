@@ -316,6 +316,7 @@ export function BlockHandle({
             <CopyIcon />
             Duplicate
           </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={act((target) => deleteBlock(editor, target))}
             variant="destructive"

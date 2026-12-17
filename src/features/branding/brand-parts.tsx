@@ -396,7 +396,12 @@ export function FileMenu({
         {editable && (
           <>
             <DropdownMenuSeparator />
-            {edits}
+            {edits && (
+              <>
+                {edits}
+                <DropdownMenuSeparator />
+              </>
+            )}
             <DropdownMenuItem
               onClick={() => removePart(project, file)}
               variant="destructive"

@@ -477,7 +477,7 @@ function Viewer({
             <IconButton
               className="max-sm:hidden"
               disabled={!opened.url}
-              label="Open in a new tab"
+              label="Open in new tab"
               onClick={() =>
                 opened.url && window.open(opened.url, "_blank", "noopener")
               }

@@ -13,7 +13,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
-import { copyText } from "@/components/copy";
+import { copyAndTell } from "@/components/copy";
 import { IconButton } from "@/components/icon-button";
 import { Section } from "@/components/page-section";
 import { ProjectAvatar } from "@/components/project-avatar";
@@ -196,11 +196,12 @@ function EventMenu({
         />
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            onClick={async () => {
+            onClick={() => {
               const path = eventPath(project, event, name);
-              if (await copyText(`${globalThis.location.origin}${path}`)) {
-                toast.success("Link copied");
-              }
+              copyAndTell(
+                `${globalThis.location.origin}${path}`,
+                "Link copied"
+              );
             }}
           >
             <LinkIcon />

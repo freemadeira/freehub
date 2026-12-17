@@ -277,32 +277,32 @@ export function BrandPage({
               <PackageIcon />
             </IconButton>
           )}
+          {editable && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                render={
+                  <IconButton label="More">
+                    <EllipsisIcon />
+                  </IconButton>
+                }
+              />
+              <DropdownMenuContent align="end">
+                <DropdownMenuItem onClick={onNew}>
+                  <PlusIcon />
+                  New brand
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => setDeleting(true)}
+                  variant="destructive"
+                >
+                  <Trash2Icon />
+                  Delete brand
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </FluidTooltip.Group>
-        {editable && (
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <IconButton label="More">
-                  <EllipsisIcon />
-                </IconButton>
-              }
-            />
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={onNew}>
-                <PlusIcon />
-                New brand
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => setDeleting(true)}
-                variant="destructive"
-              >
-                <Trash2Icon />
-                Delete brand
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
       </TopBar>
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pt-4 pb-24 sm:px-6">
         <BrandHero

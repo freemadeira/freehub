@@ -17,7 +17,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
-import { copyText } from "@/components/copy";
+import { copyAndTell } from "@/components/copy";
 import { IconButton } from "@/components/icon-button";
 import {
   ARTICLE_HEADINGS,
@@ -209,11 +209,12 @@ function PostMenu({
         />
         <DropdownMenuContent align="end">
           <DropdownMenuItem
-            onClick={async () => {
+            onClick={() => {
               const path = postPath(project, post, postName(post));
-              if (await copyText(`${globalThis.location.origin}${path}`)) {
-                toast.success("Link copied");
-              }
+              copyAndTell(
+                `${globalThis.location.origin}${path}`,
+                "Link copied"
+              );
             }}
           >
             <LinkIcon />

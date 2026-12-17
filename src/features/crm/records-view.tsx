@@ -13,6 +13,7 @@ import {
   ChevronRightIcon,
   ChevronsUpDownIcon,
   Columns3Icon,
+  CornerUpRightIcon,
   DownloadIcon,
   SearchIcon,
   Trash2Icon,
@@ -48,6 +49,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -223,7 +225,8 @@ function BulkBar({
       {stage && stage.options.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" />}>
-            Move to
+            <CornerUpRightIcon />
+            Move to…
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center" side="top">
             {stage.options.map((option) => (
@@ -352,7 +355,14 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
   // TanStack Table hands out stable row and cell objects whose methods read
   // changing state, which the React Compiler would cache. This view opts out.
   "use no memo";
-  const { canEdit, content, recordHref, records, table: crmTable } = useCrm();
+  const {
+    canEdit,
+    content,
+    loaded,
+    recordHref,
+    records,
+    table: crmTable,
+  } = useCrm();
   const [, navigate] = useLocation();
   const [visibility, setVisibility] = useState(() =>
     readVisibility(crmTable.id)
@@ -465,6 +475,15 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
     }
     navigate(recordHref(record), { state: OPENED_FROM_TABLE });
   };
+
+  if (records.length === 0 && !loaded) {
+    return (
+      <div aria-busy className="flex flex-col gap-3">
+        <Skeleton className="h-9 w-64 rounded-full" />
+        <Skeleton className="h-64 rounded-2xl" />
+      </div>
+    );
+  }
 
   if (records.length === 0) {
     return (
