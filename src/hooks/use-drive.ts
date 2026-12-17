@@ -33,32 +33,27 @@ export function useDriveTrees(projects: Project[]): Map<string, DriveTree> {
   const key = projects.map((project) => project.event.id).join(",");
   const members = [...new Set(projects.flatMap((project) => project.members))];
   const filters = [{ "#a": addresses, kinds: FOLDERS }];
-  useObservableValue(
-    () =>
-      addresses.length > 0
-        ? sync(addressFilters("#a", addresses, { kinds: FOLDERS }, members))
-        : undefined,
-    [key]
-  );
-  const trees = useObservableValue(
-    () =>
-      addresses.length > 0
-        ? eventStore
-            .timeline(filters)
-            .pipe(
-              map(
-                (events) =>
-                  new Map(
-                    projects.map((project) => [
-                      project.address,
-                      resolveTree(project, events),
-                    ])
-                  )
+  const feed = () =>
+    addresses.length > 0
+      ? sync(addressFilters("#a", addresses, { kinds: FOLDERS }, members))
+      : undefined;
+  useObservableValue(feed, [key]);
+  const trees = useObservableValue(() => {
+    const done = feed();
+    return addresses.length > 0 && done
+      ? whileLoading(eventStore.timeline(filters), done).pipe(
+          map(
+            (events) =>
+              new Map(
+                projects.map((project) => [
+                  project.address,
+                  resolveTree(project, events),
+                ])
               )
-            )
-        : of(new Map<string, DriveTree>()),
-    [key]
-  );
+          )
+        )
+      : of(new Map<string, DriveTree>());
+  }, [key]);
   return trees ?? new Map();
 }
 

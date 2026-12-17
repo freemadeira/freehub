@@ -81,6 +81,28 @@ function purgeIn(at: number): string {
 /** Images this small show as they are when they have no thumbnail. */
 const MAX_OWN_PICTURE = 1024 * 1024;
 
+const nearCallbacks = new WeakMap<Element, () => void>();
+let nearObserver: IntersectionObserver | undefined;
+
+function getNearObserver(): IntersectionObserver {
+  if (!nearObserver) {
+    nearObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const notify = nearCallbacks.get(entry.target);
+            nearCallbacks.delete(entry.target);
+            nearObserver?.unobserve(entry.target);
+            notify?.();
+          }
+        }
+      },
+      { rootMargin: "400px" }
+    );
+  }
+  return nearObserver;
+}
+
 /** Whether the element has come near the screen: pictures are fetched and opened only then. */
 function useNearScreen(): [(node: HTMLElement | null) => void, boolean] {
   const [node, setNode] = useState<HTMLElement | null>(null);
@@ -89,16 +111,13 @@ function useNearScreen(): [(node: HTMLElement | null) => void, boolean] {
     if (!node || near) {
       return;
     }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) {
-          setNear(true);
-        }
-      },
-      { rootMargin: "400px" }
-    );
+    const observer = getNearObserver();
+    nearCallbacks.set(node, () => setNear(true));
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      nearCallbacks.delete(node);
+      observer.unobserve(node);
+    };
   }, [node, near]);
   return [setNode, near];
 }

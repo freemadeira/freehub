@@ -40,12 +40,12 @@ import {
   notificationSubject,
 } from "@/lib/notifications";
 import type { Project } from "@/lib/project";
-import { sync } from "@/lib/relays";
+import { sync, whileLoading } from "@/lib/relays";
 import type { Subscriptions } from "@/lib/subscriptions";
 import { cardSubject } from "@/lib/subscriptions";
 
-/** How often reminders that came due are looked for. */
-const CLOCK = 60_000;
+/** Largest delay setTimeout reliably takes (~24.8 days). */
+const MAX_TIMEOUT = 2_147_483_647;
 
 export type InboxItem = NotificationTarget & { read: boolean };
 
@@ -81,14 +81,32 @@ export interface InboxScope {
   loaded: boolean;
 }
 
-/** The time, in seconds, a minute at a time. */
-function useClock(): number {
-  const [now, setNow] = useState(unixNow);
+/**
+ * Wakes up once the next scheduled reminder comes due, rather than ticking
+ * every minute when nothing is waiting.
+ */
+function useReminderClock(nextAt: number | undefined): number {
+  const [tick, setTick] = useState(unixNow);
   useEffect(() => {
-    const timer = setInterval(() => setNow(unixNow()), CLOCK);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
+    if (nextAt === undefined) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      const remaining = (nextAt - unixNow()) * 1000 + 250;
+      if (remaining <= 0) {
+        setTick(unixNow());
+        return;
+      }
+      timer = setTimeout(
+        remaining > MAX_TIMEOUT ? schedule : () => setTick(unixNow()),
+        Math.min(MAX_TIMEOUT, Math.max(1000, remaining))
+      );
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [nextAt]);
+  return Math.max(tick, unixNow());
 }
 
 function versionKey(kind: number, id: string): string {
@@ -140,9 +158,13 @@ function useVersions(
   const [catalogs, setCatalogs] = useState<string[]>([]);
   const filters = versionFilters(notifications, catalogs);
   const key = JSON.stringify(filters);
-  useObservableValue(() => sync(filters), [key]);
+  const feed = () => sync(filters);
+  useObservableValue(feed, [key]);
   const events = useObservableValue(
-    () => (filters.length > 0 ? eventStore.timeline(filters) : undefined),
+    () =>
+      filters.length > 0
+        ? whileLoading(eventStore.timeline(filters), feed())
+        : undefined,
     [key]
   );
   const found = new Map<string, NostrEvent[]>();
@@ -207,43 +229,54 @@ const ids = (items: InboxItem[]) => items.map((item) => item.notification.id);
 /** Notifications for the user on boards and projects they're in, newest first. */
 export function useInbox(pubkey: string, scope: InboxScope): Inbox {
   const filters = notificationFilters(pubkey);
-  const loaded = useObservableValue(() => sync(filters), [pubkey]);
+  const feed = () => sync(filters);
+  const loaded = useObservableValue(feed, [pubkey]);
   const events = useObservableValue(
-    () => eventStore.timeline(filters),
+    () => whileLoading(eventStore.timeline(filters), feed()),
     [pubkey]
   );
   const marks = useObservableValue(() => inboxStore(pubkey).marks$, [pubkey]);
   const subscriptions = useSubscriptions(pubkey);
   const unsubscribed = subscriptions.off;
-  const now = useClock();
 
   // Found as first written, so a comment edited since stays looked after.
-  const comments = commentIds(deriveNotifications(events ?? [], pubkey)).join(
-    ","
-  );
-  useObservableValue(
-    () =>
-      comments
-        ? sync([{ "#e": comments.split(","), kinds: [DELETE_KIND, EDIT_KIND] }])
-        : undefined,
-    [comments]
-  );
-  const edits = useObservableValue(
-    () =>
-      comments
-        ? eventStore.timeline([
+  const initial = deriveNotifications(events ?? [], pubkey);
+  const comments = commentIds(initial).join(",");
+  const editsFeed = () =>
+    comments
+      ? sync([{ "#e": comments.split(","), kinds: [DELETE_KIND, EDIT_KIND] }])
+      : undefined;
+  useObservableValue(editsFeed, [comments]);
+  const edits = useObservableValue(() => {
+    const done = editsFeed();
+    return comments && done
+      ? whileLoading(
+          eventStore.timeline([
             { "#e": comments.split(","), kinds: [EDIT_KIND] },
-          ])
-        : of([]),
-    [comments]
-  );
+          ]),
+          done
+        )
+      : of([]);
+  }, [comments]);
   // Each comment says what it says now: one no longer mentioning the user is
   // news only if they follow what it's on. Reminders wait for their time;
   // news about cards unsubscribed from stops.
-  const notifications = deriveNotifications(
-    withEdits(events ?? [], edits ?? []),
-    pubkey
-  ).filter(
+  const all =
+    edits && edits.length > 0
+      ? deriveNotifications(withEdits(events ?? [], edits), pubkey)
+      : initial;
+  const currentTime = unixNow();
+  let upcoming: number | undefined;
+  for (const notification of all) {
+    if (
+      !hasArrived(notification, currentTime) &&
+      (upcoming === undefined || notification.createdAt < upcoming)
+    ) {
+      upcoming = notification.createdAt;
+    }
+  }
+  const now = useReminderClock(upcoming);
+  const notifications = all.filter(
     (notification) =>
       hasArrived(notification, now) &&
       (notification.direct ||

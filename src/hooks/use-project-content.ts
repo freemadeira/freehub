@@ -43,45 +43,37 @@ export function useProjectTables(projects: Project[]): Map<string, CrmTable[]> {
   const key = projects.map((project) => project.event.id).join(",");
   const filters = [{ "#a": addresses, kinds: [CRM_TABLE_KIND] }];
   const members = [...new Set(projects.flatMap((project) => project.members))];
-  useObservableValue(
-    () =>
-      addresses.length > 0
-        ? sync(
-            addressFilters(
-              "#a",
-              addresses,
-              { kinds: [CRM_TABLE_KIND] },
-              members
-            )
-          )
-        : undefined,
-    [key]
-  );
-  const tables = useObservableValue(
-    () =>
-      addresses.length > 0
-        ? eventStore.timeline(filters).pipe(
-            map(
-              (events) =>
-                new Map(
-                  projects.map((project) => [
-                    project.address,
-                    resolveTables(
-                      project,
-                      events.filter((event) =>
-                        event.tags.some(
-                          ([name, value]) =>
-                            name === "a" && value === project.address
-                        )
-                      ),
-                      reservedTableSlugs(project)
+  const feed = () =>
+    addresses.length > 0
+      ? sync(
+          addressFilters("#a", addresses, { kinds: [CRM_TABLE_KIND] }, members)
+        )
+      : undefined;
+  useObservableValue(feed, [key]);
+  const tables = useObservableValue(() => {
+    const done = feed();
+    return addresses.length > 0 && done
+      ? whileLoading(eventStore.timeline(filters), done).pipe(
+          map(
+            (events) =>
+              new Map(
+                projects.map((project) => [
+                  project.address,
+                  resolveTables(
+                    project,
+                    events.filter((event) =>
+                      event.tags.some(
+                        ([name, value]) =>
+                          name === "a" && value === project.address
+                      )
                     ),
-                  ])
-                )
-            )
+                    reservedTableSlugs(project)
+                  ),
+                ])
+              )
           )
-        : of(new Map<string, CrmTable[]>()),
-    [key]
-  );
+        )
+      : of(new Map<string, CrmTable[]>());
+  }, [key]);
   return tables ?? new Map();
 }

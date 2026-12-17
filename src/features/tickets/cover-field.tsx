@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ImagePlusIcon, RotateCwIcon, Trash2Icon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -44,11 +44,25 @@ export function CoverField({
   const altId = useId();
   const picker = useRef<HTMLInputElement>(null);
   const [upload, setUpload] = useState<Upload>();
+  const previewRef = useRef<string | null>(null);
   const [main = ""] = website.locales;
 
+  useEffect(
+    () => () => {
+      if (previewRef.current) {
+        URL.revokeObjectURL(previewRef.current);
+      }
+    },
+    []
+  );
+
   const send = async (file: File) => {
-    const preview =
-      upload?.file === file ? upload.preview : URL.createObjectURL(file);
+    const reuse = upload?.file === file;
+    if (!reuse && previewRef.current) {
+      URL.revokeObjectURL(previewRef.current);
+    }
+    const preview = reuse ? upload.preview : URL.createObjectURL(file);
+    previewRef.current = preview;
     setUpload({ file, preview, progress: 0 });
     try {
       const image = await uploadImage(file, website, {
@@ -57,6 +71,9 @@ export function CoverField({
       });
       onCover(image);
       URL.revokeObjectURL(preview);
+      if (previewRef.current === preview) {
+        previewRef.current = null;
+      }
       setUpload(undefined);
     } catch (error) {
       setUpload(
@@ -107,6 +124,9 @@ export function CoverField({
                 <Button
                   onClick={() => {
                     URL.revokeObjectURL(upload.preview);
+                    if (previewRef.current === upload.preview) {
+                      previewRef.current = null;
+                    }
                     setUpload(undefined);
                   }}
                   size="xs"

@@ -7,7 +7,7 @@ import { DELETE_KIND, PROJECT_KIND } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
 import type { Project } from "@/lib/project";
 import { distinctSlugs, parseProject, sortProjects } from "@/lib/project";
-import { sync } from "@/lib/relays";
+import { sync, whileLoading } from "@/lib/relays";
 
 const EVERY_PROJECT: Filter[] = [{ kinds: [PROJECT_KIND] }];
 
@@ -27,21 +27,17 @@ export function useProjects(pubkey: string): {
   projects: Project[];
   loaded: boolean;
 } {
-  const loaded = useObservableValue(
-    () =>
-      sync([
-        ...projectFilters(pubkey),
-        { "#k": [String(PROJECT_KIND)], kinds: [DELETE_KIND] },
-      ]),
-    [pubkey]
-  );
+  const feed = () =>
+    sync([
+      ...projectFilters(pubkey),
+      { "#k": [String(PROJECT_KIND)], kinds: [DELETE_KIND] },
+    ]);
+  const loaded = useObservableValue(feed, [pubkey]);
   const projects = useObservableValue(
     () =>
-      eventStore
-        .timeline(projectFilters(pubkey))
-        .pipe(
-          map((events) => sortProjects(distinctSlugs(parseProjects(events))))
-        ),
+      whileLoading(eventStore.timeline(projectFilters(pubkey)), feed()).pipe(
+        map((events) => sortProjects(distinctSlugs(parseProjects(events))))
+      ),
     [pubkey]
   );
   return { loaded: loaded ?? false, projects: projects ?? [] };

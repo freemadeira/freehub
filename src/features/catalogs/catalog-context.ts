@@ -74,6 +74,23 @@ export function useCatalog(): CatalogScope {
 /** How long a new link stays on screen before it counts as seen. */
 const SEEN_AFTER = 1000;
 
+const seenCallbacks = new WeakMap<Element, (intersecting: boolean) => void>();
+let seenObserver: IntersectionObserver | undefined;
+
+function getSeenObserver(): IntersectionObserver {
+  if (!seenObserver) {
+    seenObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          seenCallbacks.get(entry.target)?.(entry.isIntersecting);
+        }
+      },
+      { threshold: 0.5 }
+    );
+  }
+  return seenObserver;
+}
+
 /**
  * Watches a new link's card, and marks the link seen once at least half of
  * it has been on screen for a second, while the page is in view.
@@ -87,21 +104,17 @@ export function useSeenRef(link: ShownLink): RefCallback<HTMLElement> {
         return;
       }
       let timer: ReturnType<typeof setTimeout> | undefined;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          clearTimeout(timer);
-          if (entry?.isIntersecting && document.visibilityState === "visible") {
-            timer = setTimeout(
-              () => markSeen(project, catalog, id),
-              SEEN_AFTER
-            );
-          }
-        },
-        { threshold: 0.5 }
-      );
+      const observer = getSeenObserver();
+      seenCallbacks.set(element, (intersecting) => {
+        clearTimeout(timer);
+        if (intersecting && document.visibilityState === "visible") {
+          timer = setTimeout(() => markSeen(project, catalog, id), SEEN_AFTER);
+        }
+      });
       observer.observe(element);
       return () => {
-        observer.disconnect();
+        seenCallbacks.delete(element);
+        observer.unobserve(element);
         clearTimeout(timer);
       };
     },

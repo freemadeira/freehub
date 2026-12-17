@@ -15,7 +15,7 @@ import {
   parseComment,
 } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
-import { addressFilters, sync } from "@/lib/relays";
+import { addressFilters, sync, whileLoading } from "@/lib/relays";
 
 export interface CardThread {
   /** Oldest first. */
@@ -43,39 +43,36 @@ export function useCommentsOn(
   const edits = [
     { "#k": [String(COMMENT_KIND)], authors: members, kinds: [EDIT_KIND] },
   ];
-  const loaded = useObservableValue(
-    () =>
-      members.length > 0
-        ? sync([
-            ...filters,
-            // Comments deleted or edited since: the store lets go of the
-            // deleted ones.
-            {
-              "#k": [String(COMMENT_KIND)],
-              authors: members,
-              kinds: [DELETE_KIND, EDIT_KIND],
-            },
-          ])
-        : of(true),
-    [key]
-  );
+  const feed = () =>
+    members.length > 0
+      ? sync([
+          ...filters,
+          // Comments deleted or edited since: the store lets go of the
+          // deleted ones.
+          {
+            "#k": [String(COMMENT_KIND)],
+            authors: members,
+            kinds: [DELETE_KIND, EDIT_KIND],
+          },
+        ])
+      : of(true);
+  const loaded = useObservableValue(feed, [key]);
   const comments = useObservableValue(
     () =>
       members.length > 0
-        ? eventStore
-            .timeline(filters)
-            .pipe(
-              map((events) =>
-                events
-                  .filter((event) => !isCardActivity(event))
-                  .map(parseComment)
-              )
+        ? whileLoading(eventStore.timeline(filters), feed()).pipe(
+            map((events) =>
+              events.filter((event) => !isCardActivity(event)).map(parseComment)
             )
+          )
         : of([]),
     [key]
   );
   const edited = useObservableValue(
-    () => (members.length > 0 ? eventStore.timeline(edits) : of([])),
+    () =>
+      members.length > 0
+        ? whileLoading(eventStore.timeline(edits), feed())
+        : of([]),
     [key]
   );
   // Kept the same until something changes, as search indexes by it.

@@ -1,5 +1,14 @@
 import type { ReactNode } from "react";
-import { createContext, lazy, Suspense, use, useMemo, useState } from "react";
+import {
+  createContext,
+  lazy,
+  Suspense,
+  use,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
@@ -98,6 +107,10 @@ export function AppCommandsProvider({
     session: number;
     start?: PaletteStart;
   }>({ open: false, session: 0 });
+  const paletteOpen = useRef(palette.open);
+  useEffect(() => {
+    paletteOpen.current = palette.open;
+  }, [palette.open]);
   // Docs and Drive go to the project in view.
   const here = useProjectInView();
   const canAddCards = boards.some((board) => canEdit(board, pubkey));
@@ -109,7 +122,7 @@ export function AppCommandsProvider({
 
   const commands = useMemo<AppCommands>(() => {
     const keepOpener = () => {
-      if (!palette.open) {
+      if (!paletteOpen.current) {
         setOpener(focusedElement());
       }
     };
@@ -148,7 +161,7 @@ export function AppCommandsProvider({
         setHelping(true);
       },
     };
-  }, [canAddCards, navigate, palette.open]);
+  }, [canAddCards, navigate]);
 
   const closePalette = () => setPalette((now) => ({ ...now, open: false }));
 

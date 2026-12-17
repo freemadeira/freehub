@@ -6,7 +6,7 @@ import { useObservableValue } from "@/hooks/use-observable-value";
 import type { Board } from "@/lib/model";
 import { BOARD_KIND, DELETE_KIND, parseBoard } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
-import { sync } from "@/lib/relays";
+import { sync, whileLoading } from "@/lib/relays";
 
 const EVERY_BOARD: Filter[] = [{ kinds: [BOARD_KIND] }];
 
@@ -31,16 +31,17 @@ export function useBoards(pubkey: string): {
   boards: Board[];
   loaded: boolean;
 } {
-  const loaded = useObservableValue(
-    () =>
-      sync([
-        ...boardFilters(pubkey),
-        { "#k": [String(BOARD_KIND)], kinds: [DELETE_KIND] },
-      ]),
-    [pubkey]
-  );
+  const feed = () =>
+    sync([
+      ...boardFilters(pubkey),
+      { "#k": [String(BOARD_KIND)], kinds: [DELETE_KIND] },
+    ]);
+  const loaded = useObservableValue(feed, [pubkey]);
   const boards = useObservableValue(
-    () => eventStore.timeline(boardFilters(pubkey)).pipe(map(parseBoards)),
+    () =>
+      whileLoading(eventStore.timeline(boardFilters(pubkey)), feed()).pipe(
+        map(parseBoards)
+      ),
     [pubkey]
   );
   return { boards: boards ?? [], loaded: loaded ?? false };

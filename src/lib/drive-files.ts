@@ -1,9 +1,10 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { noop } from "rxjs";
+import { distinctUntilChanged, map, noop, skip } from "rxjs";
 
 import { CanceledError, downloadBlob } from "@/lib/blossom";
 import type { DriveFile, SealedBlob } from "@/lib/drive";
 import { mimeOf } from "@/lib/drive";
+import { accounts } from "@/lib/nostr";
 import { open } from "@/lib/sealing";
 import { errorMessage } from "@/lib/utils";
 
@@ -52,6 +53,24 @@ function notify(hash: string): void {
     listener();
   }
 }
+
+// Drop decrypted object URLs whenever the signed-in account changes or logs out.
+accounts.active$
+  .pipe(
+    map((account) => account?.pubkey),
+    distinctUntilChanged(),
+    skip(1)
+  )
+  .subscribe(() => {
+    for (const [hash, entry] of entries) {
+      entry.controller?.abort();
+      if (entry.url) {
+        URL.revokeObjectURL(entry.url);
+      }
+      entries.delete(hash);
+      notify(hash);
+    }
+  });
 
 function patch(hash: string, change: Partial<Entry>): void {
   const entry = entries.get(hash);

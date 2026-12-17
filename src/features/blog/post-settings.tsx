@@ -8,7 +8,7 @@ import {
   XIcon,
 } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -168,10 +168,24 @@ function CoverField({
     progress: number;
     error?: string;
   }>();
+  const previewRef = useRef<string | null>(null);
+
+  useEffect(
+    () => () => {
+      if (previewRef.current) {
+        URL.revokeObjectURL(previewRef.current);
+      }
+    },
+    []
+  );
 
   const send = async (file: File) => {
-    const preview =
-      upload?.file === file ? upload.preview : URL.createObjectURL(file);
+    const reuse = upload?.file === file;
+    if (!reuse && previewRef.current) {
+      URL.revokeObjectURL(previewRef.current);
+    }
+    const preview = reuse ? upload.preview : URL.createObjectURL(file);
+    previewRef.current = preview;
     setUpload({ file, preview, progress: 0 });
     try {
       const image = await uploadImage(file, website, {
@@ -180,6 +194,9 @@ function CoverField({
       });
       onShared({ cover: image.url }, image);
       URL.revokeObjectURL(preview);
+      if (previewRef.current === preview) {
+        previewRef.current = null;
+      }
       setUpload(undefined);
     } catch (error) {
       setUpload(
@@ -217,6 +234,9 @@ function CoverField({
                 <Button
                   onClick={() => {
                     URL.revokeObjectURL(upload.preview);
+                    if (previewRef.current === upload.preview) {
+                      previewRef.current = null;
+                    }
                     setUpload(undefined);
                   }}
                   size="xs"
