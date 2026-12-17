@@ -242,7 +242,7 @@ export function CategoryBar({
   return (
     <div
       className={cn(
-        "flex min-w-0 scrollbar-none items-center gap-1.5 overflow-x-auto py-0.5",
+        "no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto py-0.5",
         FADES[`${edges.start ? "start" : ""}${edges.end ? "end" : ""}`],
         className
       )}
@@ -297,7 +297,7 @@ export function SearchField({
       />
       <input
         aria-label="Search links"
-        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape" && value) {

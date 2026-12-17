@@ -119,7 +119,7 @@ function ImagePreview({ file }: { file: DriveFile }) {
         <img
           alt={file.name}
           className={cn(
-            "rounded-lg transition-opacity duration-300 ease-out select-none",
+            "image-outline rounded-lg transition-opacity duration-300 ease-out select-none",
             zoomed ? "max-w-none" : "max-h-full max-w-full object-contain",
             loaded ? "opacity-100" : "opacity-0"
           )}

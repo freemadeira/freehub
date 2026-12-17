@@ -108,7 +108,7 @@ export function ItemRow({
       {aside && (
         <span
           className={cn(
-            "shrink-0 text-sm font-medium",
+            "shrink-0 text-sm font-medium tabular-nums",
             unfinished && UNFINISHED
           )}
         >

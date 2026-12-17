@@ -87,7 +87,7 @@ export function CoverField({
           <img
             alt={firstText(alt, website.locales)}
             className={cn(
-              "aspect-video w-full object-cover",
+              "image-outline aspect-video w-full rounded-lg object-cover",
               upload && !upload.error && "opacity-70"
             )}
             src={shown}

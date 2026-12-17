@@ -272,7 +272,7 @@ function KindChips({
     <ToggleGroup
       aria-label="What to search"
       // One row, sliding sideways where the screen is too narrow for it.
-      className="-my-1 min-w-0 flex-1 scrollbar-none gap-1 overflow-x-auto py-1"
+      className="no-scrollbar -my-1 min-w-0 flex-1 gap-1 overflow-x-auto py-1"
       onValueChange={(next) => {
         // Pressing the chip that's on again leaves it on.
         if (next[0]) {

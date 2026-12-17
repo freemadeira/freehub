@@ -163,7 +163,7 @@ function SearchField({
       />
       <input
         aria-label="Search the Drive"
-        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
         // "/" comes here, not to search of everything.
         data-page-search
         onChange={(event) => onChange(event.target.value)}
@@ -181,7 +181,7 @@ function SearchField({
       {value ? (
         <button
           aria-label="Clear search"
-          className="text-muted-foreground hover:text-foreground -mr-1 flex size-5 items-center justify-center rounded-full"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mr-1 flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2"
           onClick={() => onChange("")}
           type="button"
         >

@@ -144,7 +144,7 @@ export function ShortcutsDialog({
             />
             <input
               aria-label="Find a shortcut"
-              className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+              className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Find a shortcut"
               ref={field}

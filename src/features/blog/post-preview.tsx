@@ -59,14 +59,16 @@ export function PostPreview({ fields }: { fields: PostFields }) {
             <People pubkeys={fields.authors} />
           </span>
           {date && (
-            <time dateTime={date.toISOString()}>{format(date, "PP")}</time>
+            <time className="tabular-nums" dateTime={date.toISOString()}>
+              {format(date, "PP")}
+            </time>
           )}
         </div>
       </header>
       {fields.cover && (
         <img
           alt={fields.coverAlt}
-          className="aspect-video w-full rounded-xl object-cover"
+          className="image-outline aspect-video w-full rounded-xl object-cover"
           sizes="(min-width: 48rem) 48rem, 100vw"
           src={fields.cover}
           srcSet={cover?.sizes

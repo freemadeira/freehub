@@ -76,7 +76,7 @@ function EventRow({
           </span>
           <span className="sr-only sm:hidden">, {STATUS_LABELS[status]}</span>
         </span>
-        <span className="text-muted-foreground truncate text-sm">
+        <span className="text-muted-foreground truncate text-sm tabular-nums">
           {(version && formatWhen(version)) || "No dates yet"}
         </span>
         <span className="text-muted-foreground text-sm tabular-nums max-sm:hidden">

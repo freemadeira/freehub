@@ -802,7 +802,7 @@ function CurrencyDialog({
             {[...items, ...amounts].map((item) => (
               <li className="flex min-w-0 items-baseline gap-2" key={item.id}>
                 <span className="truncate">{item.name}</span>
-                <span className="text-muted-foreground ml-auto shrink-0">
+                <span className="text-muted-foreground ml-auto shrink-0 tabular-nums">
                   {item.from} → {item.to}
                 </span>
               </li>

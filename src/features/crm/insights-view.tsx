@@ -75,8 +75,14 @@ function StatTile({
   return (
     <div className="bg-card shadow-surface flex flex-col gap-1 rounded-2xl p-4">
       <span className="text-muted-foreground text-sm">{label}</span>
-      <span className="text-2xl font-semibold tracking-tight">{value}</span>
-      {note && <span className="text-muted-foreground text-xs">{note}</span>}
+      <span className="text-2xl font-semibold tracking-tight tabular-nums">
+        {value}
+      </span>
+      {note && (
+        <span className="text-muted-foreground text-xs tabular-nums">
+          {note}
+        </span>
+      )}
     </div>
   );
 }

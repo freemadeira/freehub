@@ -52,13 +52,13 @@ function CardMeta({ record }: { record: CrmRecord }) {
   return (
     <span className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
       {amount !== undefined && currency && (
-        <span className="text-xs font-medium">
+        <span className="text-xs font-medium tabular-nums">
           {formatCurrency(amount, currency.config || "EUR")}
         </span>
       )}
       {option && <OptionChip className="h-5" option={option} />}
       {day && date && (
-        <span className="text-muted-foreground flex items-center gap-1 text-xs">
+        <span className="text-muted-foreground flex items-center gap-1 text-xs tabular-nums">
           <CalendarIcon aria-hidden className="size-3.5" />
           <span className="sr-only">{date.name}</span>
           <time dateTime={day}>{formatDay(day, "MMM d")}</time>

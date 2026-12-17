@@ -197,7 +197,7 @@ function CoverField({
           <img
             alt={fields.coverAlt}
             className={cn(
-              "aspect-video w-full object-cover",
+              "image-outline aspect-video w-full rounded-lg object-cover",
               upload && !upload.error && "opacity-70"
             )}
             src={shown}
@@ -343,7 +343,7 @@ function TopicsField({
             {editable && (
               <button
                 aria-label={`Remove ${topic}`}
-                className="text-muted-foreground hover:text-foreground rounded-sm p-0.5 transition-colors"
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-sm p-0.5 transition-colors outline-none focus-visible:ring-2"
                 onClick={() =>
                   onShared({
                     topics: fields.topics.filter((each) => each !== topic),
@@ -358,7 +358,7 @@ function TopicsField({
         ))}
         {editable && (
           <input
-            className="placeholder:text-muted-foreground min-w-24 grow bg-transparent px-1 text-sm outline-none"
+            className="placeholder:text-muted-foreground min-w-24 grow bg-transparent px-1 text-base outline-none md:text-sm"
             id={id}
             onBlur={() => typed.trim() && add()}
             onChange={(event) => setTyped(event.target.value)}

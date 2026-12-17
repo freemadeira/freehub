@@ -21,7 +21,10 @@ export function TimelineTime({
   const date = new Date(at * 1000);
   return (
     <time
-      className={cn("text-muted-foreground shrink-0 text-xs", className)}
+      className={cn(
+        "text-muted-foreground shrink-0 text-xs tabular-nums",
+        className
+      )}
       dateTime={date.toISOString()}
       title={format(date, "PPpp")}
     >

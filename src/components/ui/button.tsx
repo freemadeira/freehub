@@ -24,7 +24,7 @@ const buttonVariants = cva(
         xs: "h-6 gap-1 px-2.5 text-xs [&_svg:not([class*='size-'])]:size-3",
       },
       static: {
-        false: "active:not-aria-[haspopup]:scale-[0.96]",
+        false: "active:not-aria-[haspopup]:not-aria-disabled:scale-[0.96]",
         true: "",
       },
       variant: {
