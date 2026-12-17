@@ -17,26 +17,25 @@ import { ProjectAvatar } from "@/components/project-avatar";
 import { getConfig } from "@/config";
 import { blogPath } from "@/features/blog/blog-context";
 import { boardPath } from "@/features/board/board-context";
-import { BOARDS_PATH } from "@/features/boards/boards-page";
+import { BOARDS_PATH } from "@/features/boards/boards-path";
 import { brandPath } from "@/features/branding/branding-context";
 import { catalogPath } from "@/features/catalogs/catalogs-context";
 import { TableIcon } from "@/features/crm/table-icon";
 import { docsPath } from "@/features/docs/docs-context";
 import { drivePath } from "@/features/drive/drive-context";
 import { FolderIcon } from "@/features/drive/file-icon";
-import { INBOX_PATH } from "@/features/inbox/inbox-page";
+import { INBOX_PATH } from "@/features/inbox/inbox-path";
 import { MAP_PATH } from "@/features/map/map-path";
 import type { SearchItem } from "@/features/search/search-item";
 import { ICON } from "@/features/search/search-item";
 import { ticketsPath } from "@/features/tickets/tickets-context";
-import { websiteOf } from "@/lib/blog-actions";
 import type { Board } from "@/lib/model";
 import { tablePath } from "@/lib/paths";
 import type { Project } from "@/lib/project";
 import { inProject, outsideProjects } from "@/lib/project";
 import { matchScore } from "@/lib/search";
 import { SHORTCUTS } from "@/lib/shortcuts";
-import { ticketsSiteOf } from "@/lib/ticket-actions";
+import { ticketsSiteOf, websiteOf } from "@/lib/websites";
 
 function boardItem(board: Board, boards: Board[], where?: string): SearchItem {
   return {

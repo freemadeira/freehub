@@ -8,7 +8,7 @@ import { CRM_RECORD_KIND, CRM_TABLE_KIND } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
 import type { Project } from "@/lib/project";
 import { addressFilters, sync, whileLoading } from "@/lib/relays";
-import { reservedTableSlugs } from "@/lib/ticket-actions";
+import { reservedTableSlugs } from "@/lib/websites";
 
 /** CRM tables and records of a project, resolved across every member's versions. */
 export function useProjectContent(project: Project): {

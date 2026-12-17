@@ -21,7 +21,7 @@ import { createTables } from "@/lib/crm-actions";
 import type { TablePack } from "@/lib/crm-templates";
 import { buildPack, MERCHANT_PACK, TABLE_PACKS } from "@/lib/crm-templates";
 import type { Project } from "@/lib/project";
-import { reservedTableSlugs } from "@/lib/ticket-actions";
+import { reservedTableSlugs } from "@/lib/websites";
 
 function PackOption({
   pack,

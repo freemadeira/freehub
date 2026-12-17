@@ -10,7 +10,7 @@ import {
   useOpenBoard,
 } from "@/features/board/board-context";
 import { parseBoardsTab } from "@/features/boards/boards-commands";
-import { BOARDS_PATH } from "@/features/boards/boards-page";
+import { BOARDS_PATH } from "@/features/boards/boards-path";
 import { NewCardDialog } from "@/features/card/new-card-dialog";
 import { useProjectInView } from "@/features/projects/use-project-in-view";
 import { useBoardContents } from "@/hooks/use-board-contents";

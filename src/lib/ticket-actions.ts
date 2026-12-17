@@ -1,6 +1,3 @@
-import type { WebsiteConfig } from "@/config";
-import { getConfig } from "@/config";
-import { RESERVED_TABLE_SLUGS } from "@/lib/crm";
 import {
   TICKETED_EVENT_DRAFT_KIND,
   TICKETED_EVENT_KIND,
@@ -19,29 +16,9 @@ import {
   sameEvent,
 } from "@/lib/tickets";
 
+export { reservedTableSlugs, ticketsSiteOf } from "@/lib/websites";
+
 export const TICKET_KINDS = [TICKETED_EVENT_KIND, TICKETED_EVENT_DRAFT_KIND];
-
-/** The website that sells tickets for the project's events, if `config.json` gives it tickets. */
-export function ticketsSiteOf(
-  project: Pick<Project, "address">
-): WebsiteConfig | undefined {
-  return getConfig().websites.find(
-    (website) => website.tickets && website.project === project.address
-  );
-}
-
-/**
- * The table links the project's own pages take: its tickets' too, at
- * `/p/:project/tickets`, only when it sells them, so a "Tickets" table
- * elsewhere keeps its link.
- */
-export function reservedTableSlugs(
-  project: Pick<Project, "address">
-): readonly string[] {
-  return ticketsSiteOf(project)
-    ? [...RESERVED_TABLE_SLUGS, "tickets"]
-    : RESERVED_TABLE_SLUGS;
-}
 
 /** The time zone this browser is in, which a new event starts with. */
 function localTimeZone(): string {

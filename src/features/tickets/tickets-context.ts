@@ -11,9 +11,9 @@ import type {
   TicketedEvent,
 } from "@/lib/tickets";
 import { currentVersion, firstText, isPrice } from "@/lib/tickets";
+import { ticketsPath } from "@/lib/websites";
 
-/** Where a project's ticketed events live, after its tables: `/p/:project/tickets`. */
-export const TICKETS_SEGMENT = "tickets";
+export { TICKETS_SEGMENT, ticketsPath } from "@/lib/websites";
 
 const EVENT_ID = /(?:^|-)(?<id>[0-9a-f]{16})$/u;
 
@@ -44,10 +44,6 @@ export const CURRENCY_UNITS: Record<TicketCurrency, string> = {
   SATS: "sats",
   USD: "USD",
 };
-
-export function ticketsPath(project: Pick<Project, "slug">): string {
-  return `/p/${project.slug}/${TICKETS_SEGMENT}`;
-}
 
 /** The event's link: its name for people to read, then its id, which is what counts. */
 export function eventPath(

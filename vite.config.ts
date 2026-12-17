@@ -69,6 +69,28 @@ function emojiData(): Plugin {
 }
 
 export default defineConfig({
+  build: {
+    rolldownOptions: {
+      output: {
+        // Keep shared UI primitives and DnD in coherent chunks instead of
+        // fragmenting icons and Base UI internals into dozens of tiny files.
+        codeSplitting: {
+          groups: [
+            {
+              name: "ui",
+              priority: 10,
+              test: /node_modules[\\/](?:@base-ui|lucide-react|date-fns)[\\/]/u,
+            },
+            {
+              name: "dnd",
+              priority: 10,
+              test: /node_modules[\\/]@dnd-kit[\\/]/u,
+            },
+          ],
+        },
+      },
+    },
+  },
   define: {
     __BUILD_ID__: JSON.stringify(build),
   },

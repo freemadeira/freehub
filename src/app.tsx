@@ -14,21 +14,18 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getConfig } from "@/config";
 import { findBoard, parseSlug } from "@/features/board/board-context";
-import { BoardRoute } from "@/features/board/board-route";
-import { BOARDS_PATH, BoardsPage } from "@/features/boards/boards-page";
+import { BOARDS_PATH } from "@/features/boards/boards-path";
 import { UploadTray } from "@/features/drive/upload-tray";
 import { HomeContext, useHomeSettings } from "@/features/home/home-context";
 import { HomePage } from "@/features/home/home-page";
 import { InboxContext } from "@/features/inbox/inbox-context";
-import { INBOX_PATH, InboxPage } from "@/features/inbox/inbox-page";
+import { INBOX_PATH } from "@/features/inbox/inbox-path";
 import {
   useAppBadge,
   useSystemNotifications,
 } from "@/features/inbox/use-system-notifications";
-import { LoginPage } from "@/features/login/login-page";
 import { MAP_PATH } from "@/features/map/map-path";
 import { ProjectDialog } from "@/features/projects/project-dialog";
-import { SearchPage } from "@/features/search/search-page";
 import { SEARCH_PATH } from "@/features/search/search-path";
 import { AppCommandsProvider } from "@/features/shortcuts/app-commands";
 import { useBoards } from "@/hooks/use-boards";
@@ -56,6 +53,33 @@ interface ProjectParams extends DefaultParams {
   readonly table?: string;
   readonly record?: string;
 }
+
+// Logged-in sessions never need the QR code generator or login flow.
+const LoginPage = lazy(async () => {
+  const module = await import("@/features/login/login-page");
+  return { default: module.LoginPage };
+});
+
+// Boards bring drag-and-drop and card pickers; home-only visits skip them.
+const BoardRoute = lazy(async () => {
+  const module = await import("@/features/board/board-route");
+  return { default: module.BoardRoute };
+});
+
+const BoardsPage = lazy(async () => {
+  const module = await import("@/features/boards/boards-page");
+  return { default: module.BoardsPage };
+});
+
+const InboxPage = lazy(async () => {
+  const module = await import("@/features/inbox/inbox-page");
+  return { default: module.InboxPage };
+});
+
+const SearchPage = lazy(async () => {
+  const module = await import("@/features/search/search-page");
+  return { default: module.SearchPage };
+});
 
 // Projects carry the CRM and its table library, which board-only visits never need.
 const ProjectRoute = lazy(async () => {
@@ -201,18 +225,24 @@ function Workspace({ pubkey }: { pubkey: string }) {
                     )}
                   </Route>
                   <Route path={BOARDS_PATH}>
-                    <BoardsPage
-                      boards={boards}
-                      loaded={boardsLoaded && projectsLoaded}
-                      projects={projects}
-                      pubkey={pubkey}
-                    />
+                    <Suspense fallback={<RouteFallback />}>
+                      <BoardsPage
+                        boards={boards}
+                        loaded={boardsLoaded && projectsLoaded}
+                        projects={projects}
+                        pubkey={pubkey}
+                      />
+                    </Suspense>
                   </Route>
                   <Route path={INBOX_PATH}>
-                    <InboxPage inbox={inbox} pubkey={pubkey} />
+                    <Suspense fallback={<RouteFallback />}>
+                      <InboxPage inbox={inbox} pubkey={pubkey} />
+                    </Suspense>
                   </Route>
                   <Route path={SEARCH_PATH}>
-                    <SearchPage pubkey={pubkey} />
+                    <Suspense fallback={<RouteFallback />}>
+                      <SearchPage pubkey={pubkey} />
+                    </Suspense>
                   </Route>
                   {getConfig().map && (
                     <Route path={MAP_PATH}>
@@ -223,16 +253,18 @@ function Workspace({ pubkey }: { pubkey: string }) {
                   )}
                   {slug && (
                     <Route path="/:slug">
-                      <BoardRoute
-                        board={board}
-                        boards={boards}
-                        cardNumber={slug.number}
-                        code={slug.code}
-                        loaded={boardsLoaded}
-                        project={boardProject}
-                        projects={projects}
-                        pubkey={pubkey}
-                      />
+                      <Suspense fallback={<RouteFallback />}>
+                        <BoardRoute
+                          board={board}
+                          boards={boards}
+                          cardNumber={slug.number}
+                          code={slug.code}
+                          loaded={boardsLoaded}
+                          project={boardProject}
+                          projects={projects}
+                          pubkey={pubkey}
+                        />
+                      </Suspense>
                     </Route>
                   )}
                   <Route>
@@ -261,7 +293,11 @@ function Gate() {
   const access = useObservableValue(access$);
 
   if (!account) {
-    return <LoginPage />;
+    return (
+      <Suspense fallback={<main className="min-h-dvh" />}>
+        <LoginPage />
+      </Suspense>
+    );
   }
   if (signer === "revoked") {
     return <SignerRevoked />;

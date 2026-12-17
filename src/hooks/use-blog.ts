@@ -4,11 +4,11 @@ import type { WebsiteConfig } from "@/config";
 import { useObservableValue } from "@/hooks/use-observable-value";
 import type { BlogContent } from "@/lib/blog";
 import { EMPTY_BLOG, resolveBlog } from "@/lib/blog";
-import { websiteOf } from "@/lib/blog-actions";
 import { POST_DRAFT_KIND, POST_KIND } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
 import type { Project } from "@/lib/project";
 import { addressFilters, sync, whileLoading } from "@/lib/relays";
+import { websiteOf } from "@/lib/websites";
 
 const KINDS = [POST_KIND, POST_DRAFT_KIND];
 const NO_BLOGS = new Map<string, BlogContent>();

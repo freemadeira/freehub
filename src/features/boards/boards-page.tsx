@@ -57,8 +57,7 @@ import type { Project } from "@/lib/project";
 import { cardFinder } from "@/lib/relations";
 import { readStorage, writeStorage } from "@/lib/utils";
 
-/** Shares the top-level path with board codes, so BOARDS is a reserved code. */
-export const BOARDS_PATH = "/boards";
+export { BOARDS_PATH } from "@/features/boards/boards-path";
 
 /** Columns hidden until shown: their cards aren't being worked on yet. */
 const DEFAULT_HIDDEN: readonly Status[] = ["triage", "backlog"];

@@ -54,8 +54,7 @@ import { setSubscribed } from "@/lib/subscribe";
 import { isSubscribed } from "@/lib/subscriptions";
 import { shortNpub } from "@/lib/utils";
 
-/** Shares the top-level path with board codes, so INBOX is a reserved code. */
-export const INBOX_PATH = "/inbox";
+export { INBOX_PATH } from "@/features/inbox/inbox-path";
 
 /** "now", "5m", "3h", "2d", then the date. */
 function shortAgo(seconds: number): string {
