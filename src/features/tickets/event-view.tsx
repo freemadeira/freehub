@@ -239,7 +239,7 @@ function EventMenu({
               }}
               variant="destructive"
             >
-              Delete
+              Delete event
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -787,7 +787,7 @@ function CurrencyDialog({
       }}
       open={next !== undefined}
     >
-      <AlertDialogContent>
+      <AlertDialogContent className="sm:max-w-md">
         <AlertDialogHeader>
           <AlertDialogTitle>
             Price in {next && CURRENCY_LABELS[next].toLowerCase()}?

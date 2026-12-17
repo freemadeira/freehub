@@ -254,7 +254,7 @@ function PostMenu({
               }}
               variant="destructive"
             >
-              Delete
+              Delete post
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -599,7 +599,7 @@ function LanguageEditor({
           <SheetHeader>
             <SheetTitle>Post settings</SheetTitle>
           </SheetHeader>
-          <div className="px-4 pb-6">{settings}</div>
+          <div className="px-5 pb-6">{settings}</div>
         </SheetContent>
       </Sheet>
     </div>

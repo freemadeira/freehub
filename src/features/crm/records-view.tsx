@@ -308,7 +308,7 @@ function BulkBar({
               }}
               variant="destructive"
             >
-              Delete
+              Delete {label}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

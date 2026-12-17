@@ -693,7 +693,7 @@ export function VouchersSection({
         })}
       {editing && (
         <Dialog onOpenChange={setOpen} open={open}>
-          <DialogContent className="sm:max-w-lg">
+          <DialogContent className="sm:max-w-lg" showCloseButton={false}>
             <VoucherForm
               fields={fields}
               isNew={editing.isNew}

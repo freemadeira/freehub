@@ -211,10 +211,7 @@ export function CatalogDialog({
 }: CatalogDialogProps) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent
-        className="max-h-[90dvh] overflow-y-auto"
-        showCloseButton={false}
-      >
+      <DialogContent showCloseButton={false}>
         <CatalogForm {...props} onDone={() => onOpenChange(false)} />
       </DialogContent>
     </Dialog>

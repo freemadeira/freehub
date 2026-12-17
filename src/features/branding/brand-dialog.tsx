@@ -120,10 +120,7 @@ export function NewBrandDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent
-        className="max-h-[90dvh] overflow-y-auto"
-        showCloseButton={false}
-      >
+      <DialogContent showCloseButton={false}>
         <NewBrandForm onDone={() => onOpenChange(false)} project={project} />
       </DialogContent>
     </Dialog>

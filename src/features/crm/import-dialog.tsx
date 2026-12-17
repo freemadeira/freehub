@@ -208,7 +208,13 @@ function ImportForm({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="flex flex-col gap-5">
+    <form
+      className="flex flex-col gap-5"
+      onSubmit={(event) => {
+        event.preventDefault();
+        run();
+      }}
+    >
       <DialogHeader>
         <DialogTitle>Import {table.title.toLowerCase()}</DialogTitle>
         <DialogDescription>
@@ -246,7 +252,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
       </label>
 
       {parsed && parsed.headers.length > 0 && (
-        <div className="max-h-80 overflow-y-auto">
+        <div className="max-h-80 overflow-y-auto overscroll-contain">
           <table className="w-full text-sm">
             <thead className="text-muted-foreground text-xs">
               <tr>
@@ -306,7 +312,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
         </DialogClose>
         <Button
           disabled={!(parsed && rows.length > 0 && mapsTitle) || busy}
-          onClick={run}
+          type="submit"
         >
           {rows.length > 0
             ? `Import ${countLabel(table, rows.length)}`
@@ -319,7 +325,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
           {table.fields[0]?.name.toLowerCase() ?? "name"}.
         </p>
       )}
-    </div>
+    </form>
   );
 }
 

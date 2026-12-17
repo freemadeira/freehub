@@ -143,7 +143,7 @@ export function PageMenu({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction onClick={remove} variant="destructive">
-              Delete
+              Delete page
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

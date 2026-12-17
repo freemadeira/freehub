@@ -4,7 +4,12 @@ import type { ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 
 import { ShortcutKeys } from "@/components/shortcut-keys";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { getConfig } from "@/config";
 import { hasBlossom } from "@/lib/blossom";
@@ -136,7 +141,9 @@ export function ShortcutsDialog({
         initialFocus={field}
       >
         <div className="flex flex-col gap-3 px-5 pt-5 pb-2">
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
+          <DialogHeader>
+            <DialogTitle>Keyboard shortcuts</DialogTitle>
+          </DialogHeader>
           <label className="bg-foreground/5 focus-within:bg-card focus-within:ring-ring/40 flex h-9 items-center gap-2 rounded-lg px-3 transition-[background-color,box-shadow] duration-150 focus-within:ring-2">
             <SearchIcon
               aria-hidden

@@ -2,10 +2,21 @@ import { cn } from "cn";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { ArrowUpIcon, Trash2Icon } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { useState } from "react";
 
 import { IconButton } from "@/components/icon-button";
 import { MentionText } from "@/components/mention-text";
 import { MentionTextarea } from "@/components/mention-textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { isEmptyDraft, parseDraft } from "@/features/card/comments";
 import { useDrive } from "@/features/drive/drive-state";
@@ -120,6 +131,7 @@ function Uploaded({ file }: { file: DriveFile }) {
 
 function Comment({ comment }: { comment: FileComment }) {
   const { pubkey, canEdit } = useDrive();
+  const [confirming, setConfirming] = useState(false);
   const signed = comment.event.sig !== "";
   return (
     <li
@@ -135,14 +147,35 @@ function Comment({ comment }: { comment: FileComment }) {
         </span>
         <When at={comment.createdAt} />
         {canEdit && signed && comment.author === pubkey && (
-          <IconButton
-            className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-            label="Delete comment"
-            onClick={() => deleteFileComment(comment)}
-            size="icon-xs"
-          >
-            <Trash2Icon />
-          </IconButton>
+          <>
+            <IconButton
+              className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              label="Delete comment"
+              onClick={() => setConfirming(true)}
+              size="icon-xs"
+            >
+              <Trash2Icon />
+            </IconButton>
+            <AlertDialog onOpenChange={setConfirming} open={confirming}>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Delete this comment?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This can’t be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => deleteFileComment(comment)}
+                    variant="destructive"
+                  >
+                    Delete comment
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </>
         )}
       </div>
       <p className="text-sm wrap-break-word whitespace-pre-wrap">

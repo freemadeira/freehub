@@ -297,7 +297,7 @@ function DeleteRecord({
               }}
               variant="destructive"
             >
-              Delete
+              Delete {table.singular.toLowerCase()}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

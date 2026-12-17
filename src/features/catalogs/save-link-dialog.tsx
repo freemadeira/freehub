@@ -1,5 +1,5 @@
 import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
@@ -64,6 +64,7 @@ export function SaveLinkDialog({
   finalFocus?: DialogPrimitive.Popup.Props["finalFocus"];
   pubkey: string;
 }) {
+  const catalogId = useId();
   const [, navigate] = useLocation();
   const choices = useSavableCatalogs(pubkey);
   const [picked, setPicked] = useState(() => readStorage(lastKey(pubkey)));
@@ -113,7 +114,7 @@ export function SaveLinkDialog({
         {chosen ? (
           <div className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
-              <Label>Catalog</Label>
+              <Label htmlFor={catalogId}>Catalog</Label>
               <Select
                 onValueChange={(next: string | null) => {
                   if (next) {
@@ -122,7 +123,7 @@ export function SaveLinkDialog({
                 }}
                 value={chosen.catalog.id}
               >
-                <SelectTrigger aria-label="Catalog" className="w-full">
+                <SelectTrigger className="w-full" id={catalogId}>
                   <SelectValue>
                     {chosen.catalog.title}
                     <span className="text-muted-foreground">

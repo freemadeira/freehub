@@ -114,7 +114,7 @@ function DeleteActivity({ activity }: { activity: Activity }) {
               onClick={() => deleteActivity(activity)}
               variant="destructive"
             >
-              Delete
+              Delete entry
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

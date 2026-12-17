@@ -612,7 +612,7 @@ export function TicketDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg" showCloseButton={false}>
         <TicketForm key={props.ticket.id} {...props} />
       </DialogContent>
     </Dialog>
@@ -756,7 +756,7 @@ export function AddonDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg" showCloseButton={false}>
         <AddonForm key={props.addon.id} {...props} />
       </DialogContent>
     </Dialog>

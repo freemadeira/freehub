@@ -243,10 +243,7 @@ export function CategoriesDialog({
 }) {
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
-      <DialogContent
-        className="max-h-[90dvh] overflow-y-auto"
-        showCloseButton={false}
-      >
+      <DialogContent showCloseButton={false}>
         <CategoriesForm
           catalog={catalog}
           onDone={() => onOpenChange(false)}

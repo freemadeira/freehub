@@ -161,7 +161,19 @@ function DrivePickerBody({
     (file) => fileKind(file) === "image" && isShown(file)
   );
   return (
-    <>
+    <form
+      className="flex flex-col gap-5"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (picked.length === 0 || opening) {
+          return;
+        }
+        setOpening(true);
+        await onPick(pictures.filter((file) => picked.includes(file.id)));
+        setOpening(false);
+        onDone();
+      }}
+    >
       <DialogHeader>
         <DialogTitle>Add from Drive</DialogTitle>
       </DialogHeader>
@@ -184,22 +196,14 @@ function DrivePickerBody({
         >
           Cancel
         </DialogClose>
-        <Button
-          disabled={picked.length === 0 || opening}
-          onClick={async () => {
-            setOpening(true);
-            await onPick(pictures.filter((file) => picked.includes(file.id)));
-            setOpening(false);
-            onDone();
-          }}
-        >
+        <Button disabled={picked.length === 0 || opening} type="submit">
           {opening && <Spinner />}
           {picked.length > 0
             ? `Add ${plural(picked.length, "picture")}`
             : "Add"}
         </Button>
       </DialogFooter>
-    </>
+    </form>
   );
 }
 

@@ -15,6 +15,16 @@ import { IconButton } from "@/components/icon-button";
 import { MentionText } from "@/components/mention-text";
 import { MentionTextarea } from "@/components/mention-textarea";
 import { TimelineTime } from "@/components/timeline";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
 import {
   Select,
@@ -457,46 +467,79 @@ function Comments({
   reactions: ReadonlyMap<string, Reaction[]>;
 }) {
   const { me, canEdit } = useCatalog();
+  const [deleting, setDeleting] = useState<Comment>();
   if (comments.length === 0) {
     return null;
   }
   return (
-    <ol className="flex flex-col gap-2.5">
-      {comments.map((comment) => (
-        <li
-          className={cn(
-            "group/comment bg-card shadow-surface flex flex-col gap-1.5 rounded-xl p-3 transition-opacity duration-200",
-            !comment.event.sig && "opacity-60"
-          )}
-          key={comment.id}
-        >
-          <div className="flex h-6 items-center gap-2">
-            <UserAvatar aria-hidden pubkey={comment.author} size="sm" />
-            <span className="truncate text-sm font-medium">
-              <PersonName pubkey={comment.author} />
-            </span>
-            <TimelineTime at={comment.createdAt} />
-            {canEdit && comment.author === me && comment.event.sig && (
-              <IconButton
-                className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-                label="Delete comment"
-                onClick={() => deleteLinkComment(comment)}
-                size="icon-xs"
-              >
-                <Trash2Icon />
-              </IconButton>
+    <>
+      <ol className="flex flex-col gap-2.5">
+        {comments.map((comment) => (
+          <li
+            className={cn(
+              "group/comment bg-card shadow-surface flex flex-col gap-1.5 rounded-xl p-3 transition-opacity duration-200",
+              !comment.event.sig && "opacity-60"
             )}
-          </div>
-          <p className="text-sm wrap-break-word whitespace-pre-wrap">
-            <MentionText content={comment.content} />
-          </p>
-          <ReactionRow
-            reactions={reactions.get(comment.id) ?? NO_REACTIONS}
-            target={commentReactionTarget(comment)}
-          />
-        </li>
-      ))}
-    </ol>
+            key={comment.id}
+          >
+            <div className="flex h-6 items-center gap-2">
+              <UserAvatar aria-hidden pubkey={comment.author} size="sm" />
+              <span className="truncate text-sm font-medium">
+                <PersonName pubkey={comment.author} />
+              </span>
+              <TimelineTime at={comment.createdAt} />
+              {canEdit && comment.author === me && comment.event.sig && (
+                <IconButton
+                  className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                  label="Delete comment"
+                  onClick={() => setDeleting(comment)}
+                  size="icon-xs"
+                >
+                  <Trash2Icon />
+                </IconButton>
+              )}
+            </div>
+            <p className="text-sm wrap-break-word whitespace-pre-wrap">
+              <MentionText content={comment.content} />
+            </p>
+            <ReactionRow
+              reactions={reactions.get(comment.id) ?? NO_REACTIONS}
+              target={commentReactionTarget(comment)}
+            />
+          </li>
+        ))}
+      </ol>
+      <AlertDialog
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleting(undefined);
+          }
+        }}
+        open={deleting !== undefined}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this comment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This can’t be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleting) {
+                  deleteLinkComment(deleting);
+                }
+              }}
+              variant="destructive"
+            >
+              Delete comment
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }
 
