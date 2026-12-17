@@ -82,7 +82,7 @@ function Targets({
         placeholder="Search folders…"
         value={query}
       />
-      <div className="-mx-1 flex max-h-80 min-h-0 flex-col gap-0.5 overflow-y-auto px-1">
+      <div className="-mx-1 flex max-h-80 min-h-0 flex-col gap-0.5 overflow-y-auto overscroll-contain px-1">
         {!needle && (
           <button className={OPTION} onClick={() => move()} type="button">
             <HardDriveIcon className="text-muted-foreground size-4 shrink-0" />

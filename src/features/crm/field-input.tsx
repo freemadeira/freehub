@@ -447,7 +447,7 @@ function RelationInput({ id, field, values, onChange }: FieldInputProps) {
           />
         </label>
         <div className="bg-border -mx-1 h-px" />
-        <ul className="flex max-h-64 flex-col overflow-y-auto">
+        <ul className="flex max-h-64 flex-col overflow-y-auto overscroll-contain">
           {current && (
             <li>
               <button

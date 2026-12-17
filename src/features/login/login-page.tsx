@@ -1,6 +1,6 @@
 import { RefreshCwIcon } from "lucide-react";
 import type { Variants } from "motion/react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { FormEvent } from "react";
 import { useEffect, useState } from "react";
 
@@ -33,6 +33,10 @@ const RISE: Variants = {
     y: 0,
   },
 };
+const RISE_REDUCED: Variants = {
+  hidden: { opacity: 0 },
+  show: { opacity: 1, transition: { duration: 0.2 } },
+};
 const SWAP = {
   animate: {
     filter: "blur(0px)",
@@ -45,6 +49,11 @@ const SWAP = {
     transition: { duration: 0.12, ease: EASE },
   },
   initial: { filter: "blur(4px)", opacity: 0 },
+};
+const SWAP_REDUCED = {
+  animate: { opacity: 1, transition: { duration: 0.15 } },
+  exit: { opacity: 0, transition: { duration: 0.1 } },
+  initial: { opacity: 0 },
 };
 
 function ErrorText({ children }: { children: string | undefined }) {
@@ -147,6 +156,7 @@ function BunkerForm() {
   const [uri, setUri] = useState("");
   const [pending, setPending] = useState(false);
   const [errorText, setErrorText] = useState<string>();
+  const swap = useReducedMotion() ? SWAP_REDUCED : SWAP;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -164,7 +174,7 @@ function BunkerForm() {
     <motion.form
       className="flex w-full flex-col gap-2"
       onSubmit={submit}
-      {...SWAP}
+      {...swap}
     >
       <Input
         aria-invalid={errorText ? true : undefined}
@@ -190,9 +200,10 @@ function BunkerForm() {
 function SignerLogin({ onUseExtension }: { onUseExtension?: () => void }) {
   const [session, setSession] = useState(createNostrConnect);
   const [bunker, setBunker] = useState(false);
+  const swap = useReducedMotion() ? SWAP_REDUCED : SWAP;
 
   return (
-    <motion.div className="flex w-full flex-col items-center gap-4" {...SWAP}>
+    <motion.div className="flex w-full flex-col items-center gap-4" {...swap}>
       <SignerQr
         key={session.uri}
         onRefresh={() => setSession(createNostrConnect())}
@@ -203,7 +214,7 @@ function SignerLogin({ onUseExtension }: { onUseExtension?: () => void }) {
           {bunker ? (
             <BunkerForm key="bunker" />
           ) : (
-            <motion.div className="flex flex-col" key="toggle" {...SWAP}>
+            <motion.div className="flex flex-col" key="toggle" {...swap}>
               <Button onClick={() => setBunker(true)} variant="ghost">
                 Use a bunker link
               </Button>
@@ -223,6 +234,7 @@ function SignerLogin({ onUseExtension }: { onUseExtension?: () => void }) {
 function ExtensionLogin({ onUseSigner }: { onUseSigner: () => void }) {
   const [pending, setPending] = useState(false);
   const [errorText, setErrorText] = useState<string>();
+  const swap = useReducedMotion() ? SWAP_REDUCED : SWAP;
 
   const login = async () => {
     setPending(true);
@@ -236,7 +248,7 @@ function ExtensionLogin({ onUseSigner }: { onUseSigner: () => void }) {
   };
 
   return (
-    <motion.div className="flex w-full flex-col gap-2" {...SWAP}>
+    <motion.div className="flex w-full flex-col gap-2" {...swap}>
       <Button disabled={pending} onClick={login} size="lg">
         {pending && <Spinner />}
         Log in with extension
@@ -252,6 +264,7 @@ function ExtensionLogin({ onUseSigner }: { onUseSigner: () => void }) {
 export function LoginPage() {
   const [extension, setExtension] = useState(() => "nostr" in window);
   const [preferSigner, setPreferSigner] = useState(false);
+  const rise = useReducedMotion() ? RISE_REDUCED : RISE;
 
   useEffect(() => {
     if (extension) {
@@ -279,10 +292,10 @@ export function LoginPage() {
         variants={STAGGER}
       >
         <h1 className="sr-only">Log in to {getConfig().name}</h1>
-        <motion.div variants={RISE}>
+        <motion.div variants={rise}>
           <Logo className="h-16" />
         </motion.div>
-        <motion.div className="flex w-full justify-center" variants={RISE}>
+        <motion.div className="flex w-full justify-center" variants={rise}>
           <AnimatePresence initial={false} mode="wait">
             {extension && !preferSigner ? (
               <ExtensionLogin

@@ -464,7 +464,7 @@ export function MembersField({
       <FluidTooltip.Group>
         <ul
           aria-label="Members"
-          className="-mx-2 flex max-h-64 flex-col overflow-y-auto"
+          className="-mx-2 flex max-h-64 flex-col overflow-y-auto overscroll-contain"
         >
           <AnimatePresence initial={false}>
             {[...roster].map(([person, role]) => (

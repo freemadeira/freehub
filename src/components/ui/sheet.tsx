@@ -53,7 +53,7 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Popup
         className={cn(
-          "bg-popover text-popover-foreground shadow-raised ease-drawer fixed z-50 flex flex-col gap-4 text-sm transition-[translate] duration-300 outline-none data-ending-style:duration-200",
+          "bg-popover text-popover-foreground shadow-raised ease-drawer fixed z-50 flex flex-col gap-4 overscroll-contain text-sm transition-[translate] duration-300 outline-none data-ending-style:duration-200",
           SIDES[side],
           className
         )}

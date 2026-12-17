@@ -152,7 +152,7 @@ export function ShortcutsDialog({
             />
           </label>
         </div>
-        <div className="flex min-h-0 flex-col overflow-y-auto px-2 pb-3">
+        <div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain px-2 pb-3">
           {SHORTCUT_GROUPS.map((group) => {
             const shown = rows.filter((row) => row.group === group);
             return (

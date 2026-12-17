@@ -485,7 +485,7 @@ function NewCardForm({
         />
         <MarkdownEditor
           aria-label="Description"
-          className="max-h-[40dvh] min-h-20 overflow-y-auto text-base leading-relaxed outline-none md:text-sm"
+          className="max-h-[40dvh] min-h-20 overflow-y-auto overscroll-contain text-base leading-relaxed outline-none md:text-sm"
           key={created}
           onSubmit={create}
           onValueCommitted={(markdown) =>

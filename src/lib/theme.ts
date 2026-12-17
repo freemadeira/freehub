@@ -43,20 +43,23 @@ function apply(theme: Theme): void {
   document.head.append(freeze);
   document.documentElement.classList.toggle("dark", dark);
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
-  window.getComputedStyle(document.body);
+  void window.getComputedStyle(document.body).opacity;
   paintBars();
   requestAnimationFrame(() => freeze.remove());
 }
 
 function origin(event: Event): [number, number] {
-  // Keyboard presses arrive as synthetic clicks with no pointer position.
-  if (event instanceof MouseEvent && event.isTrusted) {
+  // Keyboard presses arrive as trusted clicks with detail === 0 and (0, 0) coordinates.
+  if (event instanceof MouseEvent && event.isTrusted && event.detail > 0) {
     return [event.clientX, event.clientY];
   }
-  const { x, y, width, height } = (
-    event.target as Element
-  ).getBoundingClientRect();
-  return [x + width / 2, y + height / 2];
+  if (event.target instanceof Element) {
+    const { x, y, width, height } = event.target.getBoundingClientRect();
+    if (width > 0 || height > 0) {
+      return [x + width / 2, y + height / 2];
+    }
+  }
+  return [window.innerWidth / 2, window.innerHeight / 2];
 }
 
 async function reveal(

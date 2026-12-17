@@ -90,7 +90,7 @@ export function FilterPopover({
       </PopoverTrigger>
       <PopoverContent
         align={align}
-        className="flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto"
+        className="flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain"
       >
         {children}
         {active > 0 && (

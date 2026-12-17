@@ -1,5 +1,5 @@
 import { CloudOffIcon, RefreshCwIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import { distinctUntilChanged, map, of, switchMap, timer } from "rxjs";
 
@@ -23,12 +23,17 @@ const syncing$ = unsynced$.pipe(
 );
 
 function Pill({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion();
   return (
     <motion.span
-      animate={{ filter: "blur(0px)", opacity: 1 }}
+      animate={reduced ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1 }}
       className="text-muted-foreground flex h-8 items-center gap-1.5 rounded-full px-3 text-xs"
-      exit={{ filter: "blur(4px)", opacity: 0, transition: { duration: 0.15 } }}
-      initial={{ filter: "blur(4px)", opacity: 0 }}
+      exit={
+        reduced
+          ? { opacity: 0, transition: { duration: 0.15 } }
+          : { filter: "blur(4px)", opacity: 0, transition: { duration: 0.15 } }
+      }
+      initial={reduced ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0 }}
       transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
     >
       {children}
