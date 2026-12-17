@@ -84,7 +84,7 @@ function DriveThumb({
       {url && (
         <img
           alt={file.name}
-          className="image-outline size-full object-cover"
+          className="image-outline size-full rounded-xl object-cover"
           src={url}
         />
       )}

@@ -473,7 +473,10 @@ function NewFontForm({ project, brand, onDone }: NewFontProps) {
       )}
       <RoleField onChange={setRole} role={role} />
       <DialogFooter className="mt-1">
-        <DialogClose render={<Button type="button" variant="ghost" />}>
+        <DialogClose
+          disabled={saving}
+          render={<Button type="button" variant="ghost" />}
+        >
           Cancel
         </DialogClose>
         <Button disabled={!valid || saving} type="submit">
@@ -666,6 +669,7 @@ function EditFontForm({
             render={
               <Button
                 className="sm:mr-auto"
+                disabled={saving}
                 type="button"
                 variant="destructive"
               />
@@ -695,7 +699,10 @@ function EditFontForm({
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <DialogClose render={<Button type="button" variant="ghost" />}>
+        <DialogClose
+          disabled={saving}
+          render={<Button type="button" variant="ghost" />}
+        >
           Cancel
         </DialogClose>
         <Button disabled={saving} type="submit">

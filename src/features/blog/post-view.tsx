@@ -13,15 +13,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useLocation } from "wouter";
 
@@ -64,7 +56,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UploadGuard } from "@/components/upload-guard";
 import type { WebsiteConfig } from "@/config";
@@ -82,6 +73,7 @@ import { PostPreview } from "@/features/blog/post-preview";
 import type { TypedFields } from "@/features/blog/post-settings";
 import { PostSettings } from "@/features/blog/post-settings";
 import type { PageEditorHandle, PageSchema } from "@/features/docs/page-editor";
+import { PageEditor } from "@/features/docs/page-editor";
 import type {
   BlogContent,
   ImageMeta,
@@ -113,11 +105,6 @@ import {
 import { useUploadsWaiting } from "@/lib/image-uploads";
 import { canEdit, POST_DRAFT_KIND } from "@/lib/model";
 import type { Project } from "@/lib/project";
-
-const PageEditor = lazy(async () => {
-  const module = await import("@/features/docs/page-editor");
-  return { default: module.PageEditor };
-});
 
 const TITLE = "text-3xl leading-tight font-bold tracking-tight sm:text-4xl";
 
@@ -582,26 +569,16 @@ function LanguageEditor({
               value={fields.title}
             />
             <div className="mt-4">
-              <Suspense
-                fallback={
-                  <div aria-busy className="flex flex-col gap-2.5 pt-1">
-                    <Skeleton className="h-5 w-4/5 rounded-md" />
-                    <Skeleton className="h-5 w-full rounded-md" />
-                    <Skeleton className="h-5 w-2/3 rounded-md" />
-                  </div>
-                }
-              >
-                <PageEditor
-                  key={`${post.id}-${locale}`}
-                  label="Text"
-                  onPublish={onPublish}
-                  opened={opened}
-                  pubkey={pubkey}
-                  ref={editor}
-                  schema={schema}
-                  versions={language?.drafts ?? []}
-                />
-              </Suspense>
+              <PageEditor
+                key={`${post.id}-${locale}`}
+                label="Text"
+                onPublish={onPublish}
+                opened={opened}
+                pubkey={pubkey}
+                ref={editor}
+                schema={schema}
+                versions={language?.drafts ?? []}
+              />
             </div>
             {/* Clicking under the text carries on writing at its end. */}
             <div

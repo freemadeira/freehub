@@ -45,10 +45,12 @@ export function CoverField({
   const picker = useRef<HTMLInputElement>(null);
   const [upload, setUpload] = useState<Upload>();
   const previewRef = useRef<string | null>(null);
+  const uploadId = useRef(0);
   const [main = ""] = website.locales;
 
   useEffect(
     () => () => {
+      uploadId.current = -1;
       if (previewRef.current) {
         URL.revokeObjectURL(previewRef.current);
       }
@@ -57,6 +59,8 @@ export function CoverField({
   );
 
   const send = async (file: File) => {
+    const token = uploadId.current + 1;
+    uploadId.current = token;
     const reuse = upload?.file === file;
     if (!reuse && previewRef.current) {
       URL.revokeObjectURL(previewRef.current);
@@ -66,9 +70,15 @@ export function CoverField({
     setUpload({ file, preview, progress: 0 });
     try {
       const image = await uploadImage(file, website, {
-        onProgress: (progress) =>
-          setUpload((current) => current && { ...current, progress }),
+        onProgress: (progress) => {
+          if (uploadId.current === token) {
+            setUpload((current) => current && { ...current, progress });
+          }
+        },
       });
+      if (uploadId.current !== token) {
+        return;
+      }
       onCover(image);
       URL.revokeObjectURL(preview);
       if (previewRef.current === preview) {
@@ -76,6 +86,9 @@ export function CoverField({
       }
       setUpload(undefined);
     } catch (error) {
+      if (uploadId.current !== token) {
+        return;
+      }
       setUpload(
         (current) => current && { ...current, error: errorMessage(error) }
       );

@@ -7,7 +7,7 @@ import {
   SmilePlusIcon,
 } from "lucide-react";
 import type { ChangeEvent, KeyboardEvent, RefObject } from "react";
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 
 import { IconButton } from "@/components/icon-button";
@@ -19,11 +19,11 @@ import type { Crumb } from "@/components/top-bar";
 import { TopBar } from "@/components/top-bar";
 import { Button } from "@/components/ui/button";
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
-import { Skeleton } from "@/components/ui/skeleton";
 import { UploadGuard } from "@/components/upload-guard";
 import { docsPath, pagePath } from "@/features/docs/docs-context";
 import { IconPicker } from "@/features/docs/icon-picker";
 import type { PageEditorHandle } from "@/features/docs/page-editor";
+import { PageEditor } from "@/features/docs/page-editor";
 import { PageIcon } from "@/features/docs/page-icon";
 import { PageMenu } from "@/features/docs/page-menu";
 import { PinButton } from "@/features/home/pin-controls";
@@ -35,11 +35,6 @@ import { canEdit, DOC_PAGE_KIND } from "@/lib/model";
 import { subjectOf } from "@/lib/notifications";
 import type { Project } from "@/lib/project";
 import { publish } from "@/lib/publish";
-
-const PageEditor = lazy(async () => {
-  const module = await import("@/features/docs/page-editor");
-  return { default: module.PageEditor };
-});
 
 const ICON =
   "-ml-1 flex size-16 items-center justify-center self-start rounded-xl text-5xl leading-none";
@@ -228,30 +223,20 @@ function EditablePage({ project, docs, page, pubkey }: PageViewProps) {
         />
       </div>
       <div className="mt-4">
-        <Suspense
-          fallback={
-            <div aria-busy className="flex flex-col gap-2.5 pt-1">
-              <Skeleton className="h-5 w-4/5 rounded-md" />
-              <Skeleton className="h-5 w-full rounded-md" />
-              <Skeleton className="h-5 w-2/3 rounded-md" />
-            </div>
-          }
-        >
-          <PageEditor
-            commands={commands}
-            key={page.id}
-            onPublish={onPublish}
-            opened={page.event}
-            // Anyone who can read the page, viewers too, can be pointed at it.
-            people={[...project.members, ...project.viewers].filter(
-              (person) => person !== pubkey
-            )}
-            project={project.address}
-            pubkey={pubkey}
-            ref={editor}
-            versions={versions}
-          />
-        </Suspense>
+        <PageEditor
+          commands={commands}
+          key={page.id}
+          onPublish={onPublish}
+          opened={page.event}
+          // Anyone who can read the page, viewers too, can be pointed at it.
+          people={[...project.members, ...project.viewers].filter(
+            (person) => person !== pubkey
+          )}
+          project={project.address}
+          pubkey={pubkey}
+          ref={editor}
+          versions={versions}
+        />
         <UploadGuard place="page" />
       </div>
       {/* Clicking under the text carries on writing at its end. */}

@@ -169,9 +169,11 @@ function CoverField({
     error?: string;
   }>();
   const previewRef = useRef<string | null>(null);
+  const uploadId = useRef(0);
 
   useEffect(
     () => () => {
+      uploadId.current = -1;
       if (previewRef.current) {
         URL.revokeObjectURL(previewRef.current);
       }
@@ -180,6 +182,8 @@ function CoverField({
   );
 
   const send = async (file: File) => {
+    const token = uploadId.current + 1;
+    uploadId.current = token;
     const reuse = upload?.file === file;
     if (!reuse && previewRef.current) {
       URL.revokeObjectURL(previewRef.current);
@@ -189,9 +193,15 @@ function CoverField({
     setUpload({ file, preview, progress: 0 });
     try {
       const image = await uploadImage(file, website, {
-        onProgress: (progress) =>
-          setUpload((current) => current && { ...current, progress }),
+        onProgress: (progress) => {
+          if (uploadId.current === token) {
+            setUpload((current) => current && { ...current, progress });
+          }
+        },
       });
+      if (uploadId.current !== token) {
+        return;
+      }
       onShared({ cover: image.url }, image);
       URL.revokeObjectURL(preview);
       if (previewRef.current === preview) {
@@ -199,6 +209,9 @@ function CoverField({
       }
       setUpload(undefined);
     } catch (error) {
+      if (uploadId.current !== token) {
+        return;
+      }
       setUpload(
         (current) => current && { ...current, error: errorMessage(error) }
       );

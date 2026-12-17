@@ -141,7 +141,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
   };
 
   const run = async () => {
-    if (!parsed) {
+    if (!(parsed && rows.length > 0 && mapsTitle) || busy) {
       return;
     }
     // Labels that match no option become new options, added to the table first.

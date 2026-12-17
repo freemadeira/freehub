@@ -122,6 +122,9 @@ async function fetchAndOpen(
     const blob = new Blob([await open(data, sealed.key, sealed.blob.nonce)], {
       type: sealed.type,
     });
+    if (entries.get(hash)?.controller !== controller) {
+      return blob;
+    }
     patch(hash, {
       blob,
       bytes: blob.size,
@@ -134,9 +137,11 @@ async function fetchAndOpen(
     return blob;
   } catch (error) {
     if (error instanceof CanceledError) {
-      entries.delete(hash);
-      notify(hash);
-    } else {
+      if (entries.get(hash)?.controller === controller) {
+        entries.delete(hash);
+        notify(hash);
+      }
+    } else if (entries.get(hash)?.controller === controller) {
       // Kept, so a broken file isn't fetched over and over.
       patch(hash, {
         controller: undefined,

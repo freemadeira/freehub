@@ -210,7 +210,9 @@ function estimateHeight(link: ShownLink, width: number): number {
   return 96 + text;
 }
 
-/** The gallery's column count and width, updating only when the column count changes. */
+/** The gallery's column count and width, skipping tiny pixel-by-pixel resize jitter. */
+const WIDTH_STEP = 64;
+
 function useColumns() {
   const ref = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState({ count: 0, width: 0 });
@@ -222,7 +224,8 @@ function useColumns() {
     const update = (nextWidth: number) => {
       const nextCount = nextWidth > 0 ? columnsFor(nextWidth) : 0;
       setLayout((current) =>
-        current.count === nextCount
+        current.count === nextCount &&
+        Math.abs(current.width - nextWidth) < WIDTH_STEP
           ? current
           : { count: nextCount, width: nextWidth }
       );

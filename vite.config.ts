@@ -72,19 +72,29 @@ export default defineConfig({
   build: {
     rolldownOptions: {
       output: {
-        // Keep shared UI primitives and DnD in coherent chunks instead of
-        // fragmenting icons and Base UI internals into dozens of tiny files.
+        // Keep core runtime libraries and UI primitives in coherent chunks
+        // without pulling lazy-only features into the initial load.
         codeSplitting: {
           groups: [
             {
+              name: "vendor",
+              priority: 20,
+              test: /node_modules[\\/](?:react|react-dom|scheduler|wouter|rxjs|applesauce-|nostr-tools|motion|framer-motion|sonner|cn|class-variance-authority)[\\/]/u,
+            },
+            {
               name: "ui",
-              priority: 10,
-              test: /node_modules[\\/](?:@base-ui|lucide-react|date-fns)[\\/]/u,
+              priority: 15,
+              test: /node_modules[\\/](?:@base-ui|lucide-react|date-fns|@floating-ui|@tanstack[\\/]react-hotkeys)[\\/]/u,
             },
             {
               name: "dnd",
-              priority: 10,
+              priority: 15,
               test: /node_modules[\\/]@dnd-kit[\\/]/u,
+            },
+            {
+              name: "primitives",
+              priority: 10,
+              test: /[\\/]src[\\/]components[\\/]ui[\\/](?!calendar|table)/u,
             },
           ],
         },

@@ -32,25 +32,50 @@ import { focusedElement, returnFocus } from "@/lib/opener";
 import { unsynced$ } from "@/lib/publish";
 import { PROJECT_KEYS, SHORTCUTS } from "@/lib/shortcuts";
 
+const loadQuickCard = () => import("@/features/card/quick-card");
+const loadSaveLinkDialog = () => import("@/features/catalogs/save-link-dialog");
+const loadShortcutsDialog = () =>
+  import("@/features/shortcuts/shortcuts-dialog");
+const loadCommandPalette = () => import("@/features/palette/command-palette");
+
 const QuickCard = lazy(async () => {
-  const module = await import("@/features/card/quick-card");
+  const module = await loadQuickCard();
   return { default: module.QuickCard };
 });
 
 const SaveLinkDialog = lazy(async () => {
-  const module = await import("@/features/catalogs/save-link-dialog");
+  const module = await loadSaveLinkDialog();
   return { default: module.SaveLinkDialog };
 });
 
 const ShortcutsDialog = lazy(async () => {
-  const module = await import("@/features/shortcuts/shortcuts-dialog");
+  const module = await loadShortcutsDialog();
   return { default: module.ShortcutsDialog };
 });
 
 const CommandPalette = lazy(async () => {
-  const module = await import("@/features/palette/command-palette");
+  const module = await loadCommandPalette();
   return { default: module.CommandPalette };
 });
+
+/**
+ * Mounts a newly-loaded dialog closed for one frame before opening it so Base
+ * UI runs its entrance transition on the very first open too.
+ */
+function DeferredOpen({
+  open,
+  children,
+}: {
+  open: boolean;
+  children: (open: boolean) => ReactNode;
+}) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return children(open && ready);
+}
 
 /** What can be done from anywhere in the app, by button or by shortcut. */
 export interface AppCommands {
@@ -110,7 +135,26 @@ export function AppCommandsProvider({
   const paletteOpen = useRef(palette.open);
   useEffect(() => {
     paletteOpen.current = palette.open;
+    if (palette.open) {
+      // Warm dialogs reachable from the palette so picking one feels instant.
+      loadQuickCard();
+      loadSaveLinkDialog();
+      loadShortcutsDialog();
+    }
   }, [palette.open]);
+  useEffect(() => {
+    // Warm the command palette once the page settles so ⌘K opens without delay.
+    if ("requestIdleCallback" in window) {
+      const idle = window.requestIdleCallback(() => {
+        loadCommandPalette();
+      });
+      return () => window.cancelIdleCallback(idle);
+    }
+    const timer = setTimeout(() => {
+      loadCommandPalette();
+    }, 1500);
+    return () => clearTimeout(timer);
+  }, []);
   // Docs and Drive go to the project in view.
   const here = useProjectInView();
   const canAddCards = boards.some((board) => canEdit(board, pubkey));
@@ -214,65 +258,81 @@ export function AppCommandsProvider({
       <PaletteContext value={commands.openPalette}>{children}</PaletteContext>
       {everCreated && (
         <Suspense fallback={null}>
-          <QuickCard
-            finalFocus={returnFocus(opener)}
-            onOpenChange={setCreating}
-            open={creating}
-            pubkey={pubkey}
-          />
+          <DeferredOpen open={creating}>
+            {(shown) => (
+              <QuickCard
+                finalFocus={returnFocus(opener)}
+                onOpenChange={setCreating}
+                open={shown}
+                pubkey={pubkey}
+              />
+            )}
+          </DeferredOpen>
         </Suspense>
       )}
       {everSaved && (
         <Suspense fallback={null}>
-          <SaveLinkDialog
-            finalFocus={returnFocus(opener)}
-            onOpenChange={setSaving}
-            open={saving}
-            pubkey={pubkey}
-          />
+          <DeferredOpen open={saving}>
+            {(shown) => (
+              <SaveLinkDialog
+                finalFocus={returnFocus(opener)}
+                onOpenChange={setSaving}
+                open={shown}
+                pubkey={pubkey}
+              />
+            )}
+          </DeferredOpen>
         </Suspense>
       )}
       {everHelped && (
         <Suspense fallback={null}>
-          <ShortcutsDialog
-            finalFocus={returnFocus(opener)}
-            onOpenChange={setHelping}
-            open={helping}
-          />
+          <DeferredOpen open={helping}>
+            {(shown) => (
+              <ShortcutsDialog
+                finalFocus={returnFocus(opener)}
+                onOpenChange={setHelping}
+                open={shown}
+              />
+            )}
+          </DeferredOpen>
         </Suspense>
       )}
       {palette.session > 0 && (
         <Suspense fallback={null}>
-          <CommandPalette
-            commands={{
-              canAddCards,
-              here,
-              // Changes the relay hasn't taken yet would wait on this device.
-              logOut: () => (pending > 0 ? setLeaving(true) : logout()),
-              newCard: commands.newCard,
-              newProject: onNewProject,
-              pubkey,
-              saveLink: canSaveLinks
-                ? () => {
-                    if (!palette.open) {
-                      setOpener(focusedElement());
-                    }
-                    setEverSaved(true);
-                    setSaving(true);
+          <DeferredOpen open={palette.open}>
+            {(shown) => (
+              <CommandPalette
+                commands={{
+                  canAddCards,
+                  here,
+                  // Changes the relay hasn't taken yet would wait on this device.
+                  logOut: () => (pending > 0 ? setLeaving(true) : logout()),
+                  newCard: commands.newCard,
+                  newProject: onNewProject,
+                  pubkey,
+                  saveLink: canSaveLinks
+                    ? () => {
+                        if (!paletteOpen.current) {
+                          setOpener(focusedElement());
+                        }
+                        setEverSaved(true);
+                        setSaving(true);
+                      }
+                    : undefined,
+                  showShortcuts: commands.showShortcuts,
+                }}
+                finalFocus={returnFocus(opener)}
+                onOpenChange={(open) => {
+                  if (!open) {
+                    closePalette();
                   }
-                : undefined,
-              showShortcuts: commands.showShortcuts,
-            }}
-            finalFocus={returnFocus(opener)}
-            onOpenChange={(open) => {
-              if (!open) {
-                closePalette();
-              }
-            }}
-            open={palette.open}
-            session={palette.session}
-            start={palette.start}
-          />
+                }}
+                open={shown}
+                session={palette.session}
+                start={palette.start}
+              />
+            )}
+          </DeferredOpen>
         </Suspense>
       )}
       <ConfirmLogout

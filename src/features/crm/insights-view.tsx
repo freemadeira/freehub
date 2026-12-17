@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCrm } from "@/features/crm/crm-context";
 import { OptionChip, Person } from "@/features/crm/values";
 import type { CrmRecord, CrmTable, Field, FieldOption } from "@/lib/crm";
@@ -379,7 +380,23 @@ function Quiet({ records }: { records: CrmRecord[] }) {
 }
 
 export function InsightsView() {
-  const { records, table } = useCrm();
+  const { loaded, records, table } = useCrm();
+  if (records.length === 0 && !loaded) {
+    return (
+      <div aria-busy className="flex flex-col gap-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-56 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
   const stage = stageField(table);
   const owner = table.fields.find((field) => field.type === "member");
   const now = nowSeconds();

@@ -129,9 +129,14 @@ function Uploaded({ file }: { file: DriveFile }) {
   );
 }
 
-function Comment({ comment }: { comment: FileComment }) {
+function Comment({
+  comment,
+  onDelete,
+}: {
+  comment: FileComment;
+  onDelete: () => void;
+}) {
   const { pubkey, canEdit } = useDrive();
-  const [confirming, setConfirming] = useState(false);
   const signed = comment.event.sig !== "";
   return (
     <li
@@ -147,35 +152,14 @@ function Comment({ comment }: { comment: FileComment }) {
         </span>
         <When at={comment.createdAt} />
         {canEdit && signed && comment.author === pubkey && (
-          <>
-            <IconButton
-              className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
-              label="Delete comment"
-              onClick={() => setConfirming(true)}
-              size="icon-xs"
-            >
-              <Trash2Icon />
-            </IconButton>
-            <AlertDialog onOpenChange={setConfirming} open={confirming}>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete this comment?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This can’t be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => deleteFileComment(comment)}
-                    variant="destructive"
-                  >
-                    Delete comment
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </>
+          <IconButton
+            className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+            label="Delete comment"
+            onClick={onDelete}
+            size="icon-xs"
+          >
+            <Trash2Icon />
+          </IconButton>
         )}
       </div>
       <p className="text-sm wrap-break-word whitespace-pre-wrap">
@@ -270,6 +254,7 @@ export function FilePanel({
 }) {
   const { canEdit, project } = useDrive();
   const comments = useFileComments(project, file);
+  const [deleting, setDeleting] = useState<FileComment>();
   return (
     <aside
       aria-label="Details and comments"
@@ -288,7 +273,11 @@ export function FilePanel({
           <ol className="flex flex-col gap-3">
             <Uploaded file={file} />
             {comments.map((comment) => (
-              <Comment comment={comment} key={comment.id} />
+              <Comment
+                comment={comment}
+                key={comment.id}
+                onDelete={() => setDeleting(comment)}
+              />
             ))}
           </ol>
         </section>
@@ -298,6 +287,36 @@ export function FilePanel({
           <Composer file={file} key={file.id} />
         </div>
       )}
+      <AlertDialog
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleting(undefined);
+          }
+        }}
+        open={deleting !== undefined}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this comment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This can’t be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleting) {
+                  deleteFileComment(deleting);
+                }
+              }}
+              variant="destructive"
+            >
+              Delete comment
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </aside>
   );
 }
