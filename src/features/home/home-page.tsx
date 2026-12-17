@@ -23,6 +23,7 @@ import { Mentions } from "@/features/home/mentions";
 import { MyTasks } from "@/features/home/my-tasks";
 import { NeedsYou } from "@/features/home/needs-you";
 import { Pinned } from "@/features/home/pinned";
+import { useMyCards } from "@/hooks/use-my-cards";
 import type { BrandsContent } from "@/lib/brands";
 import type { CatalogsContent } from "@/lib/catalogs";
 import type { CrmTable } from "@/lib/crm";
@@ -100,6 +101,11 @@ export function HomePage({
 }: HomePageProps) {
   const { prefs } = useHome();
   const [creatingBoard, setCreatingBoard] = useState(false);
+  const needsMyCards = prefs.sections.some(
+    (section) =>
+      !section.hidden && (section.id === "focus" || section.id === "tasks")
+  );
+  const mine = useMyCards(needsMyCards ? boards : [], pubkey);
   const looseBoards = outsideProjects(boards, projects);
   const newProject = (
     <Button onClick={onNewProject}>
@@ -116,7 +122,7 @@ export function HomePage({
   const nothingYet = projects.length === 0 && boards.length === 0;
 
   const sections: Record<HomeSection, ReactNode> = {
-    focus: <NeedsYou boards={boards} pubkey={pubkey} />,
+    focus: <NeedsYou boards={boards} mine={mine} pubkey={pubkey} />,
     links: <Links pubkey={pubkey} />,
     mentions: <Mentions pubkey={pubkey} />,
     pinned: (
@@ -174,6 +180,7 @@ export function HomePage({
       <MyTasks
         boards={boards}
         loaded={loaded}
+        mine={mine}
         projects={projects}
         pubkey={pubkey}
       />

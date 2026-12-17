@@ -10,6 +10,7 @@ import type {
 import {
   cardKey,
   isClosed,
+  pushToMap,
   relationFrom,
   RELATIONS,
   samePlace,
@@ -54,12 +55,24 @@ export function cardFinder(
   boards: Board[],
   contents: ReadonlyMap<string, BoardContent> | undefined
 ): CardFinder {
+  const boardByAddress = new Map(boards.map((board) => [board.address, board]));
+  const cardsByBoard = new Map<string, Map<string, Card>>();
   return (place) => {
-    const board = boards.find(({ address }) => address === place.board);
-    const card = contents
-      ?.get(place.board)
-      ?.cards.find(({ id }) => id === place.card);
-    return board && card ? { board, card } : undefined;
+    const board = boardByAddress.get(place.board);
+    if (!board) {
+      return;
+    }
+    let cards = cardsByBoard.get(place.board);
+    if (!cards) {
+      const content = contents?.get(place.board);
+      if (!content) {
+        return;
+      }
+      cards = new Map(content.cards.map((card) => [card.id, card]));
+      cardsByBoard.set(place.board, cards);
+    }
+    const card = cards.get(place.card);
+    return card ? { board, card } : undefined;
   };
 }
 
@@ -76,8 +89,7 @@ function indexOf(relations: BoardRelation[]): Index {
   const index: Index = new Map();
   for (const relation of relations) {
     for (const end of [relation.from, relation.to]) {
-      const key = placeKey(end);
-      index.set(key, [...(index.get(key) ?? []), relation]);
+      pushToMap(index, placeKey(end), relation);
     }
   }
   indexes.set(relations, index);

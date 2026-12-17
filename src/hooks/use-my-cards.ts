@@ -13,16 +13,19 @@ export interface MyCard {
   created: boolean;
 }
 
+export interface MyCards {
+  cards: MyCard[];
+  findCard: CardFinder;
+  loaded: boolean;
+}
+
 /**
  * Open cards assigned to the person or made by them, on every board they're
  * on. Each board is resolved whole, across every member's versions, so a
  * newer version that took them off a card counts. Any card on those boards
  * can be found, as the cards related to them are.
  */
-export function useMyCards(
-  boards: Board[],
-  pubkey: string
-): { cards: MyCard[]; findCard: CardFinder; loaded: boolean } {
+export function useMyCards(boards: Board[], pubkey: string): MyCards {
   const { contents, loaded } = useBoardContents(boards);
   const cards = boards.flatMap((board) => {
     const content = contents?.get(board.address);

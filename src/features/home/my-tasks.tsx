@@ -1,5 +1,6 @@
 import { CalendarDaysIcon, ListIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { lazy, Suspense } from "react";
 
 import { IconSwitch } from "@/components/icon-switch";
 import { Section } from "@/components/page-section";
@@ -10,7 +11,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { boardScopes } from "@/features/home/board-scopes";
 import { useHome } from "@/features/home/home-context";
-import { TaskCalendar } from "@/features/home/task-calendar";
 import { TaskFilterButton } from "@/features/home/task-filters";
 import { TaskList } from "@/features/home/task-list";
 import {
@@ -19,11 +19,16 @@ import {
   inScope,
   liveFilters,
 } from "@/features/home/tasks";
-import { useMyCards } from "@/hooks/use-my-cards";
+import type { MyCards } from "@/hooks/use-my-cards";
 import type { TaskFilters, TaskScope } from "@/lib/home";
 import { NO_FILTERS } from "@/lib/home";
 import type { Board } from "@/lib/model";
 import type { Project } from "@/lib/project";
+
+const TaskCalendar = lazy(async () => {
+  const module = await import("@/features/home/task-calendar");
+  return { default: module.TaskCalendar };
+});
 
 const SCOPES: readonly { value: TaskScope; label: string; empty: string }[] = [
   {
@@ -46,6 +51,7 @@ const VIEWS = [
 
 interface MyTasksProps {
   boards: Board[];
+  mine: MyCards;
   projects: Project[];
   pubkey: string;
   /** Whether the boards and projects have loaded. */
@@ -53,9 +59,14 @@ interface MyTasksProps {
 }
 
 /** The person's open cards across every board, as a list by due date or on a calendar. */
-export function MyTasks({ boards, projects, pubkey, loaded }: MyTasksProps) {
+export function MyTasks({
+  boards,
+  mine,
+  projects,
+  pubkey,
+  loaded,
+}: MyTasksProps) {
   const { prefs, set } = useHome();
-  const mine = useMyCards(boards, pubkey);
   const known = new Set([...boards, ...projects].map((place) => place.address));
   // Until the boards and projects load, none would count as known.
   const filters = loaded ? liveFilters(prefs.filters, known) : prefs.filters;
@@ -72,7 +83,11 @@ export function MyTasks({ boards, projects, pubkey, loaded }: MyTasksProps) {
       </div>
     );
   } else if (prefs.view === "calendar") {
-    body = <TaskCalendar scopes={scopes} tasks={tasks} />;
+    body = (
+      <Suspense fallback={<Skeleton className="h-96 rounded-2xl" />}>
+        <TaskCalendar scopes={scopes} tasks={tasks} />
+      </Suspense>
+    );
   } else if (tasks.length > 0) {
     body = <TaskList scopes={scopes} tasks={tasks} />;
   } else {

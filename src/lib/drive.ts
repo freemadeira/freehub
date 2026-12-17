@@ -13,6 +13,7 @@ import {
   isPubkey,
   latestVersions,
   PROJECT_KIND,
+  pushToMap,
 } from "@/lib/model";
 import type { Color } from "@/lib/palette";
 import { COLORS } from "@/lib/palette";
@@ -344,8 +345,7 @@ function buildTree(folders: DriveFolder[]): DriveTree {
   for (const folder of folders.toSorted((a, b) =>
     compareNames(a.name, b.name)
   )) {
-    const place = folder.parent ?? TOP;
-    children.set(place, [...(children.get(place) ?? []), folder]);
+    pushToMap(children, folder.parent ?? TOP, folder);
   }
   return { byId, children, folders };
 }
@@ -391,8 +391,7 @@ export function resolveDrive(
   const filesIn = new Map<Place, DriveFile[]>();
   const counts = new Map<string, number>();
   for (const file of files) {
-    const place = file.folder ?? TOP;
-    filesIn.set(place, [...(filesIn.get(place) ?? []), file]);
+    pushToMap(filesIn, file.folder ?? TOP, file);
     if (file.folder) {
       counts.set(file.folder, (counts.get(file.folder) ?? 0) + 1);
     }

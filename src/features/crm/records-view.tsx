@@ -21,7 +21,7 @@ import {
   XIcon,
 } from "lucide-react";
 import type { MouseEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
 
@@ -367,6 +367,12 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
   const [visibility, setVisibility] = useState(() =>
     readVisibility(crmTable.id)
   );
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
+  const fieldById = useMemo(
+    () => new Map(crmTable.fields.map((field) => [field.id, field])),
+    [crmTable.fields]
+  );
 
   const rows = useMemo(
     () => toRows(records, crmTable, content),
@@ -442,7 +448,7 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
       setVisibility(next);
       writeStorage(visibilityKey(crmTable.id), JSON.stringify(next));
     },
-    state: { columnVisibility: visibility },
+    state: { columnVisibility: visibility, globalFilter: deferredSearch },
   });
 
   const { pageIndex, pageSize } = table.state.pagination;
@@ -530,12 +536,12 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
             autoComplete="off"
             className="placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
             onChange={(event) => {
-              table.setGlobalFilter(event.target.value);
+              setSearch(event.target.value);
               table.setPageIndex(0);
             }}
             placeholder="Search…"
             type="search"
-            value={(table.state.globalFilter as string | undefined) ?? ""}
+            value={search}
           />
         </label>
         <FilterButton table={table} />
@@ -598,9 +604,7 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
               onClick={(event) => open(event, row.original.record)}
             >
               {row.getVisibleCells().map((cell) => {
-                const field = crmTable.fields.find(
-                  (item) => item.id === cell.column.id
-                );
+                const field = fieldById.get(cell.column.id);
                 const numeric =
                   field?.type === "number" || field?.type === "currency";
                 return (

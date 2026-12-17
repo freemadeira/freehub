@@ -4,6 +4,16 @@ import { unixNow } from "applesauce-core/helpers/time";
 
 import { mentionedPubkeys } from "@/lib/mentions";
 
+/** Appends `value` to the list under `key`, starting a list if none is there yet. */
+export function pushToMap<K, V>(map: Map<K, V[]>, key: K, value: V): void {
+  const list = map.get(key);
+  if (list) {
+    list.push(value);
+  } else {
+    map.set(key, [value]);
+  }
+}
+
 export const BOARD_KIND = 30_301;
 export const CARD_KIND = 30_302;
 export const SPRINT_KIND = 30_303;
@@ -662,8 +672,7 @@ function groupEdits(events: Iterable<NostrEvent>): CommentEdits {
     if (event.kind !== EDIT_KIND || !commentId || !event.content.trim()) {
       continue;
     }
-    const key = editKey(event.pubkey, commentId);
-    grouped.set(key, [...(grouped.get(key) ?? []), event]);
+    pushToMap(grouped, editKey(event.pubkey, commentId), event);
   }
   for (const edits of grouped.values()) {
     edits.sort(

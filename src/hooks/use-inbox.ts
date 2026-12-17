@@ -22,6 +22,7 @@ import {
   DRIVE_FILE_KIND,
   EDIT_KIND,
   LINK_KIND,
+  pushToMap,
   READING_KIND,
   withEdits,
 } from "@/lib/model";
@@ -40,6 +41,7 @@ import {
 } from "@/lib/notifications";
 import type { Project } from "@/lib/project";
 import { sync } from "@/lib/relays";
+import type { Subscriptions } from "@/lib/subscriptions";
 import { cardSubject } from "@/lib/subscriptions";
 
 /** How often reminders that came due are looked for. */
@@ -62,6 +64,7 @@ export interface Inbox {
   /** Rows with something unread. */
   unread: number;
   loaded: boolean;
+  subscriptions: Subscriptions;
   setRead: (items: InboxItem[], read: boolean) => void;
   setArchived: (items: InboxItem[], archived: boolean) => void;
 }
@@ -146,8 +149,7 @@ function useVersions(
   for (const event of events ?? []) {
     const id = getTagValue(event, "d");
     if (id) {
-      const at = versionKey(event.kind, id);
-      found.set(at, [...(found.get(at) ?? []), event]);
+      pushToMap(found, versionKey(event.kind, id), event);
     }
   }
   for (const content of docs.values()) {
@@ -183,8 +185,7 @@ function commentIds(notifications: Notification[]): string[] {
 function group(items: InboxItem[]): InboxGroup[] {
   const groups = new Map<string, InboxItem[]>();
   for (const item of items) {
-    const subject = notificationSubject(item.notification);
-    groups.set(subject, [...(groups.get(subject) ?? []), item]);
+    pushToMap(groups, notificationSubject(item.notification), item);
   }
   return [...groups].flatMap(([subject, grouped]) => {
     const [latest] = grouped;
@@ -212,7 +213,8 @@ export function useInbox(pubkey: string, scope: InboxScope): Inbox {
     [pubkey]
   );
   const marks = useObservableValue(() => inboxStore(pubkey).marks$, [pubkey]);
-  const unsubscribed = useSubscriptions(pubkey).off;
+  const subscriptions = useSubscriptions(pubkey);
+  const unsubscribed = subscriptions.off;
   const now = useClock();
 
   // Found as first written, so a comment edited since stays looked after.
@@ -275,6 +277,7 @@ export function useInbox(pubkey: string, scope: InboxScope): Inbox {
     setArchived: (changed, archived) =>
       store.setArchived(ids(changed), archived),
     setRead: (changed, read) => store.setRead(ids(changed), read),
+    subscriptions,
     unread: groups.filter((item) => !item.read).length,
   };
 }

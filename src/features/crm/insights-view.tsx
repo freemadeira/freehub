@@ -14,6 +14,7 @@ import { useCrm } from "@/features/crm/crm-context";
 import { OptionChip, Person } from "@/features/crm/values";
 import type { CrmRecord, CrmTable, Field, FieldOption } from "@/lib/crm";
 import { findOption, firstValue, recordTitle, stageField } from "@/lib/crm";
+import { pushToMap } from "@/lib/model";
 import { SWATCH_COLORS } from "@/lib/palette";
 
 const WEEKS = 12;
@@ -243,7 +244,7 @@ function TimeInStage({
       const next = record.moves[index + 1];
       if (next) {
         const days = (next.at - move.at) / DAY;
-        stints.set(move.stage, [...(stints.get(move.stage) ?? []), days]);
+        pushToMap(stints, move.stage, days);
       }
     }
   }

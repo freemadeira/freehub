@@ -14,6 +14,7 @@ import {
   isPubkey,
   latestVersions,
   PROJECT_KIND,
+  pushToMap,
 } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import { slugify } from "@/lib/project";
@@ -419,7 +420,7 @@ export function resolveBrands(
   for (const event of own) {
     const id = getTagValue(event, "d");
     if (id && byId.has(id)) {
-      versions.set(id, [...(versions.get(id) ?? []), event]);
+      pushToMap(versions, id, event);
     }
   }
   const found = new Map<string, BrandPart[]>();
@@ -462,7 +463,7 @@ export function resolveBrands(
         project: project.address,
         updatedAt: event.created_at,
       } as BrandPart;
-      found.set(fields.brand, [...(found.get(fields.brand) ?? []), part]);
+      pushToMap(found, fields.brand, part);
     }
   }
   const resolved = new Map<string, BrandParts>();

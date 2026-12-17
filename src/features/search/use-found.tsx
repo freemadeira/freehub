@@ -4,7 +4,6 @@ import { cn } from "cn";
 import { MessageSquareTextIcon, NewspaperIcon } from "lucide-react";
 import { useMemo } from "react";
 
-import type { Places } from "@/components/app-link";
 import { usePlaces } from "@/components/app-link";
 import { postName, postPath } from "@/features/blog/blog-context";
 import { boardQuery } from "@/features/board/board-context";
@@ -32,10 +31,11 @@ import { hostOf } from "@/lib/catalogs";
 import type { ProjectContent } from "@/lib/crm";
 import { recordTitle } from "@/lib/crm";
 import { plainValue } from "@/lib/crm-values";
+import type { DocsContent } from "@/lib/docs";
 import { pageTitle } from "@/lib/docs";
 import type { DriveContent } from "@/lib/drive";
 import type { Board, BoardContent, Card, Comment } from "@/lib/model";
-import { cardKey, needsCardId } from "@/lib/model";
+import { cardKey, needsCardId, pushToMap } from "@/lib/model";
 import { cardPath, recordPath } from "@/lib/paths";
 import type { Project } from "@/lib/project";
 import { inProject } from "@/lib/project";
@@ -90,6 +90,30 @@ function prepare(event: NostrEvent, raw: string) {
   return ready;
 }
 
+const preparedPosts = new WeakMap<
+  NostrEvent,
+  { text: string; words: string; titleWords: string }
+>();
+
+function preparePostVersion(
+  event: NostrEvent,
+  title: string,
+  summary: string,
+  content: string
+) {
+  let ready = preparedPosts.get(event);
+  if (!ready) {
+    const text = plainText(`${summary} ${withoutPostMarks(content)}`);
+    ready = {
+      text,
+      titleWords: searchable(title).slice(1),
+      words: searchable(text).slice(1),
+    };
+    preparedPosts.set(event, ready);
+  }
+  return ready;
+}
+
 function statusIcon(card: Card) {
   const status = STATUS_STYLES[card.status];
   return <status.icon aria-hidden className={cn(ICON, status.className)} />;
@@ -120,7 +144,8 @@ function cardItem(
 }
 
 function cardPlaces(
-  { boards, projects }: Places,
+  boards: Board[],
+  projects: Project[],
   contents: Map<string, BoardContent> | undefined
 ): CardPlace[] {
   return boards.flatMap((board) => {
@@ -147,7 +172,10 @@ function cardEntries(places: CardPlace[], boards: Board[]): Entry[] {
   }));
 }
 
-function docEntries({ docs, projects }: Places): Entry[] {
+function docEntries(
+  projects: Project[],
+  docs: Map<string, DocsContent>
+): Entry[] {
   return projects.flatMap((project) =>
     (docs.get(project.address)?.pages ?? []).map((page) => ({
       at: page.updatedAt,
@@ -172,14 +200,22 @@ function postEntries(
 ): Entry[] {
   return projects.flatMap((project) =>
     (blogs.get(project.address)?.posts ?? []).map((post) => {
-      const versions = post.languages.flatMap(
-        (language) => currentVersion(language) ?? []
-      );
-      const text = versions
-        .map((version) =>
-          plainText(`${version.summary} ${withoutPostMarks(version.content)}`)
-        )
-        .join(" · ");
+      const parts = post.languages.flatMap((language) => {
+        const version = currentVersion(language);
+        return version
+          ? [
+              preparePostVersion(
+                version.event,
+                version.title,
+                version.summary,
+                version.content
+              ),
+            ]
+          : [];
+      });
+      const text = parts.map((part) => part.text).join(" · ");
+      const titleWords = parts.map((part) => part.titleWords).filter(Boolean);
+      const bodyWords = parts.map((part) => part.words).filter(Boolean);
       return {
         at: post.updatedAt,
         item: {
@@ -191,8 +227,8 @@ function postEntries(
           title: postName(post) || "Untitled",
         },
         text,
-        title: searchable(versions.map((version) => version.title).join(" ")),
-        words: searchable(text),
+        title: ` ${titleWords.join(" ")}`,
+        words: ` ${bodyWords.join(" ")}`,
       };
     })
   );
@@ -316,7 +352,7 @@ function commentEntries(
 ): Entry[] {
   const byId = new Map<string, CardPlace[]>();
   for (const place of places) {
-    byId.set(place.card.id, [...(byId.get(place.card.id) ?? []), place]);
+    pushToMap(byId, place.card.id, place);
   }
   return comments.flatMap((comment) => {
     const [, pubkey, id = ""] =
@@ -361,8 +397,7 @@ function commentEntries(
 export function useSearchIndex({
   comments: withComments = true,
 }: { comments?: boolean } = {}): { index: SearchIndex; loading: boolean } {
-  const places = usePlaces();
-  const { boards, projects } = places;
+  const { boards, catalogs, docs, projects } = usePlaces();
   const { contents: cards, loaded: cardsLoaded } = useBoardContents(boards);
   const { contents: crm, loaded: crmLoaded } = useCrmContents(projects);
   const { contents: drive, loaded: driveLoaded } = useDriveContents(
@@ -372,23 +407,38 @@ export function useSearchIndex({
     withComments ? boards : []
   );
   const { blogs, loaded: blogsLoaded } = useBlogs(projects);
+  const onCards = useMemo(
+    () => cardPlaces(boards, projects, cards),
+    [boards, projects, cards]
+  );
+  const card = useMemo(() => cardEntries(onCards, boards), [onCards, boards]);
+  const comment = useMemo(
+    () => commentEntries(comments, onCards, boards),
+    [comments, onCards, boards]
+  );
+  const doc = useMemo(() => docEntries(projects, docs), [projects, docs]);
+  const file = useMemo(() => fileEntries(projects, drive), [projects, drive]);
+  const link = useMemo(
+    () => linkEntries(projects, catalogs),
+    [projects, catalogs]
+  );
+  const post = useMemo(() => postEntries(projects, blogs), [projects, blogs]);
+  const record = useMemo(() => recordEntries(projects, crm), [projects, crm]);
   const index = useMemo((): SearchIndex => {
-    const onCards = cardPlaces(places, cards);
     const entries: Record<SearchKind, Entry[]> = {
-      card: cardEntries(onCards, boards),
-      comment: commentEntries(comments, onCards, boards),
-      doc: docEntries(places),
-      file: fileEntries(projects, drive),
-      link: linkEntries(projects, places.catalogs),
-      post: postEntries(projects, blogs),
-      record: recordEntries(projects, crm),
+      card,
+      comment,
+      doc,
+      file,
+      link,
+      post,
+      record,
     };
     const byCardKey = new Map<string, Entry[]>();
-    for (const [offset, entry] of entries.card.entries()) {
+    for (const [offset, entry] of card.entries()) {
       const place = onCards[offset];
       if (place?.card.number !== undefined) {
-        const key = cardKey(place.board, place.card);
-        byCardKey.set(key, [...(byCardKey.get(key) ?? []), entry]);
+        pushToMap(byCardKey, cardKey(place.board, place.card), entry);
       }
     }
     const byKey = new Map(
@@ -397,7 +447,7 @@ export function useSearchIndex({
         .map((entry) => [entry.item.key, entry.item])
     );
     return { byCardKey, byKey, entries };
-  }, [places, boards, projects, cards, crm, drive, comments, blogs]);
+  }, [card, comment, doc, file, link, post, record, onCards]);
   return {
     index,
     loading: !(
@@ -453,12 +503,18 @@ export function useFound(
   typed: string,
   { kind, project }: { kind?: SearchKind; project?: string } = {}
 ): Found {
-  const names = useProfileNames([
-    ...new Set(index.entries.comment.flatMap((entry) => entry.author ?? [])),
-  ]);
-  const limit = kind ? MANY : FEW;
   const wants = (each: SearchKind) =>
     terms.length > 0 && (kind === undefined || kind === each);
+  const names = useProfileNames(
+    wants("comment")
+      ? [
+          ...new Set(
+            index.entries.comment.flatMap((entry) => entry.author ?? [])
+          ),
+        ]
+      : []
+  );
+  const limit = kind ? MANY : FEW;
   const look = (each: SearchKind) =>
     wants(each) ? find(index.entries[each], terms, { limit, project }) : [];
 

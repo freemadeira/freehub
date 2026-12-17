@@ -118,7 +118,12 @@ export class RoadNetwork {
       };
       if (open) {
         const cell = cellOf(x, z);
-        this.open.set(cell, [...(this.open.get(cell) ?? []), node]);
+        const bucket = this.open.get(cell);
+        if (bucket) {
+          bucket.push(node);
+        } else {
+          this.open.set(cell, [node]);
+        }
       }
       nodes.push(node);
     }
