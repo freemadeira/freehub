@@ -497,7 +497,7 @@ export function QuestionsSection({
       )}
       {editing && (
         <Dialog onOpenChange={setOpen} open={open}>
-          <DialogContent className="sm:max-w-lg">
+          <DialogContent className="sm:max-w-lg" showCloseButton={false}>
             <QuestionForm
               fields={fields}
               isNew={editing.isNew}

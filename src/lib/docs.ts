@@ -17,6 +17,7 @@ import {
   isPubkey,
   latestVersions,
   PROJECT_KIND,
+  pushToMap,
 } from "@/lib/model";
 import type { Project } from "@/lib/project";
 
@@ -235,7 +236,7 @@ export function resolveDocs(
   const roots: DocPage[] = [];
   for (const page of placed.toSorted(bySiblingOrder)) {
     if (page.parent) {
-      children.set(page.parent, [...(children.get(page.parent) ?? []), page]);
+      pushToMap(children, page.parent, page);
     } else {
       roots.push(page);
     }
@@ -254,7 +255,7 @@ export function resolveDocs(
   for (const event of own) {
     const id = getTagValue(event, "d");
     if (id && byId.has(id)) {
-      versions.set(id, [...(versions.get(id) ?? []), event]);
+      pushToMap(versions, id, event);
     }
   }
   return { byId, children, pages, roots, versions };

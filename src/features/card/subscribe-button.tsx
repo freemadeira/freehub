@@ -25,7 +25,7 @@ export function SubscribeButton({ card }: { card: Card }) {
     >
       <BellIcon
         className={cn(
-          "transition-[fill,scale] duration-200 ease-out active:scale-90",
+          "transition-[fill] duration-200 ease-out",
           subscribed && "fill-current"
         )}
       />

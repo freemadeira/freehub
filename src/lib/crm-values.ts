@@ -26,6 +26,31 @@ const wholeNumber = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 0,
 });
 const bitcoin = new Intl.NumberFormat(undefined, { maximumFractionDigits: 8 });
+const currencyFormatters = new Map<string, Intl.NumberFormat | null>();
+
+function currencyFormatter(
+  currency: string,
+  digits: number
+): Intl.NumberFormat | null {
+  const key = `${currency}:${digits}`;
+  const cached = currencyFormatters.get(key);
+  if (cached !== undefined) {
+    return cached;
+  }
+  try {
+    const formatter = new Intl.NumberFormat(undefined, {
+      currency,
+      maximumFractionDigits: digits,
+      minimumFractionDigits: digits,
+      style: "currency",
+    });
+    currencyFormatters.set(key, formatter);
+    return formatter;
+  } catch {
+    currencyFormatters.set(key, null);
+    return null;
+  }
+}
 
 export function toNumber(value: string | undefined): number | undefined {
   if (value === undefined || value.trim() === "") {
@@ -48,16 +73,10 @@ export function formatCurrency(value: number, currency: string): string {
   }
   // Whole amounts read cleaner without cents.
   const digits = Number.isInteger(value) ? 0 : 2;
-  try {
-    return new Intl.NumberFormat(undefined, {
-      currency,
-      maximumFractionDigits: digits,
-      minimumFractionDigits: digits,
-      style: "currency",
-    }).format(value);
-  } catch {
-    return `${plainNumber.format(value)} ${currency}`;
-  }
+  const formatter = currencyFormatter(currency, digits);
+  return formatter
+    ? formatter.format(value)
+    : `${plainNumber.format(value)} ${currency}`;
 }
 
 export function formatDay(value: string, pattern = "MMM d, yyyy"): string {

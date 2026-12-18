@@ -377,7 +377,12 @@ export function TaskCalendar({ tasks, scopes }: TaskCalendarProps) {
   const byDay = new Map<string, MyCard[]>();
   for (const item of sorted) {
     if (item.card.due) {
-      byDay.set(item.card.due, [...(byDay.get(item.card.due) ?? []), item]);
+      const day = byDay.get(item.card.due);
+      if (day) {
+        day.push(item);
+      } else {
+        byDay.set(item.card.due, [item]);
+      }
     }
   }
   const undated = sorted.filter((item) => !item.card.due);

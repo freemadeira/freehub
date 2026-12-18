@@ -3,6 +3,17 @@ import { SearchIcon, Trash2Icon, UploadIcon, XIcon } from "lucide-react";
 import type { FormEvent, KeyboardEvent } from "react";
 import { useEffect, useId, useRef, useState } from "react";
 
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -271,7 +282,7 @@ function LibraryPicker({
           value={query}
         />
       </div>
-      <div className="bg-muted/50 flex h-52 flex-col overflow-y-auto rounded-xl p-1">
+      <div className="bg-muted/50 flex h-52 flex-col overflow-y-auto overscroll-contain rounded-xl p-1">
         <PickerStatus
           failed={failed}
           families={families}
@@ -413,7 +424,7 @@ function NewFontForm({ project, brand, onDone }: NewFontProps) {
           <div className="flex flex-col gap-2">
             <span className="text-sm font-medium">Files</span>
             {files.length > 0 && (
-              <ul className="bg-muted/50 flex max-h-40 flex-col overflow-y-auto rounded-xl p-1 text-sm">
+              <ul className="bg-muted/50 flex max-h-40 flex-col overflow-y-auto overscroll-contain rounded-xl p-1 text-sm">
                 {files.map((file, index) => {
                   const face = faceOfFile(file.name);
                   return (
@@ -462,7 +473,10 @@ function NewFontForm({ project, brand, onDone }: NewFontProps) {
       )}
       <RoleField onChange={setRole} role={role} />
       <DialogFooter className="mt-1">
-        <DialogClose render={<Button type="button" variant="ghost" />}>
+        <DialogClose
+          disabled={saving}
+          render={<Button type="button" variant="ghost" />}
+        >
           Cancel
         </DialogClose>
         <Button disabled={!valid || saving} type="submit">
@@ -560,7 +574,7 @@ function FontFilesField({
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium">Files</span>
       {own.length > 0 && (
-        <ul className="bg-muted/50 flex max-h-56 flex-col overflow-y-auto rounded-xl px-3 py-1.5">
+        <ul className="bg-muted/50 flex max-h-56 flex-col overflow-y-auto overscroll-contain rounded-xl px-3 py-1.5">
           {own.map((file) => (
             <FontFileRow file={file} key={file.id} project={project} />
           ))}
@@ -610,12 +624,19 @@ function EditFontForm({
     : undefined;
   const [role, setRole] = useState(font.role);
   const [weights, setWeights] = useState(font.weights);
+  const [saving, setSaving] = useState(false);
   return (
     <form
       className="flex flex-col gap-5"
       onSubmit={async (event) => {
         event.preventDefault();
-        if (await updatePart(project, font, { role, weights })) {
+        if (saving) {
+          return;
+        }
+        setSaving(true);
+        const saved = await updatePart(project, font, { role, weights });
+        setSaving(false);
+        if (saved) {
           onDone();
         }
       }}
@@ -643,22 +664,51 @@ function EditFontForm({
       )}
       <RoleField onChange={setRole} role={role} />
       <DialogFooter className="mt-1">
-        <Button
-          className="sm:mr-auto"
-          onClick={() => {
-            onDone();
-            removePart(project, font);
-          }}
-          type="button"
-          variant="destructive"
+        <AlertDialog>
+          <AlertDialogTrigger
+            render={
+              <Button
+                className="sm:mr-auto"
+                disabled={saving}
+                type="button"
+                variant="destructive"
+              />
+            }
+          >
+            Delete typeface
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete {font.family}?</AlertDialogTitle>
+              <AlertDialogDescription>
+                It disappears for everyone in the project
+                {font.source === "file" ? ", along with its font files" : ""}.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogAction
+                onClick={() => {
+                  onDone();
+                  removePart(project, font);
+                }}
+                variant="destructive"
+              >
+                Delete typeface
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <DialogClose
+          disabled={saving}
+          render={<Button type="button" variant="ghost" />}
         >
-          <Trash2Icon />
-          Remove
-        </Button>
-        <DialogClose render={<Button type="button" variant="ghost" />}>
           Cancel
         </DialogClose>
-        <Button type="submit">Save</Button>
+        <Button disabled={saving} type="submit">
+          {saving && <Spinner />}
+          Save
+        </Button>
       </DialogFooter>
     </form>
   );
@@ -685,7 +735,7 @@ export function FontDialog({
   return (
     <Dialog onOpenChange={onOpenChange} open={open}>
       <DialogContent
-        className={cn("max-h-[90dvh] overflow-y-auto", !font && "sm:max-w-lg")}
+        className={cn(!font && "sm:max-w-lg")}
         showCloseButton={false}
       >
         {font ? (

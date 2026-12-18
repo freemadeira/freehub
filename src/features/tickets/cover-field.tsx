@@ -1,6 +1,6 @@
 import { cn } from "cn";
 import { ImagePlusIcon, RotateCwIcon, Trash2Icon } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -44,21 +44,51 @@ export function CoverField({
   const altId = useId();
   const picker = useRef<HTMLInputElement>(null);
   const [upload, setUpload] = useState<Upload>();
+  const previewRef = useRef<string | null>(null);
+  const uploadId = useRef(0);
   const [main = ""] = website.locales;
 
+  useEffect(
+    () => () => {
+      uploadId.current = -1;
+      if (previewRef.current) {
+        URL.revokeObjectURL(previewRef.current);
+      }
+    },
+    []
+  );
+
   const send = async (file: File) => {
-    const preview =
-      upload?.file === file ? upload.preview : URL.createObjectURL(file);
+    const token = uploadId.current + 1;
+    uploadId.current = token;
+    const reuse = upload?.file === file;
+    if (!reuse && previewRef.current) {
+      URL.revokeObjectURL(previewRef.current);
+    }
+    const preview = reuse ? upload.preview : URL.createObjectURL(file);
+    previewRef.current = preview;
     setUpload({ file, preview, progress: 0 });
     try {
       const image = await uploadImage(file, website, {
-        onProgress: (progress) =>
-          setUpload((current) => current && { ...current, progress }),
+        onProgress: (progress) => {
+          if (uploadId.current === token) {
+            setUpload((current) => current && { ...current, progress });
+          }
+        },
       });
+      if (uploadId.current !== token) {
+        return;
+      }
       onCover(image);
       URL.revokeObjectURL(preview);
+      if (previewRef.current === preview) {
+        previewRef.current = null;
+      }
       setUpload(undefined);
     } catch (error) {
+      if (uploadId.current !== token) {
+        return;
+      }
       setUpload(
         (current) => current && { ...current, error: errorMessage(error) }
       );
@@ -87,7 +117,7 @@ export function CoverField({
           <img
             alt={firstText(alt, website.locales)}
             className={cn(
-              "aspect-video w-full object-cover",
+              "image-outline aspect-video w-full rounded-lg object-cover",
               upload && !upload.error && "opacity-70"
             )}
             src={shown}
@@ -107,6 +137,9 @@ export function CoverField({
                 <Button
                   onClick={() => {
                     URL.revokeObjectURL(upload.preview);
+                    if (previewRef.current === upload.preview) {
+                      previewRef.current = null;
+                    }
                     setUpload(undefined);
                   }}
                   size="xs"

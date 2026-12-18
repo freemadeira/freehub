@@ -22,6 +22,7 @@ import {
   DRIVE_FILE_KIND,
   EDIT_KIND,
   LINK_KIND,
+  pushToMap,
   READING_KIND,
   withEdits,
 } from "@/lib/model";
@@ -39,11 +40,12 @@ import {
   notificationSubject,
 } from "@/lib/notifications";
 import type { Project } from "@/lib/project";
-import { sync } from "@/lib/relays";
+import { sync, whileLoading } from "@/lib/relays";
+import type { Subscriptions } from "@/lib/subscriptions";
 import { cardSubject } from "@/lib/subscriptions";
 
-/** How often reminders that came due are looked for. */
-const CLOCK = 60_000;
+/** Largest delay setTimeout reliably takes (~24.8 days). */
+const MAX_TIMEOUT = 2_147_483_647;
 
 export type InboxItem = NotificationTarget & { read: boolean };
 
@@ -62,6 +64,7 @@ export interface Inbox {
   /** Rows with something unread. */
   unread: number;
   loaded: boolean;
+  subscriptions: Subscriptions;
   setRead: (items: InboxItem[], read: boolean) => void;
   setArchived: (items: InboxItem[], archived: boolean) => void;
 }
@@ -78,14 +81,35 @@ export interface InboxScope {
   loaded: boolean;
 }
 
-/** The time, in seconds, a minute at a time. */
-function useClock(): number {
-  const [now, setNow] = useState(unixNow);
+/**
+ * Wakes up once the next scheduled reminder comes due, rather than ticking
+ * every minute when nothing is waiting. Always reschedules until `unixNow()`
+ * reaches `nextAt`, so early wakes or backward clock steps never stall it.
+ */
+function useReminderClock(
+  nextAt: number | undefined,
+  onDue: (now: number) => void
+): void {
   useEffect(() => {
-    const timer = setInterval(() => setNow(unixNow()), CLOCK);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
+    if (nextAt === undefined) {
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      const current = unixNow();
+      if (current >= nextAt) {
+        onDue(current);
+        return;
+      }
+      const remaining = (nextAt - current) * 1000 + 250;
+      timer = setTimeout(
+        schedule,
+        Math.min(MAX_TIMEOUT, Math.max(1000, remaining))
+      );
+    };
+    schedule();
+    return () => clearTimeout(timer);
+  }, [nextAt, onDue]);
 }
 
 function versionKey(kind: number, id: string): string {
@@ -137,17 +161,18 @@ function useVersions(
   const [catalogs, setCatalogs] = useState<string[]>([]);
   const filters = versionFilters(notifications, catalogs);
   const key = JSON.stringify(filters);
-  useObservableValue(() => sync(filters), [key]);
   const events = useObservableValue(
-    () => (filters.length > 0 ? eventStore.timeline(filters) : undefined),
+    () =>
+      filters.length > 0
+        ? whileLoading(eventStore.timeline(filters), sync(filters))
+        : undefined,
     [key]
   );
   const found = new Map<string, NostrEvent[]>();
   for (const event of events ?? []) {
     const id = getTagValue(event, "d");
     if (id) {
-      const at = versionKey(event.kind, id);
-      found.set(at, [...(found.get(at) ?? []), event]);
+      pushToMap(found, versionKey(event.kind, id), event);
     }
   }
   for (const content of docs.values()) {
@@ -183,8 +208,7 @@ function commentIds(notifications: Notification[]): string[] {
 function group(items: InboxItem[]): InboxGroup[] {
   const groups = new Map<string, InboxItem[]>();
   for (const item of items) {
-    const subject = notificationSubject(item.notification);
-    groups.set(subject, [...(groups.get(subject) ?? []), item]);
+    pushToMap(groups, notificationSubject(item.notification), item);
   }
   return [...groups].flatMap(([subject, grouped]) => {
     const [latest] = grouped;
@@ -206,42 +230,48 @@ const ids = (items: InboxItem[]) => items.map((item) => item.notification.id);
 /** Notifications for the user on boards and projects they're in, newest first. */
 export function useInbox(pubkey: string, scope: InboxScope): Inbox {
   const filters = notificationFilters(pubkey);
-  const loaded = useObservableValue(() => sync(filters), [pubkey]);
+  const feed = () => sync(filters);
+  const loaded = useObservableValue(feed, [pubkey]);
   const events = useObservableValue(
-    () => eventStore.timeline(filters),
+    () => whileLoading(eventStore.timeline(filters), feed()),
     [pubkey]
   );
   const marks = useObservableValue(() => inboxStore(pubkey).marks$, [pubkey]);
-  const unsubscribed = useSubscriptions(pubkey).off;
-  const now = useClock();
+  const subscriptions = useSubscriptions(pubkey);
+  const unsubscribed = subscriptions.off;
 
   // Found as first written, so a comment edited since stays looked after.
-  const comments = commentIds(deriveNotifications(events ?? [], pubkey)).join(
-    ","
-  );
-  useObservableValue(
-    () =>
-      comments
-        ? sync([{ "#e": comments.split(","), kinds: [DELETE_KIND, EDIT_KIND] }])
-        : undefined,
-    [comments]
-  );
-  const edits = useObservableValue(
-    () =>
-      comments
-        ? eventStore.timeline([
-            { "#e": comments.split(","), kinds: [EDIT_KIND] },
-          ])
-        : of([]),
-    [comments]
-  );
+  const initial = deriveNotifications(events ?? [], pubkey);
+  const comments = commentIds(initial).join(",");
+  const edits = useObservableValue(() => {
+    if (!comments) {
+      return of([]);
+    }
+    const list = comments.split(",");
+    return whileLoading(
+      eventStore.timeline([{ "#e": list, kinds: [EDIT_KIND] }]),
+      sync([{ "#e": list, kinds: [DELETE_KIND, EDIT_KIND] }])
+    );
+  }, [comments]);
   // Each comment says what it says now: one no longer mentioning the user is
   // news only if they follow what it's on. Reminders wait for their time;
   // news about cards unsubscribed from stops.
-  const notifications = deriveNotifications(
-    withEdits(events ?? [], edits ?? []),
-    pubkey
-  ).filter(
+  const [now, setNow] = useState(unixNow);
+  const all =
+    edits && edits.length > 0
+      ? deriveNotifications(withEdits(events ?? [], edits), pubkey)
+      : initial;
+  let upcoming: number | undefined;
+  for (const notification of all) {
+    if (
+      !hasArrived(notification, now) &&
+      (upcoming === undefined || notification.createdAt < upcoming)
+    ) {
+      upcoming = notification.createdAt;
+    }
+  }
+  useReminderClock(upcoming, setNow);
+  const notifications = all.filter(
     (notification) =>
       hasArrived(notification, now) &&
       (notification.direct ||
@@ -275,6 +305,7 @@ export function useInbox(pubkey: string, scope: InboxScope): Inbox {
     setArchived: (changed, archived) =>
       store.setArchived(ids(changed), archived),
     setRead: (changed, read) => store.setRead(ids(changed), read),
+    subscriptions,
     unread: groups.filter((item) => !item.read).length,
   };
 }

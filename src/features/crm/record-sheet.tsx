@@ -297,7 +297,7 @@ function DeleteRecord({
               }}
               variant="destructive"
             >
-              Delete
+              Delete {table.singular.toLowerCase()}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -341,7 +341,7 @@ function RecordDetails({
           </IconButton>
         </FluidTooltip.Group>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-5 pt-1 pb-8">
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-1 pb-8">
         <div className="flex flex-col gap-3">
           {canEdit ? (
             <TitleField record={record} />

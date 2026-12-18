@@ -166,7 +166,7 @@ function FullThumb({ link }: { link: Link }) {
     <img
       alt=""
       className={cn(
-        "max-h-full max-w-full rounded-xl object-contain transition-opacity duration-300 ease-out",
+        "image-outline max-h-full max-w-full rounded-xl object-contain transition-opacity duration-300 ease-out",
         loaded ? "opacity-100" : "opacity-0"
       )}
       draggable={false}

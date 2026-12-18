@@ -11,7 +11,7 @@ import { catalogStore } from "@/lib/catalog-store";
 import type { CatalogsContent } from "@/lib/catalogs";
 import { resolveCatalogs } from "@/lib/catalogs";
 import type { Comment } from "@/lib/model";
-import { CATALOG_KIND, LINK_KIND, READING_KIND } from "@/lib/model";
+import { CATALOG_KIND, LINK_KIND, pushToMap, READING_KIND } from "@/lib/model";
 import { eventStore } from "@/lib/nostr";
 import type { Project } from "@/lib/project";
 import { addressFilters, sync, whileLoading } from "@/lib/relays";
@@ -86,6 +86,7 @@ export function useLinkComments(
 ): ReadonlyMap<string, Comment[]> {
   const { members } = project;
   const { comments } = useCommentsOn(LINK_KIND, members);
+  const memberSet = new Set(members);
   const byLink = new Map<string, Comment[]>();
   for (const comment of comments.toReversed()) {
     const on = commentedLink(comment);
@@ -93,10 +94,10 @@ export function useLinkComments(
     if (
       on &&
       linkIds.has(on.id) &&
-      members.includes(on.author) &&
-      members.includes(comment.author)
+      memberSet.has(on.author) &&
+      memberSet.has(comment.author)
     ) {
-      byLink.set(on.id, [...(byLink.get(on.id) ?? []), comment]);
+      pushToMap(byLink, on.id, comment);
     }
   }
   return byLink;

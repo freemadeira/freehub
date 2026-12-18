@@ -2,9 +2,9 @@ import type { Post, PostStatus } from "@/lib/blog";
 import { currentVersion } from "@/lib/blog";
 import type { Project } from "@/lib/project";
 import { slugify } from "@/lib/project";
+import { blogPath } from "@/lib/websites";
 
-/** Where a project's blog lives, after its tables: `/p/:project/blog`. */
-export const BLOG_SEGMENT = "blog";
+export { BLOG_SEGMENT, blogPath } from "@/lib/websites";
 
 const POST_ID = /(?:^|-)(?<id>[0-9a-f]{16})$/u;
 
@@ -22,10 +22,6 @@ export const STATUS_DOTS: Record<PostStatus, string> = {
   draft: "bg-muted-foreground/40",
   published: "bg-emerald-500",
 };
-
-export function blogPath(project: Pick<Project, "slug">): string {
-  return `/p/${project.slug}/${BLOG_SEGMENT}`;
-}
 
 /** The title a post goes by in the app: its first language's. */
 export function postName(post: Post): string {

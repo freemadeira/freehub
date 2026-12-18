@@ -210,23 +210,34 @@ function estimateHeight(link: ShownLink, width: number): number {
   return 96 + text;
 }
 
-/** The gallery's width, as it changes. */
-function useWidth() {
+/** The gallery's column count and width, skipping tiny pixel-by-pixel resize jitter. */
+const WIDTH_STEP = 64;
+
+function useColumns() {
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(0);
+  const [layout, setLayout] = useState({ count: 0, width: 0 });
   useLayoutEffect(() => {
     const element = ref.current;
     if (!element) {
       return;
     }
-    setWidth(element.clientWidth);
+    const update = (nextWidth: number) => {
+      const nextCount = nextWidth > 0 ? columnsFor(nextWidth) : 0;
+      setLayout((current) =>
+        current.count === nextCount &&
+        Math.abs(current.width - nextWidth) < WIDTH_STEP
+          ? current
+          : { count: nextCount, width: nextWidth }
+      );
+    };
+    update(element.clientWidth);
     const observer = new ResizeObserver(([entry]) => {
-      setWidth(entry?.contentRect.width ?? 0);
+      update(entry?.contentRect.width ?? 0);
     });
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
-  return { ref, width };
+  return { ...layout, ref };
 }
 
 /**
@@ -234,8 +245,7 @@ function useWidth() {
  * so the newest stay along the top, read left to right.
  */
 export function LinkGallery({ links }: { links: ShownLink[] }) {
-  const { ref, width } = useWidth();
-  const count = width > 0 ? columnsFor(width) : 0;
+  const { ref, count, width } = useColumns();
   const columnWidth = count > 0 ? (width - GAP * (count - 1)) / count : 0;
   const columns: ShownLink[][] = Array.from({ length: count }, () => []);
   const heights: number[] = Array.from({ length: count }, () => 0);

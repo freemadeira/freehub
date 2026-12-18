@@ -1,10 +1,12 @@
 import { cn } from "cn";
+import type { FormEvent } from "react";
 import { useId, useState } from "react";
 
 import { ColorPicker } from "@/components/color-picker";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogFooter,
   DialogHeader,
@@ -35,7 +37,8 @@ function StyleForm({
   const [color, setColor] = useState<Color>(folder.color ?? "blue");
   const [icon, setIcon] = useState(folder.icon ?? "");
   const colorLabel = useId();
-  const save = () => {
+  const save = (event: FormEvent) => {
+    event.preventDefault();
     updateFolder(project, folder, {
       color: color === "blue" ? null : color,
       icon: icon || null,
@@ -43,7 +46,10 @@ function StyleForm({
     onDone();
   };
   return (
-    <>
+    <form className="flex flex-col gap-5" onSubmit={save}>
+      <DialogHeader>
+        <DialogTitle className="truncate">{folder.name}</DialogTitle>
+      </DialogHeader>
       <div className="bg-muted/60 flex items-center justify-center rounded-2xl py-6">
         <FolderIcon folder={{ color, icon: icon || undefined }} size="xl" />
       </div>
@@ -66,7 +72,12 @@ function StyleForm({
             Emoji
           </span>
           {icon && (
-            <Button onClick={() => setIcon("")} size="xs" variant="ghost">
+            <Button
+              onClick={() => setIcon("")}
+              size="xs"
+              type="button"
+              variant="ghost"
+            >
               Remove
             </Button>
           )}
@@ -90,12 +101,12 @@ function StyleForm({
         </div>
       </div>
       <DialogFooter>
-        <Button onClick={onDone} variant="outline">
+        <DialogClose render={<Button type="button" variant="ghost" />}>
           Cancel
-        </Button>
-        <Button onClick={save}>Save</Button>
+        </DialogClose>
+        <Button type="submit">Save</Button>
       </DialogFooter>
-    </>
+    </form>
   );
 }
 
@@ -109,16 +120,18 @@ export function FolderStyleDialog({
   folder: DriveFolder | undefined;
   onOpenChange: (open: boolean) => void;
 }) {
+  // Keep the last folder visible while the closing fade runs.
+  const [shown, setShown] = useState(folder);
+  if (folder && folder !== shown) {
+    setShown(folder);
+  }
   return (
     <Dialog onOpenChange={onOpenChange} open={folder !== undefined}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle className="truncate">{folder?.name}</DialogTitle>
-        </DialogHeader>
-        {folder && (
+      <DialogContent showCloseButton={false}>
+        {shown && (
           <StyleForm
-            folder={folder}
-            key={folder.id}
+            folder={shown}
+            key={shown.id}
             onDone={() => onOpenChange(false)}
             project={project}
           />

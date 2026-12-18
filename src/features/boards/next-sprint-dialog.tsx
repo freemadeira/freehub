@@ -179,7 +179,7 @@ function NextSprintForm({
         </DialogDescription>
       </DialogHeader>
       <DatesField onChange={setRange} range={range} />
-      <ul className="-mx-2 flex min-h-0 flex-col overflow-y-auto">
+      <ul className="-mx-2 flex min-h-0 flex-col overflow-y-auto overscroll-contain">
         {scopes.map(({ board, content }) => (
           <li key={board.address}>
             <label className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-150">

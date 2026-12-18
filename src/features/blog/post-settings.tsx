@@ -8,7 +8,7 @@ import {
   XIcon,
 } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -168,20 +168,50 @@ function CoverField({
     progress: number;
     error?: string;
   }>();
+  const previewRef = useRef<string | null>(null);
+  const uploadId = useRef(0);
+
+  useEffect(
+    () => () => {
+      uploadId.current = -1;
+      if (previewRef.current) {
+        URL.revokeObjectURL(previewRef.current);
+      }
+    },
+    []
+  );
 
   const send = async (file: File) => {
-    const preview =
-      upload?.file === file ? upload.preview : URL.createObjectURL(file);
+    const token = uploadId.current + 1;
+    uploadId.current = token;
+    const reuse = upload?.file === file;
+    if (!reuse && previewRef.current) {
+      URL.revokeObjectURL(previewRef.current);
+    }
+    const preview = reuse ? upload.preview : URL.createObjectURL(file);
+    previewRef.current = preview;
     setUpload({ file, preview, progress: 0 });
     try {
       const image = await uploadImage(file, website, {
-        onProgress: (progress) =>
-          setUpload((current) => current && { ...current, progress }),
+        onProgress: (progress) => {
+          if (uploadId.current === token) {
+            setUpload((current) => current && { ...current, progress });
+          }
+        },
       });
+      if (uploadId.current !== token) {
+        return;
+      }
       onShared({ cover: image.url }, image);
       URL.revokeObjectURL(preview);
+      if (previewRef.current === preview) {
+        previewRef.current = null;
+      }
       setUpload(undefined);
     } catch (error) {
+      if (uploadId.current !== token) {
+        return;
+      }
       setUpload(
         (current) => current && { ...current, error: errorMessage(error) }
       );
@@ -197,7 +227,7 @@ function CoverField({
           <img
             alt={fields.coverAlt}
             className={cn(
-              "aspect-video w-full object-cover",
+              "image-outline aspect-video w-full rounded-lg object-cover",
               upload && !upload.error && "opacity-70"
             )}
             src={shown}
@@ -217,6 +247,9 @@ function CoverField({
                 <Button
                   onClick={() => {
                     URL.revokeObjectURL(upload.preview);
+                    if (previewRef.current === upload.preview) {
+                      previewRef.current = null;
+                    }
                     setUpload(undefined);
                   }}
                   size="xs"
@@ -343,7 +376,7 @@ function TopicsField({
             {editable && (
               <button
                 aria-label={`Remove ${topic}`}
-                className="text-muted-foreground hover:text-foreground rounded-sm p-0.5 transition-colors"
+                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 rounded-sm p-0.5 transition-colors outline-none focus-visible:ring-2"
                 onClick={() =>
                   onShared({
                     topics: fields.topics.filter((each) => each !== topic),
@@ -358,7 +391,7 @@ function TopicsField({
         ))}
         {editable && (
           <input
-            className="placeholder:text-muted-foreground min-w-24 grow bg-transparent px-1 text-sm outline-none"
+            className="placeholder:text-muted-foreground min-w-24 grow bg-transparent px-1 text-base outline-none md:text-sm"
             id={id}
             onBlur={() => typed.trim() && add()}
             onChange={(event) => setTyped(event.target.value)}

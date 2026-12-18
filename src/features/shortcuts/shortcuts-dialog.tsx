@@ -4,7 +4,12 @@ import type { ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 
 import { ShortcutKeys } from "@/components/shortcut-keys";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import { getConfig } from "@/config";
 import { hasBlossom } from "@/lib/blossom";
@@ -136,7 +141,9 @@ export function ShortcutsDialog({
         initialFocus={field}
       >
         <div className="flex flex-col gap-3 px-5 pt-5 pb-2">
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
+          <DialogHeader>
+            <DialogTitle>Keyboard shortcuts</DialogTitle>
+          </DialogHeader>
           <label className="bg-foreground/5 focus-within:bg-card focus-within:ring-ring/40 flex h-9 items-center gap-2 rounded-lg px-3 transition-[background-color,box-shadow] duration-150 focus-within:ring-2">
             <SearchIcon
               aria-hidden
@@ -144,7 +151,7 @@ export function ShortcutsDialog({
             />
             <input
               aria-label="Find a shortcut"
-              className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+              className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Find a shortcut"
               ref={field}
@@ -152,7 +159,7 @@ export function ShortcutsDialog({
             />
           </label>
         </div>
-        <div className="flex min-h-0 flex-col overflow-y-auto px-2 pb-3">
+        <div className="flex min-h-0 flex-col overflow-y-auto overscroll-contain px-2 pb-3">
           {SHORTCUT_GROUPS.map((group) => {
             const shown = rows.filter((row) => row.group === group);
             return (

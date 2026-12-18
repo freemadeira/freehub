@@ -1,9 +1,10 @@
 import { CollisionPriority } from "@dnd-kit/abstract";
 import { DragDropProvider, useDroppable } from "@dnd-kit/react";
-import { EllipsisIcon, PlusIcon } from "lucide-react";
+import { EllipsisIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 
+import { IconButton } from "@/components/icon-button";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +20,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useBoard } from "@/features/board/board-context";
@@ -108,24 +110,21 @@ function SprintActions({
       )}
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={
-            <Button
-              aria-label={`${sprint.title} options`}
-              size="icon-sm"
-              variant="ghost"
-            />
-          }
+          render={<IconButton label={`${sprint.title} options`} />}
         >
           <EllipsisIcon />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => setDialog("edit")}>
+            <PencilIcon />
             Edit
           </DropdownMenuItem>
+          <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={() => setDialog("delete")}
             variant="destructive"
           >
+            <Trash2Icon />
             Delete
           </DropdownMenuItem>
         </DropdownMenuContent>

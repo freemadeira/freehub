@@ -10,10 +10,12 @@ import type { ReactNode } from "react";
 import { Link } from "wouter";
 
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useCrm } from "@/features/crm/crm-context";
 import { OptionChip, Person } from "@/features/crm/values";
 import type { CrmRecord, CrmTable, Field, FieldOption } from "@/lib/crm";
 import { findOption, firstValue, recordTitle, stageField } from "@/lib/crm";
+import { pushToMap } from "@/lib/model";
 import { SWATCH_COLORS } from "@/lib/palette";
 
 const WEEKS = 12;
@@ -75,8 +77,14 @@ function StatTile({
   return (
     <div className="bg-card shadow-surface flex flex-col gap-1 rounded-2xl p-4">
       <span className="text-muted-foreground text-sm">{label}</span>
-      <span className="text-2xl font-semibold tracking-tight">{value}</span>
-      {note && <span className="text-muted-foreground text-xs">{note}</span>}
+      <span className="text-2xl font-semibold tracking-tight tabular-nums">
+        {value}
+      </span>
+      {note && (
+        <span className="text-muted-foreground text-xs tabular-nums">
+          {note}
+        </span>
+      )}
     </div>
   );
 }
@@ -237,7 +245,7 @@ function TimeInStage({
       const next = record.moves[index + 1];
       if (next) {
         const days = (next.at - move.at) / DAY;
-        stints.set(move.stage, [...(stints.get(move.stage) ?? []), days]);
+        pushToMap(stints, move.stage, days);
       }
     }
   }
@@ -372,7 +380,23 @@ function Quiet({ records }: { records: CrmRecord[] }) {
 }
 
 export function InsightsView() {
-  const { records, table } = useCrm();
+  const { loaded, records, table } = useCrm();
+  if (records.length === 0 && !loaded) {
+    return (
+      <div aria-busy className="flex flex-col gap-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+        </div>
+        <div className="grid gap-4 lg:grid-cols-2">
+          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-56 rounded-2xl" />
+        </div>
+      </div>
+    );
+  }
   const stage = stageField(table);
   const owner = table.fields.find((field) => field.type === "member");
   const now = nowSeconds();

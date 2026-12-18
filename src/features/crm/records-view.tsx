@@ -13,6 +13,7 @@ import {
   ChevronRightIcon,
   ChevronsUpDownIcon,
   Columns3Icon,
+  CornerUpRightIcon,
   DownloadIcon,
   SearchIcon,
   Trash2Icon,
@@ -20,7 +21,7 @@ import {
   XIcon,
 } from "lucide-react";
 import type { MouseEvent } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
 
@@ -48,6 +49,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Empty, EmptyDescription, EmptyTitle } from "@/components/ui/empty";
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -223,7 +225,8 @@ function BulkBar({
       {stage && stage.options.length > 0 && (
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button size="sm" variant="ghost" />}>
-            Move to
+            <CornerUpRightIcon />
+            Move to…
           </DropdownMenuTrigger>
           <DropdownMenuContent align="center" side="top">
             {stage.options.map((option) => (
@@ -308,7 +311,7 @@ function BulkBar({
               }}
               variant="destructive"
             >
-              Delete
+              Delete {label}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -352,10 +355,23 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
   // TanStack Table hands out stable row and cell objects whose methods read
   // changing state, which the React Compiler would cache. This view opts out.
   "use no memo";
-  const { canEdit, content, recordHref, records, table: crmTable } = useCrm();
+  const {
+    canEdit,
+    content,
+    loaded,
+    recordHref,
+    records,
+    table: crmTable,
+  } = useCrm();
   const [, navigate] = useLocation();
   const [visibility, setVisibility] = useState(() =>
     readVisibility(crmTable.id)
+  );
+  const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
+  const fieldById = useMemo(
+    () => new Map(crmTable.fields.map((field) => [field.id, field])),
+    [crmTable.fields]
   );
 
   const rows = useMemo(
@@ -432,7 +448,7 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
       setVisibility(next);
       writeStorage(visibilityKey(crmTable.id), JSON.stringify(next));
     },
-    state: { columnVisibility: visibility },
+    state: { columnVisibility: visibility, globalFilter: deferredSearch },
   });
 
   const { pageIndex, pageSize } = table.state.pagination;
@@ -465,6 +481,15 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
     }
     navigate(recordHref(record), { state: OPENED_FROM_TABLE });
   };
+
+  if (records.length === 0 && !loaded) {
+    return (
+      <div aria-busy className="flex flex-col gap-3">
+        <Skeleton className="h-9 w-64 rounded-full" />
+        <Skeleton className="h-64 rounded-2xl" />
+      </div>
+    );
+  }
 
   if (records.length === 0) {
     return (
@@ -511,12 +536,12 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
             autoComplete="off"
             className="placeholder:text-muted-foreground h-full min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
             onChange={(event) => {
-              table.setGlobalFilter(event.target.value);
+              setSearch(event.target.value);
               table.setPageIndex(0);
             }}
             placeholder="Search…"
             type="search"
-            value={(table.state.globalFilter as string | undefined) ?? ""}
+            value={search}
           />
         </label>
         <FilterButton table={table} />
@@ -579,9 +604,7 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
               onClick={(event) => open(event, row.original.record)}
             >
               {row.getVisibleCells().map((cell) => {
-                const field = crmTable.fields.find(
-                  (item) => item.id === cell.column.id
-                );
+                const field = fieldById.get(cell.column.id);
                 const numeric =
                   field?.type === "number" || field?.type === "currency";
                 return (

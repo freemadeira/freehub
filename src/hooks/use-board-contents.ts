@@ -6,6 +6,7 @@ import type { Board, BoardContent } from "@/lib/model";
 import {
   boardsOf,
   CARD_KIND,
+  pushToMap,
   RELATION_KIND,
   resolveBoard,
   SPRINT_KIND,
@@ -23,7 +24,7 @@ function resolveBoards(
   for (const event of events) {
     // Cards related across boards count on both.
     for (const address of boardsOf(event)) {
-      byBoard.set(address, [...(byBoard.get(address) ?? []), event]);
+      pushToMap(byBoard, address, event);
     }
   }
   return new Map(

@@ -82,7 +82,11 @@ function DriveThumb({
       type="button"
     >
       {url && (
-        <img alt={file.name} className="size-full object-cover" src={url} />
+        <img
+          alt={file.name}
+          className="image-outline size-full rounded-xl object-cover"
+          src={url}
+        />
       )}
       {picked && (
         <span className="bg-primary text-primary-foreground absolute top-1.5 right-1.5 flex size-5 items-center justify-center rounded-full">
@@ -107,7 +111,7 @@ function DrivePictures({
 }) {
   if (pictures.length > 0) {
     return (
-      <ul className="grid max-h-[55dvh] grid-cols-3 gap-2 overflow-y-auto p-0.5 sm:grid-cols-4">
+      <ul className="grid max-h-[55dvh] grid-cols-3 gap-2 overflow-y-auto overscroll-contain p-0.5 sm:grid-cols-4">
         {pictures.map((file) => (
           <li key={file.id}>
             <DriveThumb
@@ -157,7 +161,19 @@ function DrivePickerBody({
     (file) => fileKind(file) === "image" && isShown(file)
   );
   return (
-    <>
+    <form
+      className="flex flex-col gap-5"
+      onSubmit={async (event) => {
+        event.preventDefault();
+        if (picked.length === 0 || opening) {
+          return;
+        }
+        setOpening(true);
+        await onPick(pictures.filter((file) => picked.includes(file.id)));
+        setOpening(false);
+        onDone();
+      }}
+    >
       <DialogHeader>
         <DialogTitle>Add from Drive</DialogTitle>
       </DialogHeader>
@@ -180,22 +196,14 @@ function DrivePickerBody({
         >
           Cancel
         </DialogClose>
-        <Button
-          disabled={picked.length === 0 || opening}
-          onClick={async () => {
-            setOpening(true);
-            await onPick(pictures.filter((file) => picked.includes(file.id)));
-            setOpening(false);
-            onDone();
-          }}
-        >
+        <Button disabled={picked.length === 0 || opening} type="submit">
           {opening && <Spinner />}
           {picked.length > 0
             ? `Add ${plural(picked.length, "picture")}`
             : "Add"}
         </Button>
       </DialogFooter>
-    </>
+    </form>
   );
 }
 
@@ -464,7 +472,7 @@ function PatternControls({
             aria-label={index === 0 ? "On white" : `On ${hex}`}
             aria-pressed={index === background}
             className={cn(
-              "image-outline focus-visible:ring-ring/50 size-5 rounded-full outline-none focus-visible:ring-3",
+              "image-outline focus-visible:ring-ring/50 size-5 rounded-full focus-visible:ring-3",
               index === background &&
                 "ring-foreground ring-offset-background ring-2 ring-offset-2"
             )}

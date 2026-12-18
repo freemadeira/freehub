@@ -308,6 +308,7 @@ export function ProjectPage({
       <div aria-busy className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <Skeleton className="h-36 rounded-2xl" />
         <Skeleton className="h-36 rounded-2xl max-sm:hidden" />
+        <Skeleton className="h-36 rounded-2xl max-lg:hidden" />
       </div>
     );
   } else if (tables.length === 0) {

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link, Redirect, useLocation } from "wouter";
 
 import { usePlaces } from "@/components/app-link";
@@ -15,34 +15,24 @@ import {
   postName,
   postPath,
 } from "@/features/blog/blog-context";
-import { BlogPage } from "@/features/blog/blog-page";
-import { PostView } from "@/features/blog/post-view";
 import {
   BRANDING_SEGMENT,
   parseBrandParam,
 } from "@/features/branding/branding-context";
-import { BrandingView } from "@/features/branding/branding-view";
 import {
   CATALOGS_SEGMENT,
   parseCatalogParam,
 } from "@/features/catalogs/catalogs-context";
-import { CatalogsView } from "@/features/catalogs/catalogs-view";
-import { TablePage } from "@/features/crm/table-page";
 import {
   DOCS_SEGMENT,
   docsPath,
   pagePath,
   parsePageParam,
 } from "@/features/docs/docs-context";
-import { DocsPage } from "@/features/docs/docs-page";
-import { PageView } from "@/features/docs/page-view";
 import {
   DRIVE_SEGMENT,
   parseFolderParam,
 } from "@/features/drive/drive-context";
-import { DriveRoute } from "@/features/drive/drive-page";
-import { ProjectPage } from "@/features/projects/project-page";
-import { EventView } from "@/features/tickets/event-view";
 import {
   eventName,
   eventPath,
@@ -50,13 +40,11 @@ import {
   TICKETS_SEGMENT,
   ticketsPath,
 } from "@/features/tickets/tickets-context";
-import { TicketsPage } from "@/features/tickets/tickets-page";
 import { useBlog } from "@/hooks/use-blog";
 import { useProjectContent } from "@/hooks/use-project-content";
 import { useSources } from "@/hooks/use-sources";
 import { useTickets } from "@/hooks/use-tickets";
 import { useVisit } from "@/hooks/use-visit";
-import { websiteOf } from "@/lib/blog-actions";
 import { hasBlossom } from "@/lib/blossom";
 import type { BrandsContent } from "@/lib/brands";
 import { EMPTY_BRANDS } from "@/lib/brands";
@@ -67,7 +55,63 @@ import { EMPTY_DOCS } from "@/lib/docs";
 import type { Board } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import type { PlaceKind } from "@/lib/search";
-import { ticketsSiteOf } from "@/lib/ticket-actions";
+import { ticketsSiteOf, websiteOf } from "@/lib/websites";
+
+// Each project tool loads on demand so opening one never downloads the rest.
+const ProjectPage = lazy(async () => {
+  const module = await import("@/features/projects/project-page");
+  return { default: module.ProjectPage };
+});
+
+const TablePage = lazy(async () => {
+  const module = await import("@/features/crm/table-page");
+  return { default: module.TablePage };
+});
+
+const DocsPage = lazy(async () => {
+  const module = await import("@/features/docs/docs-page");
+  return { default: module.DocsPage };
+});
+
+const PageView = lazy(async () => {
+  const module = await import("@/features/docs/page-view");
+  return { default: module.PageView };
+});
+
+const BlogPage = lazy(async () => {
+  const module = await import("@/features/blog/blog-page");
+  return { default: module.BlogPage };
+});
+
+const PostView = lazy(async () => {
+  const module = await import("@/features/blog/post-view");
+  return { default: module.PostView };
+});
+
+const DriveRoute = lazy(async () => {
+  const module = await import("@/features/drive/drive-page");
+  return { default: module.DriveRoute };
+});
+
+const CatalogsView = lazy(async () => {
+  const module = await import("@/features/catalogs/catalogs-view");
+  return { default: module.CatalogsView };
+});
+
+const BrandingView = lazy(async () => {
+  const module = await import("@/features/branding/branding-view");
+  return { default: module.BrandingView };
+});
+
+const TicketsPage = lazy(async () => {
+  const module = await import("@/features/tickets/tickets-page");
+  return { default: module.TicketsPage };
+});
+
+const EventView = lazy(async () => {
+  const module = await import("@/features/tickets/event-view");
+  return { default: module.EventView };
+});
 
 /** The place a link in the project opens, for the places the user opened lately. */
 function usePlaceAt(
@@ -145,6 +189,15 @@ function Loading() {
   );
 }
 
+function RouteLoading() {
+  return (
+    <>
+      <TopBar crumbs={[]} />
+      <Loading />
+    </>
+  );
+}
+
 interface ProjectViewProps {
   project: Project;
   /** The project's doc pages. */
@@ -171,12 +224,14 @@ function ProjectView({
   useSources(content);
   if (!tableSlug) {
     return (
-      <ProjectPage
-        content={content}
-        loaded={loaded}
-        project={project}
-        {...props}
-      />
+      <Suspense fallback={<RouteLoading />}>
+        <ProjectPage
+          content={content}
+          loaded={loaded}
+          project={project}
+          {...props}
+        />
+      </Suspense>
     );
   }
   const table = content?.tables.find(
@@ -184,15 +239,17 @@ function ProjectView({
   );
   if (content && table) {
     return (
-      <TablePage
-        content={content}
-        key={table.id}
-        loaded={loaded}
-        project={project}
-        pubkey={props.pubkey}
-        recordId={recordId}
-        table={table}
-      />
+      <Suspense fallback={<RouteLoading />}>
+        <TablePage
+          content={content}
+          key={table.id}
+          loaded={loaded}
+          project={project}
+          pubkey={props.pubkey}
+          recordId={recordId}
+          table={table}
+        />
+      </Suspense>
     );
   }
   return (
@@ -234,12 +291,21 @@ function DocsView({ project, docs, loaded, pageParam, pubkey }: DocsViewProps) {
 
   if (!pageParam) {
     return (
-      <DocsPage docs={docs} loaded={loaded} project={project} pubkey={pubkey} />
+      <Suspense fallback={<RouteLoading />}>
+        <DocsPage
+          docs={docs}
+          loaded={loaded}
+          project={project}
+          pubkey={pubkey}
+        />
+      </Suspense>
     );
   }
   if (page) {
     return (
-      <PageView docs={docs} page={page} project={project} pubkey={pubkey} />
+      <Suspense fallback={<RouteLoading />}>
+        <PageView docs={docs} page={page} project={project} pubkey={pubkey} />
+      </Suspense>
     );
   }
   return (
@@ -286,25 +352,29 @@ function BlogView({ project, website, postParam, pubkey }: BlogViewProps) {
 
   if (!postParam) {
     return (
-      <BlogPage
-        blog={blog}
-        loaded={loaded}
-        project={project}
-        pubkey={pubkey}
-        website={website}
-      />
+      <Suspense fallback={<RouteLoading />}>
+        <BlogPage
+          blog={blog}
+          loaded={loaded}
+          project={project}
+          pubkey={pubkey}
+          website={website}
+        />
+      </Suspense>
     );
   }
   if (post) {
     return (
-      <PostView
-        blog={blog}
-        key={post.id}
-        post={post}
-        project={project}
-        pubkey={pubkey}
-        website={website}
-      />
+      <Suspense fallback={<RouteLoading />}>
+        <PostView
+          blog={blog}
+          key={post.id}
+          post={post}
+          project={project}
+          pubkey={pubkey}
+          website={website}
+        />
+      </Suspense>
     );
   }
   return (
@@ -358,24 +428,28 @@ function TicketsView({
 
   if (!eventParam) {
     return (
-      <TicketsPage
-        loaded={loaded}
-        project={project}
-        pubkey={pubkey}
-        tickets={tickets}
-        website={website}
-      />
+      <Suspense fallback={<RouteLoading />}>
+        <TicketsPage
+          loaded={loaded}
+          project={project}
+          pubkey={pubkey}
+          tickets={tickets}
+          website={website}
+        />
+      </Suspense>
     );
   }
   if (event) {
     return (
-      <EventView
-        event={event}
-        key={event.id}
-        project={project}
-        pubkey={pubkey}
-        website={website}
-      />
+      <Suspense fallback={<RouteLoading />}>
+        <EventView
+          event={event}
+          key={event.id}
+          project={project}
+          pubkey={pubkey}
+          website={website}
+        />
+      </Suspense>
     );
   }
   return (
@@ -446,26 +520,30 @@ function contentView({
   switch (segment) {
     case CATALOGS_SEGMENT: {
       return (
-        <CatalogsView
-          catalogParam={param}
-          content={catalogs.get(project.address) ?? EMPTY_CATALOGS}
-          key={project.address}
-          loaded={catalogsLoaded}
-          project={project}
-          pubkey={pubkey}
-        />
+        <Suspense fallback={<RouteLoading />}>
+          <CatalogsView
+            catalogParam={param}
+            content={catalogs.get(project.address) ?? EMPTY_CATALOGS}
+            key={project.address}
+            loaded={catalogsLoaded}
+            project={project}
+            pubkey={pubkey}
+          />
+        </Suspense>
       );
     }
     case BRANDING_SEGMENT: {
       return (
-        <BrandingView
-          brandParam={param}
-          content={brands.get(project.address) ?? EMPTY_BRANDS}
-          key={project.address}
-          loaded={brandsLoaded}
-          project={project}
-          pubkey={pubkey}
-        />
+        <Suspense fallback={<RouteLoading />}>
+          <BrandingView
+            brandParam={param}
+            content={brands.get(project.address) ?? EMPTY_BRANDS}
+            key={project.address}
+            loaded={brandsLoaded}
+            project={project}
+            pubkey={pubkey}
+          />
+        </Suspense>
       );
     }
     case DOCS_SEGMENT: {
@@ -504,12 +582,14 @@ export function ProjectRoute({
   if (project && segment === DRIVE_SEGMENT) {
     // Only teams with somewhere to keep files have a Drive.
     return hasBlossom() ? (
-      <DriveRoute
-        folderParam={props.recordId}
-        key={project.address}
-        project={project}
-        pubkey={props.pubkey}
-      />
+      <Suspense fallback={<RouteLoading />}>
+        <DriveRoute
+          folderParam={props.recordId}
+          key={project.address}
+          project={project}
+          pubkey={props.pubkey}
+        />
+      </Suspense>
     ) : (
       <Redirect replace to={`/p/${project.slug}`} />
     );

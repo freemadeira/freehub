@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Link, useLocation, useSearch } from "wouter";
 
-import { copyText } from "@/components/copy";
+import { copyAndTell } from "@/components/copy";
 import { ProjectAvatar } from "@/components/project-avatar";
 import { SplitButton } from "@/components/split-button";
 import { TopBar } from "@/components/top-bar";
@@ -26,7 +26,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenuItem,
   DropdownMenuSeparator,
@@ -354,9 +354,7 @@ function useActions({
             entry.file,
             entry.file.folder ? tree.byId.get(entry.file.folder) : undefined
           );
-    if (await copyText(`${globalThis.location.origin}${href}`)) {
-      toast.success("Link copied");
-    }
+    await copyAndTell(`${globalThis.location.origin}${href}`, "Link copied");
   };
 
   return {
@@ -418,6 +416,12 @@ function useParams() {
   };
 }
 
+const VIEW_LABELS: Record<DriveView, string> = {
+  recent: "Recent",
+  starred: "Starred",
+  trash: "Trash",
+};
+
 function crumbsOf(
   project: Project,
   tree: DriveTree,
@@ -441,6 +445,7 @@ function crumbsOf(
       label: item.name,
     })),
     ...(folder ? [{ label: folder.name }] : []),
+    ...(!folder && view ? [{ label: VIEW_LABELS[view] }] : []),
   ];
 }
 
@@ -749,7 +754,7 @@ function FolderGone({ project }: { project: Project }) {
       <EmptyTitle>This folder isn’t here anymore</EmptyTitle>
       <EmptyDescription>It may have been moved to the trash.</EmptyDescription>
       <Link
-        className="text-primary text-sm font-medium"
+        className={buttonVariants({ variant: "outline" })}
         href={drivePath(project)}
       >
         Back to the Drive

@@ -10,9 +10,8 @@ import {
   SunIcon,
 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
-import { copyText } from "@/components/copy";
+import { copyAndTell } from "@/components/copy";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -103,11 +102,7 @@ export function UserMenu({
   // Only Chrome and Edge offer to install; elsewhere the browser's menu does.
   const install = useInstall();
 
-  const copyNpub = async () => {
-    if (await copyText(npubEncode(pubkey))) {
-      toast.success("npub copied");
-    }
-  };
+  const copyNpub = () => copyAndTell(npubEncode(pubkey), "npub copied");
 
   return (
     <>

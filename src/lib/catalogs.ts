@@ -22,6 +22,7 @@ import {
   latestVersions,
   LINK_KIND,
   PROJECT_KIND,
+  pushToMap,
   READING_KIND,
 } from "@/lib/model";
 import type { Color } from "@/lib/palette";
@@ -1249,7 +1250,7 @@ export function resolveCatalogs(
   );
   const linksIn = new Map<string, Link[]>();
   for (const link of newest) {
-    linksIn.set(link.catalog, [...(linksIn.get(link.catalog) ?? []), link]);
+    pushToMap(linksIn, link.catalog, link);
   }
   return {
     byId,

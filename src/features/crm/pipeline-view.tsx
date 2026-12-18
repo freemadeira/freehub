@@ -5,6 +5,7 @@ import { cn } from "cn";
 import { CalendarIcon } from "lucide-react";
 import { Link } from "wouter";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { UserAvatar } from "@/components/user-avatar";
 import { CARD_SURFACE } from "@/features/board/card-surface";
 import { QuickAdd } from "@/features/board/quick-add";
@@ -52,13 +53,13 @@ function CardMeta({ record }: { record: CrmRecord }) {
   return (
     <span className="flex min-h-5 flex-wrap items-center gap-x-2 gap-y-1">
       {amount !== undefined && currency && (
-        <span className="text-xs font-medium">
+        <span className="text-xs font-medium tabular-nums">
           {formatCurrency(amount, currency.config || "EUR")}
         </span>
       )}
       {option && <OptionChip className="h-5" option={option} />}
       {day && date && (
-        <span className="text-muted-foreground flex items-center gap-1 text-xs">
+        <span className="text-muted-foreground flex items-center gap-1 text-xs tabular-nums">
           <CalendarIcon aria-hidden className="size-3.5" />
           <span className="sr-only">{date.name}</span>
           <time dateTime={day}>{formatDay(day, "MMM d")}</time>
@@ -151,7 +152,7 @@ function Column({ id, option, records, onAdd }: ColumnProps) {
           {records.length}
         </span>
         {currency && total !== 0 && (
-          <span className="text-muted-foreground ml-auto text-xs font-normal">
+          <span className="text-muted-foreground ml-auto text-xs font-normal tabular-nums">
             {formatCurrency(total, currency.config || "EUR")}
           </span>
         )}
@@ -171,7 +172,7 @@ function Column({ id, option, records, onAdd }: ColumnProps) {
 }
 
 export function PipelineView() {
-  const { records, table } = useCrm();
+  const { loaded, records, table } = useCrm();
   const stage = stageField(table);
   const groups: Record<string, CrmRecord[]> = { [NO_STAGE]: [] };
   for (const option of stage?.options ?? []) {
@@ -198,6 +199,19 @@ export function PipelineView() {
 
   if (!stage) {
     return null;
+  }
+
+  if (records.length === 0 && !loaded) {
+    return (
+      <div
+        aria-busy
+        className="-mx-4 grid grow auto-cols-[minmax(17rem,1fr)] grid-flow-col items-start gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6"
+      >
+        <Skeleton className="h-72 rounded-2xl" />
+        <Skeleton className="h-72 rounded-2xl max-sm:hidden" />
+        <Skeleton className="h-72 rounded-2xl max-lg:hidden" />
+      </div>
+    );
   }
 
   const add = (group: string, title: string) => {

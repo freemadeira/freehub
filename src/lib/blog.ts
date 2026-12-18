@@ -21,6 +21,7 @@ import {
   POST_DRAFT_KIND,
   POST_KIND,
   PROJECT_KIND,
+  pushToMap,
 } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import { cleanSlugInput, slugify } from "@/lib/project";
@@ -814,7 +815,7 @@ export function resolveBlog(
   for (const event of own) {
     const d = getTagValue(event, "d");
     if (event.kind === POST_DRAFT_KIND && d && !isDeleted(event)) {
-      draftEvents.set(d, [...(draftEvents.get(d) ?? []), event]);
+      pushToMap(draftEvents, d, event);
     }
   }
   const byId = new Map<string, Post>();

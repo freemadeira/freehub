@@ -30,6 +30,7 @@ import {
   DRIVE_FILE_KIND,
   LINK_KIND,
   needsCardId,
+  pushToMap,
 } from "@/lib/model";
 import { cardPath } from "@/lib/paths";
 import type { Project } from "@/lib/project";
@@ -50,6 +51,9 @@ interface Place {
 
 /** Whether the text names the link by any address the app gives it. */
 function names(text: string, link: SavedLink): boolean {
+  if (!text.includes(link.id)) {
+    return false;
+  }
   return splitLinks(text).some((part) => {
     if (part.type !== "link") {
       return false;
@@ -109,7 +113,7 @@ function cardPlaces(
     }
     for (const card of content.cards) {
       const at: CardAt = { board, card, content };
-      onCards.set(card.id, [...(onCards.get(card.id) ?? []), at]);
+      pushToMap(onCards, card.id, at);
       if (names(card.description, link)) {
         places.push(
           cardPlace(at, boards, "description", card.event.created_at)

@@ -6,7 +6,7 @@ import {
   RotateCcwIcon,
   XIcon,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
 
@@ -316,6 +316,8 @@ export function UploadTray({
     return () => clearTimeout(timer);
   }, [finished, hovered]);
 
+  const reduced = useReducedMotion();
+
   const close = () => {
     if (summary.active > 0) {
       setConfirming(true);
@@ -329,17 +331,29 @@ export function UploadTray({
       <AnimatePresence>
         {items.length > 0 && (
           <motion.section
-            animate={{ filter: "blur(0px)", opacity: 1, scale: 1, y: 0 }}
+            animate={
+              reduced
+                ? { opacity: 1 }
+                : { filter: "blur(0px)", opacity: 1, scale: 1, y: 0 }
+            }
             aria-label="Uploads"
             className="bg-popover text-popover-foreground shadow-raised fixed right-4 bottom-4 z-40 flex w-92 max-w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-2xl max-sm:right-2 max-sm:bottom-2 max-sm:max-w-[calc(100vw-1rem)]"
-            exit={{
-              filter: "blur(4px)",
-              opacity: 0,
-              scale: 0.96,
-              transition: { duration: 0.15 },
-              y: 8,
-            }}
-            initial={{ filter: "blur(4px)", opacity: 0, scale: 0.96, y: 16 }}
+            exit={
+              reduced
+                ? { opacity: 0, transition: { duration: 0.15 } }
+                : {
+                    filter: "blur(4px)",
+                    opacity: 0,
+                    scale: 0.96,
+                    transition: { duration: 0.15 },
+                    y: 8,
+                  }
+            }
+            initial={
+              reduced
+                ? { opacity: 0 }
+                : { filter: "blur(4px)", opacity: 0, scale: 0.96, y: 16 }
+            }
             onPointerEnter={() => setHovered(true)}
             onPointerLeave={() => setHovered(false)}
             transition={{ duration: 0.3, ease: EASE_OUT }}
@@ -382,7 +396,7 @@ export function UploadTray({
                   initial={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                 >
-                  <ol className="flex max-h-72 flex-col overflow-y-auto border-t py-1">
+                  <ol className="flex max-h-72 flex-col overflow-y-auto overscroll-contain border-t py-1">
                     {items.map((item) => (
                       <Row item={item} key={item.id} trees={trees} />
                     ))}

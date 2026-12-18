@@ -22,7 +22,7 @@ function SelectTrigger({
   return (
     <SelectPrimitive.Trigger
       className={cn(
-        "border-input bg-card focus-visible:ring-ring/50 data-placeholder:text-muted-foreground flex h-9 w-fit items-center justify-between gap-2 rounded-lg border px-3 text-sm whitespace-nowrap transition-[background-color,box-shadow] outline-none select-none focus-visible:ring-3 data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "border-input bg-card dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground flex h-9 w-fit items-center justify-between gap-2 rounded-lg border px-3 text-sm whitespace-nowrap transition-[background-color,border-color,box-shadow] outline-none select-none focus-visible:ring-3 aria-invalid:ring-3 data-disabled:cursor-not-allowed data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       data-slot="select-trigger"
@@ -61,7 +61,7 @@ function SelectContent({
       >
         <SelectPrimitive.Popup
           className={cn(
-            "bg-popover text-popover-foreground shadow-raised z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto rounded-xl p-1 transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0",
+            "bg-popover text-popover-foreground shadow-raised z-50 max-h-(--available-height) min-w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl p-1 transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:duration-0 data-starting-style:scale-[0.96] data-starting-style:opacity-0",
             className
           )}
           data-slot="select-content"
@@ -105,7 +105,7 @@ function SelectItem({
         <CheckIcon />
       </SelectPrimitive.ItemIndicator>
       {shortcut && (
-        <kbd className="text-muted-foreground absolute right-2.5 font-mono text-xs pointer-coarse:hidden">
+        <kbd className="text-muted-foreground absolute right-2.5 font-sans text-xs pointer-coarse:hidden">
           {shortcut}
         </kbd>
       )}

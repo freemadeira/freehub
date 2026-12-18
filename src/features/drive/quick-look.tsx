@@ -119,7 +119,7 @@ function ImagePreview({ file }: { file: DriveFile }) {
         <img
           alt={file.name}
           className={cn(
-            "rounded-lg transition-opacity duration-300 ease-out select-none",
+            "image-outline rounded-lg transition-opacity duration-300 ease-out select-none",
             zoomed ? "max-w-none" : "max-h-full max-w-full object-contain",
             loaded ? "opacity-100" : "opacity-0"
           )}
@@ -477,7 +477,7 @@ function Viewer({
             <IconButton
               className="max-sm:hidden"
               disabled={!opened.url}
-              label="Open in a new tab"
+              label="Open in new tab"
               onClick={() =>
                 opened.url && window.open(opened.url, "_blank", "noopener")
               }

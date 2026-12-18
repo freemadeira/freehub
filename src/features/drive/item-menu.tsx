@@ -37,6 +37,7 @@ function TrashedItems({ entries }: { entries: Entry[] }) {
         <RotateCcwIcon />
         Restore
       </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem
         onClick={() => actions.purge(entries)}
         variant="destructive"

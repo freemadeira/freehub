@@ -2,10 +2,21 @@ import { cn } from "cn";
 import { format, formatDistanceToNowStrict } from "date-fns";
 import { ArrowUpIcon, Trash2Icon } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
+import { useState } from "react";
 
 import { IconButton } from "@/components/icon-button";
 import { MentionText } from "@/components/mention-text";
 import { MentionTextarea } from "@/components/mention-textarea";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { UserAvatar } from "@/components/user-avatar";
 import { isEmptyDraft, parseDraft } from "@/features/card/comments";
 import { useDrive } from "@/features/drive/drive-state";
@@ -118,7 +129,13 @@ function Uploaded({ file }: { file: DriveFile }) {
   );
 }
 
-function Comment({ comment }: { comment: FileComment }) {
+function Comment({
+  comment,
+  onDelete,
+}: {
+  comment: FileComment;
+  onDelete: () => void;
+}) {
   const { pubkey, canEdit } = useDrive();
   const signed = comment.event.sig !== "";
   return (
@@ -138,7 +155,7 @@ function Comment({ comment }: { comment: FileComment }) {
           <IconButton
             className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
             label="Delete comment"
-            onClick={() => deleteFileComment(comment)}
+            onClick={onDelete}
             size="icon-xs"
           >
             <Trash2Icon />
@@ -237,6 +254,7 @@ export function FilePanel({
 }) {
   const { canEdit, project } = useDrive();
   const comments = useFileComments(project, file);
+  const [deleting, setDeleting] = useState<FileComment>();
   return (
     <aside
       aria-label="Details and comments"
@@ -245,7 +263,7 @@ export function FilePanel({
         className
       )}
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain p-4">
         <section className="flex flex-col gap-1">
           <h3 className="text-sm font-semibold">Details</h3>
           <Details file={file} />
@@ -255,7 +273,11 @@ export function FilePanel({
           <ol className="flex flex-col gap-3">
             <Uploaded file={file} />
             {comments.map((comment) => (
-              <Comment comment={comment} key={comment.id} />
+              <Comment
+                comment={comment}
+                key={comment.id}
+                onDelete={() => setDeleting(comment)}
+              />
             ))}
           </ol>
         </section>
@@ -265,6 +287,36 @@ export function FilePanel({
           <Composer file={file} key={file.id} />
         </div>
       )}
+      <AlertDialog
+        onOpenChange={(open) => {
+          if (!open) {
+            setDeleting(undefined);
+          }
+        }}
+        open={deleting !== undefined}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this comment?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This can’t be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (deleting) {
+                  deleteFileComment(deleting);
+                }
+              }}
+              variant="destructive"
+            >
+              Delete comment
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </aside>
   );
 }

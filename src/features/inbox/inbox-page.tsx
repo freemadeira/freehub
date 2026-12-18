@@ -46,7 +46,6 @@ import {
 import { NotificationsButton } from "@/features/inbox/notifications-button";
 import type { Inbox, InboxGroup, InboxItem } from "@/hooks/use-inbox";
 import { useProfileNames } from "@/hooks/use-profile-names";
-import { useSubscriptions } from "@/hooks/use-subscriptions";
 import { isRelationChange } from "@/lib/card-activity";
 import { pageTitle } from "@/lib/docs";
 import { cardKey } from "@/lib/model";
@@ -54,8 +53,7 @@ import { setSubscribed } from "@/lib/subscribe";
 import { isSubscribed } from "@/lib/subscriptions";
 import { shortNpub } from "@/lib/utils";
 
-/** Shares the top-level path with board codes, so INBOX is a reserved code. */
-export const INBOX_PATH = "/inbox";
+export { INBOX_PATH } from "@/features/inbox/inbox-path";
 
 /** "now", "5m", "3h", "2d", then the date. */
 function shortAgo(seconds: number): string {
@@ -281,10 +279,10 @@ export function InboxRow({
 }) {
   const { latest, items, read } = group;
   const date = new Date(latest.notification.createdAt * 1000);
-  const subscriptions = useSubscriptions(pubkey);
   const following = subscribedNews(group);
   const card = following && "card" in following ? following.card : undefined;
-  const canUnsubscribe = card && isSubscribed(card, pubkey, subscriptions);
+  const canUnsubscribe =
+    card && isSubscribed(card, pubkey, inbox.subscriptions);
 
   const archive = () => {
     inbox.setArchived(items, true);

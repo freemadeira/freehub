@@ -16,6 +16,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { RefObject } from "react";
 
 import { IconButton } from "@/components/icon-button";
+import { IconSwitch } from "@/components/icon-switch";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,8 +28,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
+import { Kbd } from "@/components/ui/kbd";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import type { DriveView } from "@/features/drive/drive-context";
 import { parseView } from "@/features/drive/drive-context";
 import type { Layout } from "@/features/drive/drive-items";
@@ -53,39 +54,12 @@ function LayoutSwitch({
   onChange: (value: Layout) => void;
 }) {
   return (
-    <ToggleGroup
-      aria-label="Layout"
-      className="bg-foreground/5 relative isolate gap-0 rounded-full p-0.5"
-      onValueChange={(next) => {
-        // Pressing the current layout again would unpress it; it stays.
-        if (next[0]) {
-          onChange(next[0] as Layout);
-        }
-      }}
-      value={[value]}
-    >
-      {LAYOUTS.map(({ icon: Icon, label, value: item }) => (
-        <FluidTooltip.Root key={item}>
-          <FluidTooltip.Trigger>
-            <ToggleGroupItem
-              aria-label={label}
-              className="text-muted-foreground hover:text-foreground data-pressed:text-foreground flex size-7 items-center justify-center rounded-full transition-colors duration-150"
-              value={item}
-            >
-              <Icon aria-hidden className="size-4" />
-            </ToggleGroupItem>
-          </FluidTooltip.Trigger>
-          <FluidTooltip.Content>{label}</FluidTooltip.Content>
-        </FluidTooltip.Root>
-      ))}
-      <span
-        aria-hidden
-        className={cn(
-          "bg-card shadow-surface absolute top-0.5 left-0.5 -z-10 size-7 rounded-full transition-[translate] duration-200 ease-out",
-          value === "list" && "translate-x-7"
-        )}
-      />
-    </ToggleGroup>
+    <IconSwitch
+      choices={LAYOUTS}
+      label="Layout"
+      onChange={onChange}
+      value={value}
+    />
   );
 }
 
@@ -163,7 +137,7 @@ function SearchField({
       />
       <input
         aria-label="Search the Drive"
-        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
         // "/" comes here, not to search of everything.
         data-page-search
         onChange={(event) => onChange(event.target.value)}
@@ -181,16 +155,14 @@ function SearchField({
       {value ? (
         <button
           aria-label="Clear search"
-          className="text-muted-foreground hover:text-foreground -mr-1 flex size-5 items-center justify-center rounded-full"
+          className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mr-1 flex size-5 items-center justify-center rounded-full outline-none focus-visible:ring-2"
           onClick={() => onChange("")}
           type="button"
         >
           <XIcon className="size-3.5" />
         </button>
       ) : (
-        <kbd className="text-muted-foreground bg-card shadow-surface rounded px-1.5 font-sans text-[0.6875rem] max-sm:hidden">
-          /
-        </kbd>
+        <Kbd className="bg-card shadow-surface pointer-coarse:hidden">/</Kbd>
       )}
     </label>
   );

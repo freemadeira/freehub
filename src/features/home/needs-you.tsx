@@ -8,19 +8,20 @@ import { needsYou, newlyAssigned, reasonLabel } from "@/features/home/pressing";
 import { TaskRow } from "@/features/home/task-list";
 import { taskKey } from "@/features/home/tasks";
 import { InboxContext } from "@/features/inbox/inbox-context";
-import { useMyCards } from "@/hooks/use-my-cards";
+import type { MyCards } from "@/hooks/use-my-cards";
 import type { Board } from "@/lib/model";
 import { holdUps, relationsOf } from "@/lib/relations";
 
 /** The person's few most pressing cards, each with why; nothing when none are. */
 export function NeedsYou({
   boards,
+  mine,
   pubkey,
 }: {
   boards: Board[];
+  mine: MyCards;
   pubkey: string;
 }) {
-  const mine = useMyCards(boards, pubkey);
   const inbox = use(InboxContext);
   const today = startOfToday();
   const pressing = needsYou(mine.cards, {

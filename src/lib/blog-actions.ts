@@ -1,7 +1,6 @@
 import type { NostrEvent } from "applesauce-core/helpers/event";
 
 import type { WebsiteConfig } from "@/config";
-import { getConfig } from "@/config";
 import type {
   ImageMeta,
   Post,
@@ -55,14 +54,7 @@ type SharedSaver = (shared: Partial<SharedFields>) => void;
 /** The languages open in an editor on this device, by their `d` tag. */
 const openLanguages = new Map<string, SharedSaver>();
 
-/** The website whose blog the project writes, if one lists it in `config.json` with its blog on. */
-export function websiteOf(
-  project: Pick<Project, "address">
-): WebsiteConfig | undefined {
-  return getConfig().websites.find(
-    (website) => website.blog && website.project === project.address
-  );
-}
+export { websiteOf } from "@/lib/websites";
 
 /**
  * What's known of the post's pictures: what any of its versions says, in

@@ -1,5 +1,5 @@
-import { FolderInputIcon, TagsIcon, Trash2Icon, XIcon } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { CornerUpRightIcon, TagsIcon, Trash2Icon, XIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactElement } from "react";
 
 import { usePlaces } from "@/components/app-link";
@@ -98,7 +98,7 @@ export function MoveSubmenu({
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <FolderInputIcon />
+        <CornerUpRightIcon />
         Move to…
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-60">
@@ -139,14 +139,26 @@ export function SelectionBar({ onClear }: { onClear: () => void }) {
     }
   };
 
+  const reduced = useReducedMotion();
+
   return (
     <AnimatePresence>
       {editable && picked.length > 0 && (
         <motion.div
-          animate={{ filter: "blur(0px)", opacity: 1, y: 0 }}
+          animate={
+            reduced ? { opacity: 1 } : { filter: "blur(0px)", opacity: 1, y: 0 }
+          }
           className="pointer-events-none fixed inset-x-0 bottom-6 z-40 flex justify-center px-4"
-          exit={{ filter: "blur(4px)", opacity: 0, y: 12 }}
-          initial={{ filter: "blur(4px)", opacity: 0, y: 12 }}
+          exit={
+            reduced
+              ? { opacity: 0 }
+              : { filter: "blur(4px)", opacity: 0, y: 12 }
+          }
+          initial={
+            reduced
+              ? { opacity: 0 }
+              : { filter: "blur(4px)", opacity: 0, y: 12 }
+          }
           transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         >
           <div
@@ -174,7 +186,7 @@ export function SelectionBar({ onClear }: { onClear: () => void }) {
                 onMoved={onClear}
                 trigger={
                   <Button className="rounded-full" variant="ghost">
-                    <FolderInputIcon />
+                    <CornerUpRightIcon />
                     <span className="max-sm:sr-only">Move</span>
                   </Button>
                 }

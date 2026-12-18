@@ -161,10 +161,13 @@ function FormatsMenu({
           <>
             <DropdownMenuSeparator />
             {onAdd && (
-              <DropdownMenuItem onClick={onAdd}>
-                <PlusIcon />
-                Add a format
-              </DropdownMenuItem>
+              <>
+                <DropdownMenuItem onClick={onAdd}>
+                  <PlusIcon />
+                  Add a format
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+              </>
             )}
             {files.map((file) => (
               <DropdownMenuItem

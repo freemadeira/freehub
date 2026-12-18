@@ -185,6 +185,7 @@ export function PriceInput({
       <InputGroupInput
         aria-invalid={invalid}
         autoComplete="off"
+        className="tabular-nums"
         id={id}
         inputMode={currency === "SATS" ? "numeric" : "decimal"}
         onBlur={onBlur}
@@ -221,6 +222,7 @@ export function RateInput({
       <InputGroupInput
         aria-invalid={invalid}
         autoComplete="off"
+        className="tabular-nums"
         id={id}
         inputMode="decimal"
         onBlur={onBlur}

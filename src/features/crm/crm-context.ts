@@ -10,6 +10,8 @@ export interface CrmScope {
   table: CrmTable;
   /** Records of `table`, in rank order. */
   records: CrmRecord[];
+  /** Whether the project's records have finished their initial relay load. */
+  loaded: boolean;
   pubkey: string;
   /** Whether the user is a member, not just a viewer, of the project. */
   canEdit: boolean;

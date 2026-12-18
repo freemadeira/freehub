@@ -14,7 +14,10 @@ import {
 import type { ReactNode } from "react";
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 
+import type { FilterOption } from "@/components/filter-popover";
+import { FilterGroup } from "@/components/filter-popover";
 import { IconButton } from "@/components/icon-button";
+import { IconSwitch } from "@/components/icon-switch";
 import { Button } from "@/components/ui/button";
 import { FluidTooltip } from "@/components/ui/fluid-tooltip";
 import { Label } from "@/components/ui/label";
@@ -242,7 +245,7 @@ export function CategoryBar({
   return (
     <div
       className={cn(
-        "flex min-w-0 scrollbar-none items-center gap-1.5 overflow-x-auto py-0.5",
+        "no-scrollbar flex min-w-0 items-center gap-1.5 overflow-x-auto py-0.5",
         FADES[`${edges.start ? "start" : ""}${edges.end ? "end" : ""}`],
         className
       )}
@@ -297,7 +300,7 @@ export function SearchField({
       />
       <input
         aria-label="Search links"
-        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-sm outline-none"
+        className="placeholder:text-muted-foreground min-w-0 flex-1 bg-transparent text-base outline-none md:text-sm"
         onChange={(event) => onChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === "Escape" && value) {
@@ -313,12 +316,6 @@ export function SearchField({
   );
 }
 
-interface Choice {
-  value: string;
-  label: ReactNode;
-  count: number;
-}
-
 function ChoiceGroup({
   title,
   choices,
@@ -326,7 +323,7 @@ function ChoiceGroup({
   onChange,
 }: {
   title: string;
-  choices: Choice[];
+  choices: FilterOption[];
   picked: string[];
   onChange: (picked: string[]) => void;
 }) {
@@ -334,31 +331,12 @@ function ChoiceGroup({
     return null;
   }
   return (
-    <div className="flex flex-col gap-1.5">
-      <h3 className="text-muted-foreground px-1 text-xs font-medium">
-        {title}
-      </h3>
-      <ToggleGroup
-        aria-label={`Filter by ${title.toLowerCase()}`}
-        className="flex-wrap gap-1"
-        multiple
-        onValueChange={onChange}
-        value={picked}
-      >
-        {choices.map((choice) => (
-          <ToggleGroupItem
-            className="hover:bg-foreground/5 data-pressed:bg-primary/15 data-pressed:inset-ring-primary/60 inset-ring-border flex h-7 max-w-full items-center gap-1.5 rounded-full px-2.5 text-xs inset-ring transition-[background-color,box-shadow] duration-150"
-            key={choice.value}
-            value={choice.value}
-          >
-            {choice.label}
-            <span className="text-muted-foreground tabular-nums">
-              {choice.count}
-            </span>
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
-    </div>
+    <FilterGroup
+      label={title}
+      onChange={onChange}
+      options={choices}
+      value={picked}
+    />
   );
 }
 
@@ -436,7 +414,7 @@ export function FilterButton({
       </PopoverTrigger>
       <PopoverContent
         align="end"
-        className="flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto"
+        className="flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-4 overflow-y-auto overscroll-contain"
       >
         <ChoiceGroup
           choices={platforms}
@@ -566,40 +544,12 @@ export function LayoutSwitch({
   onChange: (value: Display["layout"]) => void;
 }) {
   return (
-    <ToggleGroup
-      aria-label="Layout"
-      className="bg-foreground/5 relative isolate gap-0 rounded-full p-0.5"
-      onValueChange={(next) => {
-        // Pressing the current layout again would unpress it; it stays.
-        if (next[0]) {
-          onChange(next[0] as Display["layout"]);
-        }
-      }}
-      value={[value]}
-    >
-      {LAYOUTS.map(({ icon: Icon, label, value: item }) => (
-        <FluidTooltip.Root key={item}>
-          <FluidTooltip.Trigger>
-            <ToggleGroupItem
-              aria-label={label}
-              className="text-muted-foreground hover:text-foreground data-pressed:text-foreground flex size-7 items-center justify-center rounded-full transition-colors duration-150"
-              value={item}
-            >
-              <Icon aria-hidden className="size-4" />
-            </ToggleGroupItem>
-          </FluidTooltip.Trigger>
-          <FluidTooltip.Content>{label}</FluidTooltip.Content>
-        </FluidTooltip.Root>
-      ))}
-      {/* Slides between the two, like the tabs' indicator. */}
-      <span
-        aria-hidden
-        className={cn(
-          "bg-card shadow-surface absolute top-0.5 left-0.5 -z-10 size-7 rounded-full transition-[translate] duration-200 ease-out",
-          value === "list" && "translate-x-7"
-        )}
-      />
-    </ToggleGroup>
+    <IconSwitch
+      choices={LAYOUTS}
+      label="Layout"
+      onChange={onChange}
+      value={value}
+    />
   );
 }
 

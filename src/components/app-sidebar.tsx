@@ -54,9 +54,8 @@ import {
 } from "@/components/ui/sidebar";
 import { UserMenu } from "@/components/user-menu";
 import { getConfig } from "@/config";
-import { blogPath } from "@/features/blog/blog-context";
 import { boardPath, useOpenBoard } from "@/features/board/board-context";
-import { BOARDS_PATH } from "@/features/boards/boards-page";
+import { BOARDS_PATH } from "@/features/boards/boards-path";
 import { brandPath } from "@/features/branding/branding-context";
 import { countNew } from "@/features/catalogs/catalog-context";
 import { catalogPath } from "@/features/catalogs/catalogs-context";
@@ -64,13 +63,11 @@ import { TableIcon } from "@/features/crm/table-icon";
 import { SidebarDocs } from "@/features/docs/sidebar-docs";
 import { SidebarDrive } from "@/features/drive/sidebar-drive";
 import { PinMenuItem } from "@/features/home/pin-controls";
-import { INBOX_PATH } from "@/features/inbox/inbox-page";
+import { INBOX_PATH } from "@/features/inbox/inbox-path";
 import { MAP_PATH } from "@/features/map/map-path";
 import { SEARCH_PATH } from "@/features/search/search-path";
 import { useAppCommands } from "@/features/shortcuts/app-commands";
-import { ticketsPath } from "@/features/tickets/tickets-context";
 import { useCatalogMarks } from "@/hooks/use-catalogs";
-import { websiteOf } from "@/lib/blog-actions";
 import type { BrandsContent } from "@/lib/brands";
 import { EMPTY_BRANDS } from "@/lib/brands";
 import type { CatalogsDoc } from "@/lib/catalog-marks";
@@ -88,8 +85,13 @@ import { canEdit } from "@/lib/model";
 import type { Project } from "@/lib/project";
 import { inProject, outsideProjects } from "@/lib/project";
 import { SHORTCUTS } from "@/lib/shortcuts";
-import { ticketsSiteOf } from "@/lib/ticket-actions";
 import { readStorage, writeStorage } from "@/lib/utils";
+import {
+  blogPath,
+  ticketsPath,
+  ticketsSiteOf,
+  websiteOf,
+} from "@/lib/websites";
 
 /** Projects shown open until the user folds them. */
 const OPEN_BY_DEFAULT = 3;

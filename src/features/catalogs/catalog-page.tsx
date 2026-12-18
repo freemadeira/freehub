@@ -5,7 +5,13 @@ import {
   Settings2Icon,
 } from "lucide-react";
 import type { DragEvent } from "react";
-import { useEffect, useRef, useState } from "react";
+import {
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 import { useSearchParams } from "wouter";
 
 import { IconButton } from "@/components/icon-button";
@@ -452,6 +458,7 @@ export function CatalogPage({
   const [params, setParams] = useSearchParams();
   const [shelf, setShelf] = useState<Shelf>("all");
   const [search, setSearch] = useState("");
+  const deferredSearch = useDeferredValue(search);
   const [filters, setFilters] = useState<LinkFilters>(NO_FILTERS);
   const [display, setDisplay] = useDisplay(catalog.id);
   const [dialog, setDialog] = useState<Dialog>();
@@ -459,7 +466,7 @@ export function CatalogPage({
   const drop = useDrop(project, catalog, editable);
 
   const shown = sortLinks(
-    filterLinks(links, { filters, search, shelf }),
+    filterLinks(links, { filters, search: deferredSearch, shelf }),
     display.sort
   );
   const groups = groupLinks(shown, display.group, catalog);
@@ -479,25 +486,25 @@ export function CatalogPage({
   };
 
   // Escape lets go of what's picked; ⌘A picks everything shown.
+  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
+    if (isTyping(event.target) || openId) {
+      return;
+    }
+    if (event.key === "Escape" && selection.selected.size > 0) {
+      selection.clear();
+    } else if (
+      editable &&
+      event.key === "a" &&
+      (event.metaKey || event.ctrlKey)
+    ) {
+      event.preventDefault();
+      selection.all();
+    }
+  });
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (isTyping(event.target) || openId) {
-        return;
-      }
-      if (event.key === "Escape" && selection.selected.size > 0) {
-        selection.clear();
-      } else if (
-        editable &&
-        event.key === "a" &&
-        (event.metaKey || event.ctrlKey)
-      ) {
-        event.preventDefault();
-        selection.all();
-      }
-    };
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  });
+  }, []);
 
   // Once a just-saved link the catalog had already is found, it opens.
   const onSaved = (saved: Saved) => {
