@@ -130,7 +130,7 @@ function FormatsMenu({
       <DropdownMenuTrigger
         aria-label={`Formats of the ${LOGO_NAMES[logo].toLowerCase()} ${MODE_NAMES[mode].toLowerCase()}`}
         className={cn(
-          "focus-visible:ring-ring/50 flex h-6 items-center gap-0.5 rounded-full pr-1.5 pl-2.5 font-mono text-[11px] font-medium tracking-wide backdrop-blur-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-3",
+          "focus-visible:ring-ring/50 flex h-6 items-center gap-0.5 rounded-full pr-1.5 pl-2.5 font-mono text-[11px] font-medium tracking-wide backdrop-blur-sm transition-colors duration-180 ease-out outline-none focus-visible:ring-3",
           CHIP[mode]
         )}
       >
@@ -225,7 +225,7 @@ function LogoTile({
       <DropTarget className={className} onFiles={add}>
         <button
           aria-label={`Add ${label.toLowerCase()}`}
-          className="border-foreground/15 text-muted-foreground hover:border-foreground/30 hover:bg-foreground/[0.02] hover:text-foreground focus-visible:ring-ring/50 flex size-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed p-3 text-center text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-3"
+          className="border-foreground/15 text-muted-foreground hover:border-foreground/30 hover:bg-foreground/[0.02] hover:text-foreground focus-visible:ring-ring/50 flex size-full flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed p-3 text-center text-sm transition-colors duration-180 ease-out outline-none focus-visible:ring-3"
           onClick={() => picker.open()}
           title={LOGO_HINTS[logo]}
           type="button"
@@ -248,7 +248,7 @@ function LogoTile({
   return (
     <DropTarget className={className} onFiles={editable ? add : undefined}>
       <figure
-        className="shadow-surface relative flex size-full items-center justify-center overflow-hidden rounded-2xl"
+        className="image-outline relative flex size-full items-center justify-center overflow-hidden rounded-2xl"
         style={{ background: MODE_BACKGROUNDS[mode] }}
       >
         {shown ? (

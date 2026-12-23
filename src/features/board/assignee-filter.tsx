@@ -10,7 +10,7 @@ function Member({ pubkey }: { pubkey: string }) {
       <FluidTooltip.Trigger>
         <ToggleGroupItem
           aria-label={name}
-          className="ring-background data-pressed:ring-primary rounded-full ring-2 transition-[opacity,box-shadow] duration-150 group-has-data-pressed/filter:opacity-50 hover:z-10 hover:opacity-100 focus-visible:z-10 data-pressed:z-10 data-pressed:opacity-100"
+          className="ring-background data-pressed:ring-primary rounded-full ring-2 transition-[opacity,box-shadow] duration-180 group-has-data-pressed/filter:opacity-50 hover:z-10 hover:opacity-100 focus-visible:z-10 data-pressed:z-10 data-pressed:opacity-100"
           value={pubkey}
         >
           <UserAvatar pubkey={pubkey} size="sm" />

@@ -64,7 +64,7 @@ export function DocsPage({
     );
   } else if (docs.roots.length === 0) {
     body = editable ? (
-      <Empty className="bg-muted/60 rounded-2xl py-10">
+      <Empty className="bg-card rounded-2xl py-10">
         <EmptyDescription className="mt-0 max-w-sm">
           Write down how the team works, in pages inside pages.
         </EmptyDescription>

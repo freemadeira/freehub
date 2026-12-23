@@ -37,8 +37,8 @@ function SectionRow({
   return (
     <li
       className={cn(
-        "bg-popover flex h-10 items-center gap-1.5 rounded-lg pr-2 pl-0.5 transition-shadow duration-150",
-        isDragging && "shadow-raised"
+        "bg-popover flex h-10 items-center gap-1.5 rounded-lg pr-2 pl-0.5",
+        isDragging && "ring-border ring-1"
       )}
       ref={ref}
     >

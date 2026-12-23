@@ -30,7 +30,7 @@ export function SplitButton({
 }: SplitButtonProps) {
   return (
     // Pressing the button shrinks the pair as one, not half of it.
-    <div className="flex transition-[scale] duration-150 ease-out has-[[data-main]:active]:scale-[0.96]">
+    <div className="flex transition-[scale] duration-180 ease-out has-[[data-main]:active]:scale-[0.98]">
       <Button
         className="rounded-r-none border-r-0"
         data-main=""

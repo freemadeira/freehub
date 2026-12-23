@@ -107,7 +107,7 @@ export function DropTarget({
   return (
     <div
       className={cn(
-        "relative rounded-2xl outline-offset-4 transition-shadow duration-150 ease-out",
+        "relative rounded-2xl outline-offset-4 transition-shadow duration-180 ease-out",
         // While files are dragged over the page, every place to drop them shows.
         "[[data-dragging-files]_&]:outline-primary/70 [[data-dragging-files]_&]:outline-2 [[data-dragging-files]_&]:outline-dashed",
         over && "ring-primary ring-offset-background ring-2 ring-offset-4",
@@ -194,7 +194,7 @@ export function AddTile({
   return (
     <button
       className={cn(
-        "border-foreground/15 text-muted-foreground hover:border-foreground/30 hover:bg-foreground/[0.02] hover:text-foreground focus-visible:ring-ring/50 flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed p-4 text-center text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-3",
+        "border-foreground/15 text-muted-foreground hover:border-foreground/30 hover:bg-foreground/[0.02] hover:text-foreground focus-visible:ring-ring/50 flex flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed p-4 text-center text-sm transition-colors duration-180 ease-out outline-none focus-visible:ring-3",
         className
       )}
       type="button"
@@ -339,7 +339,7 @@ export function PendingTile({
           {upload.name}
         </span>
       )}
-      <span className="bg-background/85 shadow-surface absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums backdrop-blur-sm">
+      <span className="bg-background/85 absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium tabular-nums backdrop-blur-sm">
         <Spinner className="size-3" />
         {Math.round(upload.progress * 100)}%
       </span>

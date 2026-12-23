@@ -126,7 +126,7 @@ import {
   withTicket,
 } from "@/lib/tickets";
 
-const TITLE = "text-3xl leading-tight font-bold tracking-tight sm:text-4xl";
+const TITLE = "page-title";
 
 /** Every time zone, by its place, to type the start of. */
 const TIME_ZONES = Intl.supportedValuesOf("timeZone")
@@ -799,7 +799,7 @@ function CurrencyDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         {next && (
-          <ul className="bg-muted/60 flex flex-col gap-1 rounded-xl px-3 py-2.5 text-sm">
+          <ul className="bg-card flex flex-col gap-1 rounded-xl px-3 py-2.5 text-sm">
             {[...items, ...amounts].map((item) => (
               <li className="flex min-w-0 items-baseline gap-2" key={item.id}>
                 <span className="truncate">{item.name}</span>
@@ -1183,7 +1183,7 @@ function NameHeading({
       aria-label={`Name in ${languageName(main)}`}
       className={cn(
         TITLE,
-        "placeholder:text-muted-foreground/60 field-sizing-content w-full resize-none bg-transparent text-balance outline-none"
+        "placeholder:text-muted-foreground field-sizing-content w-full resize-none bg-transparent text-balance outline-none"
       )}
       lang={main}
       onBlur={onTyped}

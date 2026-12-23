@@ -88,7 +88,9 @@ function ChipBody({ card, overdue }: { card: Card; overdue: boolean }) {
   );
 }
 
-const CHIP = "flex shrink-0 items-center gap-1.5 rounded-md px-1.5";
+/** Off the tint of the day it sits on: lighter than it in both themes. */
+const CHIP =
+  "flex shrink-0 items-center gap-1.5 rounded-md px-1.5 [--surface:var(--thumb)] hover:[--surface:var(--muted)] dark:[--surface:var(--muted)] dark:hover:[--surface:var(--thumb)]";
 
 function DraggableChip({
   item,
@@ -137,10 +139,12 @@ function DayNumber({
   day,
   today,
   inMonth,
+  selected = false,
 }: {
   day: Date;
   today: Date;
   inMonth: boolean;
+  selected?: boolean;
 }) {
   const isToday = isSameDay(day, today);
   return (
@@ -148,7 +152,8 @@ function DayNumber({
       className={cn(
         "flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular-nums",
         isToday && "bg-primary text-primary-foreground font-medium",
-        !(isToday || inMonth) && "text-muted-foreground"
+        !(isToday || inMonth) && "text-muted-foreground",
+        selected && !isToday && "bg-foreground text-background font-medium"
       )}
     >
       <time dateTime={isoDay(day)}>{format(day, "d")}</time>
@@ -170,7 +175,7 @@ function MoreChips({
 }) {
   return (
     <Popover>
-      <PopoverTrigger className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 h-6 shrink-0 rounded-md px-1.5 text-left text-xs transition-colors duration-150 outline-none focus-visible:ring-3">
+      <PopoverTrigger className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 h-6 shrink-0 rounded-md px-1.5 text-left text-xs transition-colors duration-180 outline-none focus-visible:ring-3">
         {items.length} more
       </PopoverTrigger>
       <PopoverContent align="start" className="flex w-64 flex-col gap-1 p-1.5">
@@ -203,7 +208,7 @@ function useDayDrop(day: Date) {
   return useDroppable({ accept: "card", id: isoDay(day), type: "day" });
 }
 
-const DROP_TARGET = "bg-accent inset-ring-2 inset-ring-primary/60";
+const DROP_TARGET = "bg-primary/20 inset-ring-2 inset-ring-foreground/50";
 
 function Day({ day, month, today, items, scopes }: DayProps) {
   const { ref, isDropTarget } = useDayDrop(day);
@@ -214,8 +219,8 @@ function Day({ day, month, today, items, scopes }: DayProps) {
   return (
     <div
       className={cn(
-        "flex min-h-28 min-w-0 flex-col gap-1 p-1.5 transition-[background-color,box-shadow] duration-150",
-        inMonth ? "bg-card" : "bg-muted",
+        "flex min-h-28 min-w-0 flex-col gap-1 p-1.5 transition-[background-color,box-shadow] duration-180",
+        inMonth ? "bg-card" : "bg-card/50",
         isDropTarget && DROP_TARGET
       )}
       ref={ref}
@@ -259,16 +264,21 @@ function CompactDay({
       aria-label={`${format(day, "EEEE, MMMM d")}${items.length > 0 ? `, ${plural(items.length, "card")}` : ""}`}
       aria-pressed={selected}
       className={cn(
-        "focus-visible:ring-ring/50 flex min-h-14 flex-col items-center gap-1 py-1.5 transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-inset",
-        inMonth ? "bg-card" : "bg-muted",
-        selected && "bg-accent",
+        "focus-visible:ring-ring/50 flex min-h-14 flex-col items-center gap-1 py-1.5 transition-[background-color,box-shadow] duration-180 outline-none focus-visible:ring-3 focus-visible:ring-inset",
+        inMonth ? "bg-card" : "bg-card/50",
+        selected && "bg-muted",
         isDropTarget && DROP_TARGET
       )}
       onClick={onSelect}
       ref={ref}
       type="button"
     >
-      <DayNumber day={day} inMonth={inMonth} today={today} />
+      <DayNumber
+        day={day}
+        inMonth={inMonth}
+        selected={selected}
+        today={today}
+      />
       <span aria-hidden className="flex gap-0.5">
         {items.slice(0, MAX_CHIPS).map((item) => (
           <span
@@ -301,7 +311,7 @@ function NoDateTray({
     <section
       aria-label="No date"
       className={cn(
-        "bg-muted/60 flex flex-col gap-1 rounded-2xl p-1.5 transition-[background-color,box-shadow] duration-150 lg:min-h-32",
+        "bg-card flex flex-col gap-1 rounded-2xl p-1.5 transition-[background-color,box-shadow] duration-180 lg:min-h-32",
         isDropTarget && DROP_TARGET
       )}
       ref={ref}
@@ -439,44 +449,48 @@ export function TaskCalendar({ tasks, scopes }: TaskCalendarProps) {
         </div>
         <div
           className={cn(
-            "grid gap-3",
+            "grid grid-cols-[minmax(0,1fr)] gap-3",
             trayOpen && "lg:grid-cols-[minmax(0,1fr)_14rem]"
           )}
         >
-          <div className="bg-border shadow-surface grid grid-cols-7 gap-px overflow-hidden rounded-2xl">
-            {days.slice(0, 7).map((day) => (
-              <div
-                className="bg-card text-muted-foreground flex h-8 items-center justify-center text-xs font-medium sm:justify-start sm:px-2.5"
-                key={day.getDay()}
-              >
-                <abbr className="no-underline" title={format(day, "EEEE")}>
-                  {format(day, compact ? "EEEEE" : "EEE")}
-                </abbr>
-              </div>
-            ))}
-            {days.map((day) => {
-              const items = byDay.get(isoDay(day)) ?? [];
-              return compact ? (
-                <CompactDay
-                  day={day}
-                  items={items}
-                  key={day.getTime()}
-                  month={month}
-                  onSelect={() => setSelected(isoDay(day))}
-                  selected={isoDay(day) === selected}
-                  today={today}
-                />
-              ) : (
-                <Day
-                  day={day}
-                  items={items}
-                  key={day.getTime()}
-                  month={month}
-                  scopes={scopes}
-                  today={today}
-                />
-              );
-            })}
+          <div>
+            <div className="grid grid-cols-7 gap-0.5">
+              {days.slice(0, 7).map((day) => (
+                <div
+                  className="text-muted-foreground flex h-8 items-center justify-center text-xs font-medium sm:justify-start sm:px-2.5"
+                  key={day.getDay()}
+                >
+                  <abbr className="no-underline" title={format(day, "EEEE")}>
+                    {format(day, compact ? "EEEEE" : "EEE")}
+                  </abbr>
+                </div>
+              ))}
+            </div>
+            <div className="grid grid-cols-7 gap-0.5 overflow-hidden rounded-2xl">
+              {days.map((day) => {
+                const items = byDay.get(isoDay(day)) ?? [];
+                return compact ? (
+                  <CompactDay
+                    day={day}
+                    items={items}
+                    key={day.getTime()}
+                    month={month}
+                    onSelect={() => setSelected(isoDay(day))}
+                    selected={isoDay(day) === selected}
+                    today={today}
+                  />
+                ) : (
+                  <Day
+                    day={day}
+                    items={items}
+                    key={day.getTime()}
+                    month={month}
+                    scopes={scopes}
+                    today={today}
+                  />
+                );
+              })}
+            </div>
           </div>
           {/* On a phone the picked day's cards come first, under the month. */}
           {compact && (
@@ -497,7 +511,7 @@ export function TaskCalendar({ tasks, scopes }: TaskCalendarProps) {
               <div
                 className={cn(
                   CHIP,
-                  "bg-card shadow-raised h-full rotate-2 text-xs"
+                  "bg-popover ring-border h-full rotate-2 text-xs ring-1"
                 )}
               >
                 <ChipBody card={item.card} overdue={false} />

@@ -64,7 +64,7 @@ function BoardBacklog({
     <Collapsible onOpenChange={onOpenChange} open={open}>
       <h2 className="flex min-w-0">
         {/* Heavier than the sprints under it, which are the board's own. */}
-        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 font-semibold outline-none focus-visible:ring-3 [&>svg:first-child]:transition-transform [&>svg:first-child]:duration-200 [&>svg:first-child]:ease-out data-panel-open:[&>svg:first-child]:rotate-90">
+        <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 font-semibold outline-none focus-visible:ring-3 [&>svg:first-child]:transition-transform [&>svg:first-child]:duration-280 [&>svg:first-child]:ease-out data-panel-open:[&>svg:first-child]:rotate-90">
           <ChevronRightIcon
             aria-hidden
             className="text-muted-foreground size-4 shrink-0"

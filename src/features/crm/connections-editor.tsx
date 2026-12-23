@@ -305,7 +305,7 @@ function SourceRow({
       ? missingWhat(source, connection, state.fields)
       : undefined;
   return (
-    <li className="bg-card shadow-surface flex flex-col gap-3 rounded-xl p-3">
+    <li className="bg-card flex flex-col gap-3 rounded-xl p-3">
       <label className="flex items-center gap-2">
         <span className="min-w-0 flex-1 truncate text-sm font-medium">
           {name}

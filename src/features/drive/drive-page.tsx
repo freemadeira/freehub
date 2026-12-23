@@ -88,13 +88,13 @@ import {
   uploadPicked,
 } from "@/lib/drive-upload";
 import { canEdit } from "@/lib/model";
+import { EASE_OUT } from "@/lib/motion";
 import type { Project } from "@/lib/project";
 import { isTyping, readStorage, writeStorage } from "@/lib/utils";
 
 const SORT_KEY = "drive:sort";
 const LAYOUT_KEY = "drive:layout";
 const SEARCH_DELAY = 200;
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** Clipboard pictures arrive as "image.png"; they get the time they were pasted instead. */
 const PASTED = /^image\.(?<extension>\w+)$/u;
 
@@ -204,7 +204,7 @@ function DropOverlay({ show, label }: { show: boolean; label: string }) {
           <div className="sticky top-1/2 flex justify-center pt-24">
             <motion.div
               animate={{ scale: 1, y: 0 }}
-              className="bg-primary text-primary-foreground shadow-raised flex items-center gap-3 rounded-full py-3 pr-5 pl-4"
+              className="bg-primary text-primary-foreground flex items-center gap-3 rounded-full py-3 pr-5 pl-4"
               initial={{ scale: 0.9, y: 8 }}
               transition={{ duration: 0.25, ease: EASE_OUT }}
             >

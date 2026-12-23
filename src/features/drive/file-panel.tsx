@@ -75,7 +75,7 @@ function Details({ file }: { file: DriveFile }) {
   const folder = file.folder ? tree.byId.get(file.folder) : undefined;
   const added = file.createdAt * 1000;
   return (
-    <dl className="flex flex-col divide-y">
+    <dl className="flex flex-col">
       <Detail label="Kind">{KIND_LABELS[fileKind(file)]}</Detail>
       <Detail label="Size">
         <span className="tabular-nums">{formatBytes(file.size)}</span>
@@ -141,7 +141,7 @@ function Comment({
   return (
     <li
       className={cn(
-        "group/comment bg-card shadow-surface flex flex-col gap-1.5 rounded-xl p-3 transition-opacity duration-200",
+        "group/comment bg-card flex flex-col gap-1.5 rounded-xl p-3 transition-opacity duration-280",
         !signed && "opacity-60"
       )}
     >
@@ -153,7 +153,7 @@ function Comment({
         <When at={comment.createdAt} />
         {canEdit && signed && comment.author === pubkey && (
           <IconButton
-            className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+            className="ml-auto opacity-0 transition-opacity duration-180 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
             label="Delete comment"
             onClick={onDelete}
             size="icon-xs"
@@ -199,7 +199,7 @@ function Composer({ file }: { file: DriveFile }) {
 
   return (
     <form
-      className="bg-card shadow-surface flex items-end gap-1 rounded-xl p-1.5"
+      className="bg-field focus-within:inset-ring-ring flex items-end gap-1 rounded-xl p-1.5 transition-[box-shadow] focus-within:inset-ring-[1.5px]"
       onSubmit={(event) => {
         event.preventDefault();
         send();
@@ -207,7 +207,7 @@ function Composer({ file }: { file: DriveFile }) {
     >
       <MentionTextarea
         aria-label="Comment"
-        className="min-h-9 flex-1 rounded-none border-0 bg-transparent px-2 py-1.5 focus-visible:ring-0 dark:bg-transparent"
+        className="min-h-9 flex-1 rounded-none bg-transparent px-2 py-1.5 focus-visible:inset-ring-0"
         onKeyDown={onKeyDown}
         onMention={(mention) =>
           setDraft((draft) => ({
@@ -259,7 +259,7 @@ export function FilePanel({
     <aside
       aria-label="Details and comments"
       className={cn(
-        "bg-popover text-popover-foreground shadow-raised flex min-h-0 flex-col rounded-2xl",
+        "bg-popover text-popover-foreground ring-border flex min-h-0 flex-col rounded-2xl ring-1",
         className
       )}
     >

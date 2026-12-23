@@ -21,12 +21,12 @@ function AlertDialogContent({
   return (
     <AlertDialogPrimitive.Portal>
       <AlertDialogPrimitive.Backdrop
-        className="fixed inset-0 isolate z-50 bg-black/25 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:opacity-0 dark:bg-black/60"
+        className="fixed inset-0 isolate z-50 bg-black/25 transition-opacity duration-280 ease-out data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:opacity-0 dark:bg-black/60"
         data-slot="alert-dialog-overlay"
       />
       <AlertDialogPrimitive.Popup
         className={cn(
-          "bg-popover text-popover-foreground shadow-raised fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-2xl p-5 transition-[opacity,scale] duration-200 ease-out outline-none data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
+          "bg-popover text-popover-foreground ring-border fixed top-1/2 left-1/2 z-50 flex w-[calc(100%-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 flex-col gap-5 rounded-2xl p-5 ring-1 transition-[opacity,scale] duration-280 ease-out outline-none data-ending-style:scale-[0.97] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.97] data-starting-style:opacity-0",
           className
         )}
         data-slot="alert-dialog-content"
@@ -71,7 +71,10 @@ function AlertDialogTitle({
 }: AlertDialogPrimitive.Title.Props) {
   return (
     <AlertDialogPrimitive.Title
-      className={cn("text-lg leading-tight font-semibold", className)}
+      className={cn(
+        "text-lg leading-tight font-semibold tracking-tight",
+        className
+      )}
       data-slot="alert-dialog-title"
       {...props}
     />

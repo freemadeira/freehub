@@ -37,8 +37,7 @@ import type { Entry } from "@/features/drive/drive-state";
 import { entryId, useDrive } from "@/features/drive/drive-state";
 import type { Sort } from "@/lib/drive";
 import { SORTS } from "@/lib/drive";
-
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 const LAYOUTS = [
   { icon: LayoutGridIcon, label: "Grid", value: "grid" },
@@ -85,7 +84,6 @@ function SortMenu({
         }
       />
       <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuLabel>Sort by</DropdownMenuLabel>
         <DropdownMenuRadioGroup
           onValueChange={(key) =>
             onChange({
@@ -95,6 +93,8 @@ function SortMenu({
           }
           value={sort.key}
         >
+          {/* Inside the group, which it names. */}
+          <DropdownMenuLabel>Sort by</DropdownMenuLabel>
           {SORTS.map((option) => (
             <DropdownMenuRadioItem key={option.value} value={option.value}>
               {option.label}
@@ -130,7 +130,7 @@ function SearchField({
   field: RefObject<HTMLInputElement | null>;
 }) {
   return (
-    <label className="bg-foreground/5 focus-within:bg-card focus-within:ring-ring/40 relative flex h-8 w-full items-center gap-2 rounded-full px-3 transition-[background-color,box-shadow] duration-150 focus-within:ring-2 sm:w-60">
+    <label className="bg-field focus-within:inset-ring-ring relative flex h-8 w-full items-center gap-2 rounded-full px-3 transition-[box-shadow] focus-within:inset-ring-[1.5px] sm:w-60">
       <SearchIcon
         aria-hidden
         className="text-muted-foreground size-4 shrink-0"
@@ -162,7 +162,7 @@ function SearchField({
           <XIcon className="size-3.5" />
         </button>
       ) : (
-        <Kbd className="bg-card shadow-surface pointer-coarse:hidden">/</Kbd>
+        <Kbd className="pointer-coarse:hidden">/</Kbd>
       )}
     </label>
   );

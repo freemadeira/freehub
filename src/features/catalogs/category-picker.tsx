@@ -19,7 +19,7 @@ const ITEM =
   "group/choice data-highlighted:bg-accent data-highlighted:text-accent-foreground flex h-8 cursor-default items-center gap-2.5 rounded-lg px-2 text-sm outline-none select-none";
 /** Looks like the app's checkbox; shows on the highlighted row and on picked ones. */
 const CHECKBOX =
-  "border-input bg-card dark:bg-input/30 group-data-selected/choice:border-primary group-data-selected/choice:bg-primary dark:group-data-selected/choice:bg-primary group-data-selected/choice:text-primary-foreground relative flex size-4 shrink-0 items-center justify-center rounded-[5px] border opacity-0 transition-[opacity,background-color,border-color] duration-150 group-data-highlighted/choice:opacity-100 group-data-selected/choice:opacity-100";
+  "border-foreground/45 group-data-selected/choice:border-primary group-data-selected/choice:bg-primary group-data-selected/choice:text-primary-foreground relative flex size-4 shrink-0 items-center justify-center rounded-[5px] border opacity-0 transition-[opacity,background-color,border-color] duration-180 group-data-highlighted/choice:opacity-100 group-data-selected/choice:opacity-100";
 
 interface NewCategory {
   create: string;
@@ -128,7 +128,7 @@ export function CategoryPicker({
           className="isolate z-50"
           sideOffset={6}
         >
-          <Combobox.Popup className="bg-popover text-popover-foreground shadow-raised flex max-h-[min(22rem,var(--available-height))] w-64 origin-(--transform-origin) flex-col overflow-hidden rounded-xl transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
+          <Combobox.Popup className="bg-popover text-popover-foreground ring-border flex max-h-[min(22rem,var(--available-height))] w-64 origin-(--transform-origin) flex-col overflow-hidden rounded-xl ring-1 transition-[opacity,scale] duration-180 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
             <Combobox.Input
               aria-label="Search or add categories"
               autoCapitalize="off"
@@ -178,7 +178,7 @@ export function CategoryPicker({
                       />
                       {partial?.has(choice.id) && (
                         <MinusIcon
-                          className="text-primary absolute size-3 group-data-selected/choice:hidden"
+                          className="text-primary-text absolute size-3 group-data-selected/choice:hidden"
                           strokeWidth={3}
                         />
                       )}

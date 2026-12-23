@@ -50,7 +50,7 @@ function StyleForm({
       <DialogHeader>
         <DialogTitle className="truncate">{folder.name}</DialogTitle>
       </DialogHeader>
-      <div className="bg-muted/60 flex items-center justify-center rounded-2xl py-6">
+      <div className="bg-card flex items-center justify-center rounded-2xl py-6">
         <FolderIcon folder={{ color, icon: icon || undefined }} size="xl" />
       </div>
       <div className="flex flex-col gap-2">
@@ -88,7 +88,7 @@ function StyleForm({
               aria-label={item}
               aria-pressed={icon === item}
               className={cn(
-                "hover:bg-accent focus-visible:bg-accent flex aspect-square items-center justify-center rounded-lg text-xl leading-none transition-colors duration-150 outline-none",
+                "hover:bg-accent focus-visible:bg-accent flex aspect-square items-center justify-center rounded-lg text-xl leading-none transition-colors duration-180 outline-none",
                 icon === item && "bg-primary/15 hover:bg-primary/20"
               )}
               key={item}

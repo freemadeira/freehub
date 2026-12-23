@@ -152,7 +152,7 @@ export function ActiveFilters({ table }: { table: RecordsTable }) {
     <ul aria-label="Filters" className="flex flex-wrap items-center gap-1.5">
       {filters.map(({ field, values }) => (
         <li
-          className="bg-card shadow-surface flex h-8 max-w-full items-center gap-1.5 rounded-full pr-1 pl-3 text-sm"
+          className="bg-card flex h-8 max-w-full items-center gap-1.5 rounded-full pr-1 pl-3 text-sm"
           key={field.id}
         >
           <span className="text-muted-foreground shrink-0">{field.name}</span>

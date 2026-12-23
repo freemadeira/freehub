@@ -4,7 +4,7 @@ import type * as React from "react";
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
-      className="bg-card shadow-surface relative w-full overflow-x-auto rounded-2xl"
+      className="relative w-full overflow-x-auto"
       data-slot="table-container"
     >
       <table
@@ -40,7 +40,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
   return (
     <tr
       className={cn(
-        "border-border/70 data-selected:bg-primary/10 border-b transition-colors duration-150",
+        "border-border/70 data-selected:bg-primary/10 border-b transition-colors duration-180",
         className
       )}
       data-slot="table-row"

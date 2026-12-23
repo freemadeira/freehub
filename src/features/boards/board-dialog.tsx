@@ -231,7 +231,7 @@ function StatusesField({
           const last = on && (isClosed(status) ? closed : open) === 1;
           return (
             <ToggleGroupItem
-              className="text-muted-foreground not-data-disabled:hover:text-foreground data-pressed:bg-card data-pressed:text-foreground data-pressed:shadow-surface not-data-pressed:not-data-disabled:hover:bg-foreground/5 border-foreground/15 flex h-7 items-center gap-1.5 rounded-full border border-dashed pr-2.5 pl-2 text-xs font-medium transition-[background-color,border-color,color,box-shadow,scale] duration-150 ease-out not-data-disabled:active:scale-[0.96] data-disabled:cursor-not-allowed data-pressed:border-transparent"
+              className="text-muted-foreground not-data-disabled:hover:text-foreground data-pressed:bg-foreground/6 data-pressed:text-foreground not-data-pressed:not-data-disabled:hover:bg-foreground/5 border-foreground/15 flex h-7 items-center gap-1.5 rounded-full border border-dashed pr-2.5 pl-2 text-xs font-medium transition-[background-color,border-color,color,scale] duration-180 ease-out not-data-disabled:active:scale-[0.98] data-disabled:cursor-not-allowed data-pressed:border-transparent"
               disabled={last}
               key={status}
               value={status}
@@ -239,7 +239,7 @@ function StatusesField({
               <Icon
                 aria-hidden
                 className={cn(
-                  "size-3.5 shrink-0 transition-colors duration-150",
+                  "size-3.5 shrink-0 transition-colors duration-180",
                   on ? className : "text-muted-foreground/70"
                 )}
               />

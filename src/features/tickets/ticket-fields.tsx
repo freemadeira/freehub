@@ -286,7 +286,7 @@ export function readCount(value: string): number | undefined {
 }
 
 const TRIGGER =
-  "border-input bg-card dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-destructive/20 flex h-9 min-w-0 grow items-center gap-2 rounded-lg border px-3 text-left text-sm transition-[border-color,box-shadow] outline-none focus-visible:ring-3 aria-invalid:ring-3 disabled:cursor-not-allowed disabled:opacity-50";
+  "bg-field focus-visible:inset-ring-ring aria-invalid:inset-ring-destructive flex h-9 min-w-0 grow items-center gap-2 rounded-xl px-3 text-left text-sm transition-[box-shadow] outline-none focus-visible:inset-ring-[1.5px] aria-invalid:inset-ring-[1.5px] disabled:cursor-not-allowed disabled:opacity-50";
 
 /**
  * A day and a time on the event's clock, as `YYYY-MM-DDTHH:mm`, or empty.
@@ -344,7 +344,7 @@ export function DateTimeInput({
   useEffect(() => () => flush(), []);
 
   return (
-    <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-2">
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger
           aria-invalid={invalid}

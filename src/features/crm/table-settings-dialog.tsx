@@ -153,12 +153,12 @@ function FieldRow({
   const hasOptions = OPTION_TYPES.has(field.type);
 
   return (
-    <li className="bg-card shadow-surface flex flex-col gap-2 rounded-xl p-2">
+    <li className="flex flex-col gap-2">
       <div className="flex items-center gap-1.5">
         {hasOptions ? (
           <IconButton
             aria-expanded={expanded}
-            className="[&_svg]:transition-transform [&_svg]:duration-200 aria-expanded:[&_svg]:rotate-90"
+            className="[&_svg]:transition-transform [&_svg]:duration-280 aria-expanded:[&_svg]:rotate-90"
             label={expanded ? "Hide options" : "Show options"}
             onClick={() => setExpanded(!expanded)}
           >
@@ -171,7 +171,7 @@ function FieldRow({
         )}
         <input
           aria-label={`${meta.label} field name`}
-          className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/30 dark:bg-input/30 h-8 min-w-0 flex-1 rounded-lg border px-2.5 text-base outline-none focus-visible:ring-3 md:text-sm"
+          className="bg-field focus-visible:inset-ring-ring h-8 min-w-0 flex-1 rounded-lg px-2.5 text-base outline-none focus-visible:inset-ring-[1.5px] md:text-sm"
           onChange={(event) => onChange({ ...field, name: event.target.value })}
           value={field.name}
         />
@@ -426,7 +426,7 @@ function TableSettingsForm({ onDone }: { onDone: () => void }) {
               <ToggleGroupItem
                 aria-label={name}
                 className={cn(
-                  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-pressed:bg-primary/15 data-pressed:text-foreground data-pressed:inset-ring-primary/60 flex size-9 items-center justify-center rounded-lg transition-[background-color,color,box-shadow] duration-150 data-pressed:inset-ring"
+                  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-pressed:bg-primary/20 data-pressed:text-foreground data-pressed:inset-ring-foreground/50 flex size-9 items-center justify-center rounded-lg transition-[background-color,color,box-shadow] duration-180 data-pressed:inset-ring"
                 )}
                 key={name}
                 value={name}

@@ -30,7 +30,7 @@ export function IconSwitch<T extends string>({
   return (
     <ToggleGroup
       aria-label={label}
-      className="bg-foreground/5 relative isolate gap-0 rounded-full p-0.5"
+      className="bg-field relative isolate gap-0 rounded-full p-0.5"
       onValueChange={(next) => {
         // Pressing the current one again would unpress it; it stays.
         const picked = choices.find((choice) => choice.value === next[0]);
@@ -45,7 +45,7 @@ export function IconSwitch<T extends string>({
           <FluidTooltip.Trigger>
             <ToggleGroupItem
               aria-label={name}
-              className="text-muted-foreground hover:text-foreground data-pressed:text-foreground flex size-7 items-center justify-center rounded-full transition-colors duration-150"
+              className="text-muted-foreground hover:text-foreground data-pressed:text-foreground flex size-7 items-center justify-center rounded-full transition-colors duration-180"
               value={item}
             >
               <Icon aria-hidden className="size-4" />
@@ -57,7 +57,7 @@ export function IconSwitch<T extends string>({
       {/* Slides between them, like the tabs' indicator. */}
       <span
         aria-hidden
-        className="bg-card shadow-surface absolute top-0.5 left-0.5 -z-10 size-7 rounded-full transition-[translate] duration-200 ease-out"
+        className="bg-thumb absolute top-0.5 left-0.5 -z-10 size-7 rounded-full transition-[translate] duration-280 ease-out"
         style={{ translate: `${index * 1.75}rem` }}
       />
     </ToggleGroup>

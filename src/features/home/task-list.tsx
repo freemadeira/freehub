@@ -13,8 +13,7 @@ import {
   taskKey,
 } from "@/features/home/tasks";
 import type { MyCard } from "@/hooks/use-my-cards";
-
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+import { EASE_OUT } from "@/lib/motion";
 
 /** A card of the person's on Home, edited as on its board; done, it folds away. */
 export function TaskRow({
@@ -28,7 +27,7 @@ export function TaskRow({
   children?: ReactNode;
 }) {
   return (
-    // Clipped only while folding, so the card's shadow shows the rest of the time.
+    // Clipped only while folding, so the card's focus ring shows the rest of the time.
     <motion.li
       animate={{
         height: "auto",

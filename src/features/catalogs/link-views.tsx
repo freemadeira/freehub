@@ -73,8 +73,7 @@ export function LinkCard({ link }: { link: ShownLink }) {
   return (
     <article
       className={cn(
-        "group/link bg-card shadow-surface hover:shadow-raised relative isolate flex flex-col overflow-hidden rounded-2xl transition-[box-shadow,scale,opacity] duration-200 ease-out active:scale-[0.99] starting:scale-[0.97] starting:opacity-0",
-        // An outline, as the surface's own shadow would cover a ring.
+        "group/link bg-surface has-[>button:focus-visible]:ring-ring/50 relative isolate flex flex-col overflow-hidden rounded-2xl transition-[background-color,scale,opacity] duration-280 ease-out [--surface:var(--card)] hover:[--surface:var(--muted)] active:scale-[0.99] has-[>button:focus-visible]:ring-3 starting:scale-[0.97] starting:opacity-0",
         picked && "outline-primary outline-2 outline-offset-2"
       )}
       ref={seen}
@@ -86,7 +85,7 @@ export function LinkCard({ link }: { link: ShownLink }) {
       <div className="pointer-events-none relative flex flex-col gap-1.5 p-3.5 pt-3">
         <h3
           className={cn(
-            "line-clamp-2 text-[0.9375rem] leading-snug font-medium text-pretty",
+            "line-clamp-2 text-[0.9375rem] leading-snug font-medium text-pretty wrap-anywhere",
             // Until it's read, its title is its address.
             reading && "text-muted-foreground text-sm font-normal break-all"
           )}
@@ -128,12 +127,12 @@ export function LinkRow({ link }: { link: ShownLink }) {
   return (
     <li
       className={cn(
-        "group/link hover:bg-foreground/3 relative isolate flex min-h-14 items-center gap-3 px-3 py-2 transition-colors duration-150 not-last:border-b",
+        "group/link hover:bg-foreground/3 relative isolate flex min-h-14 items-center gap-3 px-3 py-2 transition-colors duration-180 not-last:border-b",
         picked && "bg-primary/8 hover:bg-primary/10"
       )}
       ref={seen}
     >
-      <Cover link={link} />
+      <Cover className="focus-visible:ring-inset" link={link} />
       <div className="pointer-events-none relative flex w-5 shrink-0 items-center justify-center">
         <SelectBox
           className="absolute opacity-0 group-hover/link:opacity-100"
@@ -277,7 +276,7 @@ export function LinkGallery({ links }: { links: ShownLink[] }) {
 
 export function LinkList({ links }: { links: ShownLink[] }) {
   return (
-    <ul className="bg-card shadow-surface flex flex-col overflow-hidden rounded-2xl">
+    <ul className="bg-card flex flex-col overflow-hidden rounded-2xl">
       {links.map((link) => (
         <LinkRow key={link.id} link={link} />
       ))}

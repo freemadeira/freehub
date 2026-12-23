@@ -182,7 +182,7 @@ function NextSprintForm({
       <ul className="-mx-2 flex min-h-0 flex-col overflow-y-auto overscroll-contain">
         {scopes.map(({ board, content }) => (
           <li key={board.address}>
-            <label className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-150">
+            <label className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-180">
               <Checkbox
                 checked={picked.has(board.address)}
                 onCheckedChange={(on) => pick(board.address, on)}

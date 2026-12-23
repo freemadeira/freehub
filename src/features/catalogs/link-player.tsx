@@ -254,7 +254,7 @@ export function LinkPlayer({ link }: { link: Link }) {
           </span>
         )}
         <span className="absolute flex flex-col items-center gap-3">
-          <span className="flex size-16 items-center justify-center rounded-full bg-black/55 text-white shadow-lg backdrop-blur-md transition-[scale,background-color] duration-200 ease-out group-hover/play:scale-105 group-hover/play:bg-black/70 group-active/play:scale-95">
+          <span className="flex size-16 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-md transition-[scale,background-color] duration-280 ease-out group-hover/play:scale-105 group-hover/play:bg-black/70 group-active/play:scale-95">
             <PlayIcon className="size-7 translate-x-0.5 fill-current" />
           </span>
           <span className="rounded-full bg-black/55 px-2.5 py-1 text-xs text-white/85 backdrop-blur-md">

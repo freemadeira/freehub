@@ -70,7 +70,7 @@ const POSITION: ComputePositionConfig = {
 };
 
 const BUTTON =
-  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex h-6 w-5 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:ring-3 [&_svg]:size-4";
+  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex h-6 w-5 items-center justify-center rounded-md outline-none transition-colors duration-180 focus-visible:ring-3 [&_svg]:size-4";
 
 // Keeps the handle where it is while its menu is open. The React handle has
 // no lock command of its own; its plugin reads this meta.
@@ -221,7 +221,7 @@ export function BlockHandle({
   return (
     <>
       <DragHandle
-        className="drag-handle flex items-center gap-px transition-opacity duration-150 data-[dragging=true]:opacity-0 max-sm:hidden pointer-coarse:hidden"
+        className="drag-handle flex items-center gap-px transition-opacity duration-180 data-[dragging=true]:opacity-0 max-sm:hidden pointer-coarse:hidden"
         computePositionConfig={POSITION}
         editor={editor}
         getReferencedVirtualElement={() =>

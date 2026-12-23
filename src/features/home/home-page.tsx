@@ -153,7 +153,7 @@ export function HomePage({
               ))}
             </div>
           ) : (
-            <Empty className="bg-muted/60 rounded-2xl py-10">
+            <Empty className="bg-card rounded-2xl py-10">
               <EmptyDescription className="mt-0">
                 Group boards and CRM tables into a project.
               </EmptyDescription>

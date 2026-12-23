@@ -40,7 +40,7 @@ export function TopBar({
               {index > 0 && <Divider />}
               {crumb.href ? (
                 <Link
-                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mx-1.5 flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 transition-colors duration-150 outline-none focus-visible:ring-3"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 -mx-1.5 flex min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 transition-colors duration-180 outline-none focus-visible:ring-3"
                   href={crumb.href}
                 >
                   {crumb.icon}

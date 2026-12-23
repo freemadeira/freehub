@@ -151,7 +151,7 @@ export function FileIcon({
       {badge && (
         <span
           className={cn(
-            "absolute bottom-[12%] -left-[10%] bg-current leading-[1.45] font-bold tracking-wide shadow-sm",
+            "absolute bottom-[12%] -left-[10%] bg-current leading-[1.45] font-bold tracking-wide",
             badge
           )}
         >
@@ -222,7 +222,7 @@ export function FolderIcon({
           fillOpacity={0.6}
         />
         <g
-          className="origin-bottom transition-transform duration-200 ease-out"
+          className="origin-bottom transition-transform duration-280 ease-out"
           style={{
             transform: open ? "perspective(60px) rotateX(-14deg)" : undefined,
           }}

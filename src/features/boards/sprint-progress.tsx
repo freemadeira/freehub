@@ -78,7 +78,7 @@ function BoardProgress({
         <FluidTooltip.Trigger>
           <Link
             aria-label={label}
-            className="hover:text-foreground focus-visible:ring-ring/50 -mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors duration-150 outline-none focus-visible:ring-3"
+            className="hover:text-foreground focus-visible:ring-ring/50 -mx-1 flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors duration-180 outline-none focus-visible:ring-3"
             href={boardPath(board, boards)}
           >
             <ProgressRing

@@ -81,7 +81,7 @@ const PAGE_SIZE = 50;
 export const OPENED_FROM_TABLE = { fromTable: true };
 
 const STICKY =
-  "sticky z-10 bg-card group-hover/row:bg-[color-mix(in_oklab,var(--card),var(--foreground)_2.5%)] group-data-selected/row:bg-[color-mix(in_oklab,var(--card),var(--primary)_10%)]";
+  "sticky z-10 bg-background group-not-data-selected/row:group-hover/row:bg-card group-data-selected/row:bg-[color-mix(in_oklab,var(--background),var(--primary)_10%)]";
 // A wide table squeezes cells below their width, and the names stick right
 // after the checkboxes, so this column must keep its full width.
 const SELECT_CELL = cn(STICKY, "left-0 w-11 min-w-11 pr-0");
@@ -145,7 +145,7 @@ function SortHeader({
   }
   return (
     <button
-      className="hover:text-foreground focus-visible:ring-ring/50 group/sort -mx-1.5 flex items-center gap-1 rounded-md px-1.5 py-1 transition-colors duration-150 outline-none focus-visible:ring-3"
+      className="hover:text-foreground focus-visible:ring-ring/50 group/sort -mx-1.5 flex items-center gap-1 rounded-md px-1.5 py-1 transition-colors duration-180 outline-none focus-visible:ring-3"
       onClick={header.column.getToggleSortingHandler()}
       type="button"
     >
@@ -153,7 +153,7 @@ function SortHeader({
       <Icon
         aria-hidden
         className={cn(
-          "size-3.5 transition-opacity duration-150",
+          "size-3.5 transition-opacity duration-180",
           !sorted &&
             "opacity-0 group-hover/sort:opacity-60 group-focus-visible/sort:opacity-60"
         )}
@@ -217,7 +217,7 @@ function BulkBar({
   };
 
   return (
-    <div className="bg-popover shadow-raised fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full py-1.5 pr-1.5 pl-4 text-sm">
+    <div className="bg-popover ring-border fixed bottom-4 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-1 overflow-x-auto rounded-full py-1.5 pr-1.5 pl-4 text-sm ring-1">
       <span className="shrink-0 font-medium tabular-nums">
         {selected.length} selected
       </span>
@@ -526,7 +526,7 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="border-input bg-card focus-within:border-ring focus-within:ring-ring/30 dark:bg-input/30 flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full border px-3 transition-[border-color,box-shadow] focus-within:ring-3 sm:max-w-72">
+        <label className="bg-field focus-within:inset-ring-ring flex h-9 min-w-0 flex-1 items-center gap-2 rounded-full px-3 transition-[box-shadow] focus-within:inset-ring-[1.5px] sm:max-w-72">
           <SearchIcon
             aria-hidden
             className="text-muted-foreground size-4 shrink-0"
@@ -579,7 +579,7 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
                       header.column.id === "select" && SELECT_CELL,
                       header.column.id === TITLE_FIELD &&
                         cn(STICKY, titleInset, "min-w-48"),
-                      "bg-card"
+                      "bg-background"
                     )}
                     key={header.id}
                   >
@@ -598,7 +598,7 @@ export function RecordsView({ onCreate, onImport }: RecordsViewProps) {
         <TableBody>
           {visibleRows.map((row) => (
             <TableRow
-              className="group/row hover:bg-foreground/[0.025] cursor-pointer"
+              className="group/row hover:not-data-selected:bg-card cursor-pointer"
               data-selected={row.getIsSelected() || undefined}
               key={row.id}
               onClick={(event) => open(event, row.original.record)}

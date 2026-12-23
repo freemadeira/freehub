@@ -37,7 +37,7 @@ function VerdictBadge({ verdict }: { verdict: Verdict }) {
   return (
     <span
       className={cn(
-        "shadow-surface pointer-events-none absolute top-3 left-3 flex h-7 items-center gap-1 rounded-full pr-3 pl-2 text-xs font-semibold text-white",
+        "pointer-events-none absolute top-3 left-3 flex h-7 items-center gap-1 rounded-full pr-3 pl-2 text-xs font-semibold text-white",
         verdict === "do" ? "bg-emerald-600" : "bg-red-600"
       )}
     >
@@ -73,7 +73,7 @@ function Caption({
     <figcaption className="px-2.5 pt-1.5 pb-2.5">
       <input
         aria-label="What it shows"
-        className="placeholder:text-muted-foreground/60 hover:bg-foreground/[0.03] focus-visible:bg-foreground/[0.03] w-full rounded-lg bg-transparent px-1.5 py-1.5 text-sm transition-colors duration-150 outline-none"
+        className="placeholder:text-muted-foreground hover:bg-foreground/[0.03] focus-visible:bg-foreground/[0.03] w-full rounded-lg bg-transparent px-1.5 py-1.5 text-sm transition-colors duration-180 outline-none"
         maxLength={MAX_CAPTION}
         onBlur={() => {
           if (typed !== undefined && typed.trim() !== file.caption) {
@@ -113,7 +113,7 @@ function Example({
   const verdict = verdictOf(file);
   const other: Verdict = verdict === "do" ? "dont" : "do";
   return (
-    <figure className="bg-card shadow-surface group/item flex h-full flex-col overflow-hidden rounded-2xl">
+    <figure className="bg-card group/item flex h-full flex-col overflow-hidden rounded-2xl">
       <div className="bg-muted relative aspect-[4/3]">
         <button
           aria-label={`Look at ${file.caption || file.name}`}
@@ -124,10 +124,10 @@ function Example({
           <BrandPicture className="size-full" file={file} />
         </button>
         <VerdictBadge verdict={verdict} />
-        <div className="absolute top-3 right-3 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover/item:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
+        <div className="absolute top-3 right-3 flex items-center gap-1 opacity-0 transition-opacity duration-180 group-hover/item:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
           {sortable.handle}
           <FileMenu
-            className="bg-background/85 shadow-surface size-7 rounded-full backdrop-blur-sm"
+            className="bg-background/85 size-7 rounded-full backdrop-blur-sm"
             editable={editable}
             edits={
               <DropdownMenuItem
@@ -180,7 +180,7 @@ export function ExamplesSection({
           className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
           editable={editable}
           group="examples"
-          handleClassName="bg-background/85 shadow-surface size-7 backdrop-blur-sm"
+          handleClassName="bg-background/85 size-7 backdrop-blur-sm"
           label={(file) => file.caption || file.name}
           parts={files}
           project={project}

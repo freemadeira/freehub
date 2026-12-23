@@ -6,6 +6,7 @@ import { distinctUntilChanged, map, of, switchMap, timer } from "rxjs";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useObservableValue } from "@/hooks/use-observable-value";
+import { EASE_OUT } from "@/lib/motion";
 import { unsynced$ } from "@/lib/publish";
 import { access$ } from "@/lib/relays";
 import { recheckSigner, signerState$ } from "@/lib/signer";
@@ -34,7 +35,7 @@ function Pill({ children }: { children: ReactNode }) {
           : { filter: "blur(4px)", opacity: 0, transition: { duration: 0.15 } }
       }
       initial={reduced ? { opacity: 0 } : { filter: "blur(4px)", opacity: 0 }}
-      transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+      transition={{ duration: 0.2, ease: EASE_OUT }}
     >
       {children}
     </motion.span>

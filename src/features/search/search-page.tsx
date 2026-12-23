@@ -165,7 +165,7 @@ function ProjectFilter({
     >
       <SelectTrigger
         aria-label="Project"
-        className="bg-foreground/5 hover:bg-foreground/10 data-popup-open:bg-foreground/10 h-7 max-w-48 gap-1.5 rounded-full border-0 px-3 text-xs font-medium"
+        className="bg-foreground/5 hover:bg-foreground/10 data-popup-open:bg-foreground/10 h-7 max-w-48 gap-1.5 rounded-full px-3 text-xs font-medium"
       >
         <SelectValue>
           {chosen ? (
@@ -203,7 +203,7 @@ function SearchField({
 }) {
   const openPalette = useOpenPalette();
   return (
-    <InputGroup className="shadow-surface dark:bg-card h-12 rounded-xl border-0">
+    <InputGroup className="h-12">
       <InputGroupAddon className="pr-1.5 pl-4">
         <SearchIcon aria-hidden className="size-5" />
       </InputGroupAddon>
@@ -283,7 +283,7 @@ function KindChips({
     >
       {(["all", ...searchedKinds()] as const).map((chip) => (
         <ToggleGroupItem
-          className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-pressed:bg-foreground/10 data-pressed:text-foreground h-7 shrink-0 rounded-full px-3 text-xs font-medium transition-colors duration-150"
+          className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-pressed:bg-foreground/10 data-pressed:text-foreground h-7 shrink-0 rounded-full px-3 text-xs font-medium transition-colors duration-180"
           key={chip}
           // Typing goes on in the field after a click.
           onMouseDown={(event) => event.preventDefault()}

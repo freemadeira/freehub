@@ -223,11 +223,11 @@ function CoverField({
     <div className="flex flex-col gap-2">
       <Label>Cover</Label>
       {shown ? (
-        <div className="group/cover relative overflow-hidden rounded-lg">
+        <div className="group/cover relative overflow-hidden rounded-xl">
           <img
             alt={fields.coverAlt}
             className={cn(
-              "image-outline aspect-video w-full rounded-lg object-cover",
+              "image-outline aspect-video w-full rounded-xl object-cover",
               upload && !upload.error && "opacity-70"
             )}
             src={shown}
@@ -263,17 +263,17 @@ function CoverField({
           {upload && !upload.error && (
             <div className="absolute inset-x-2 bottom-2 h-1 overflow-hidden rounded-full bg-black/30">
               <div
-                className="h-full bg-white transition-[width] duration-200 ease-out"
+                className="h-full bg-white transition-[width] duration-280 ease-out"
                 style={{ width: `${Math.round(upload.progress * 100)}%` }}
               />
             </div>
           )}
           {editable && !upload && (
-            <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity duration-150 group-hover/cover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
+            <div className="absolute top-2 right-2 flex gap-1 opacity-0 transition-opacity duration-180 group-hover/cover:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
               <Button
                 onClick={() => picker.current?.click()}
                 size="xs"
-                variant="outline"
+                variant="over"
               >
                 Change
               </Button>
@@ -281,7 +281,7 @@ function CoverField({
                 aria-label="Remove cover"
                 onClick={() => onShared({ cover: undefined })}
                 size="icon-xs"
-                variant="outline"
+                variant="over"
               >
                 <Trash2Icon />
               </Button>
@@ -290,7 +290,7 @@ function CoverField({
         </div>
       ) : (
         <Button
-          className="border-input h-24 rounded-lg border-dashed"
+          className="border-input h-24 rounded-xl border-dashed"
           disabled={!editable}
           onClick={() => picker.current?.click()}
           variant="ghost"
@@ -366,7 +366,7 @@ function TopicsField({
   };
   return (
     <Field hint="Shared by every language." id={id} label="Topics">
-      <div className="border-input bg-card dark:bg-input/30 focus-within:border-ring focus-within:ring-ring/30 flex min-h-9 flex-wrap items-center gap-1 rounded-lg border px-1.5 py-1 transition-[border-color,box-shadow] focus-within:ring-3">
+      <div className="bg-field focus-within:inset-ring-ring flex min-h-9 flex-wrap items-center gap-1 rounded-xl px-1.5 py-1 transition-[box-shadow] focus-within:inset-ring-[1.5px]">
         {fields.topics.map((topic) => (
           <span
             className="bg-foreground/6 flex items-center gap-0.5 rounded-md py-0.5 pr-0.5 pl-1.5 text-sm"
@@ -492,7 +492,7 @@ function DateField({
     >
       <Popover onOpenChange={setOpen} open={open}>
         <PopoverTrigger
-          className="border-input bg-card dark:bg-input/30 focus-visible:border-ring focus-visible:ring-ring/30 flex h-9 items-center gap-2 rounded-lg border px-3 text-left text-sm transition-[border-color,box-shadow] outline-none focus-visible:ring-3 disabled:opacity-50"
+          className="bg-field focus-visible:inset-ring-ring flex h-9 items-center gap-2 rounded-xl px-3 text-left text-sm transition-[box-shadow] outline-none focus-visible:inset-ring-[1.5px] disabled:opacity-50"
           disabled={!editable}
           id={id}
         >

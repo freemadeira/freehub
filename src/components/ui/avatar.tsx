@@ -50,7 +50,7 @@ function AvatarGroup({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "*:data-[slot=avatar]:ring-card flex -space-x-1.5 *:data-[slot=avatar]:ring-2",
+        "*:data-[slot=avatar]:ring-surface flex -space-x-1.5 *:data-[slot=avatar]:ring-2",
         className
       )}
       data-slot="avatar-group"
@@ -66,7 +66,7 @@ function AvatarGroupCount({
   return (
     <div
       className={cn(
-        "bg-muted text-muted-foreground ring-card relative flex size-6 shrink-0 items-center justify-center rounded-full text-[0.7rem] tabular-nums ring-2",
+        "text-muted-foreground ring-surface relative flex size-6 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_oklab,var(--surface),var(--foreground)_8%)] text-[0.7rem] tabular-nums ring-2",
         className
       )}
       data-slot="avatar-group-count"

@@ -46,7 +46,7 @@ export function FilterGroup({
       >
         {options.map((option) => (
           <ToggleGroupItem
-            className="hover:bg-foreground/5 data-pressed:bg-primary/15 data-pressed:inset-ring-primary/60 inset-ring-border flex h-7 max-w-full items-center gap-1.5 rounded-full px-2.5 text-xs inset-ring transition-[background-color,box-shadow] duration-150"
+            className="hover:bg-foreground/5 data-pressed:bg-primary/20 data-pressed:inset-ring-foreground/50 inset-ring-border flex h-7 max-w-full items-center gap-1.5 rounded-full px-2.5 text-xs inset-ring transition-[background-color,box-shadow] duration-180"
             key={option.value}
             value={option.value}
           >

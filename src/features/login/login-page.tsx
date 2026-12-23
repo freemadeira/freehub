@@ -18,18 +18,17 @@ import {
   loginWithExtension,
   waitForExtension,
 } from "@/lib/login";
+import { EASE_OUT } from "@/lib/motion";
 import { errorMessage } from "@/lib/utils";
 
 const QR_LIFETIME = 180_000;
-const EASE = [0.23, 1, 0.32, 1] as const;
-
-const STAGGER: Variants = { show: { transition: { staggerChildren: 0.08 } } };
+const STAGGER: Variants = { show: { transition: { staggerChildren: 0.09 } } };
 const RISE: Variants = {
-  hidden: { filter: "blur(4px)", opacity: 0, y: 12 },
+  hidden: { filter: "blur(6px)", opacity: 0, y: 16 },
   show: {
     filter: "blur(0px)",
     opacity: 1,
-    transition: { duration: 0.4, ease: EASE },
+    transition: { duration: 0.9, ease: EASE_OUT },
     y: 0,
   },
 };
@@ -41,12 +40,12 @@ const SWAP = {
   animate: {
     filter: "blur(0px)",
     opacity: 1,
-    transition: { duration: 0.2, ease: EASE },
+    transition: { duration: 0.28, ease: EASE_OUT },
   },
   exit: {
     filter: "blur(4px)",
     opacity: 0,
-    transition: { duration: 0.12, ease: EASE },
+    transition: { duration: 0.12, ease: EASE_OUT },
   },
   initial: { filter: "blur(4px)", opacity: 0 },
 };
@@ -114,7 +113,7 @@ function SignerQr({
 
   return (
     <div className="flex w-full flex-col items-center gap-3">
-      <div className="shadow-surface image-outline relative rounded-2xl bg-white p-3">
+      <div className="image-outline relative rounded-2xl bg-white p-3">
         <QrCode
           className={live ? "size-56" : "size-56 opacity-15 blur-xs"}
           value={uri}
@@ -284,7 +283,12 @@ export function LoginPage() {
   }, [extension]);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center px-6 pt-16 pb-10 sm:pt-[16dvh]">
+    <main className="relative isolate flex min-h-dvh flex-col items-center px-6 pt-16 pb-10 sm:pt-[16dvh]">
+      <div aria-hidden className="glow">
+        <i />
+        <i />
+        <i />
+      </div>
       <motion.div
         animate="show"
         className="flex w-full max-w-xs flex-col items-center gap-10"

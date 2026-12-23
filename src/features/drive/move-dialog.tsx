@@ -19,7 +19,7 @@ import { canMoveInto, pathTo, TOP } from "@/lib/drive";
 import { countItems, moveItems } from "@/lib/drive-actions";
 
 const OPTION =
-  "hover:bg-accent focus-visible:bg-accent flex h-9 w-full min-w-0 shrink-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm outline-none transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40";
+  "hover:bg-accent focus-visible:bg-accent flex h-9 w-full min-w-0 shrink-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm outline-none transition-colors duration-180 disabled:pointer-events-none disabled:opacity-40";
 
 /** Where the entries sit now, when they all sit in the same place. */
 function homeOf(entries: Entry[]): string | undefined | null {

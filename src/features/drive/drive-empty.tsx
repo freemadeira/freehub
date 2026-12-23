@@ -91,7 +91,7 @@ function Nothing({
   description: string;
 }) {
   return (
-    <Empty className="bg-muted/50 rounded-3xl py-14">
+    <Empty className="bg-card rounded-3xl py-14">
       {icon}
       <EmptyTitle>{title}</EmptyTitle>
       <EmptyDescription className="max-w-sm">{description}</EmptyDescription>

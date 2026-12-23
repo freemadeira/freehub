@@ -97,7 +97,7 @@ function MenuItem({ id, command, active, onHover, onPick }: MenuItemProps) {
       role="option"
       tabIndex={-1}
     >
-      <span className="bg-background shadow-surface flex size-8 shrink-0 items-center justify-center rounded-md">
+      <span className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-md">
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1 truncate">{command.label}</span>
@@ -135,7 +135,7 @@ export function SlashMenu({
   return createPortal(
     <div
       aria-label="Blocks"
-      className="bg-popover text-popover-foreground shadow-raised flex max-h-80 w-72 flex-col overflow-y-auto overscroll-contain rounded-xl p-1 transition-[opacity,scale] duration-150 ease-out starting:scale-[0.96] starting:opacity-0"
+      className="bg-popover text-popover-foreground ring-border flex max-h-80 w-72 flex-col overflow-y-auto overscroll-contain rounded-xl p-1 ring-1 transition-[opacity,scale] duration-180 ease-out starting:scale-[0.96] starting:opacity-0"
       id={id}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the popup of the text's "/" combobox
       role="listbox"

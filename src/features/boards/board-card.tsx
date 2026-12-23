@@ -7,7 +7,7 @@ import type { Board } from "@/lib/model";
 const VISIBLE_MEMBERS = 5;
 
 export const CARD_SURFACE =
-  "bg-card shadow-surface hover:shadow-raised focus-visible:ring-ring/50 flex min-h-36 flex-col gap-2 rounded-2xl p-5 transition-[box-shadow,scale] duration-150 ease-out outline-none focus-visible:ring-3 active:scale-[0.99]";
+  "[--surface:var(--card)] hover:[--surface:var(--muted)] bg-surface focus-visible:ring-ring/50 flex min-h-36 flex-col gap-2 rounded-2xl p-5 transition-[background-color,scale] duration-180 ease-out outline-none focus-visible:ring-3 active:scale-[0.99]";
 
 export function MemberAvatars({
   members,

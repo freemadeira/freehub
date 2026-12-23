@@ -56,7 +56,7 @@ function Specimen({
 
   return (
     <DropTarget onFiles={editable && uploaded ? add : undefined}>
-      <article className="bg-card shadow-surface group/specimen flex flex-col gap-6 overflow-hidden rounded-2xl p-5 sm:p-7">
+      <article className="bg-card group/specimen flex flex-col gap-6 overflow-hidden rounded-2xl p-5 sm:p-7">
         <header className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
             <h3 className="truncate text-lg font-medium">{font.family}</h3>
@@ -88,7 +88,7 @@ function Specimen({
               </a>
             )}
             {editable && (
-              <span className="flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover/specimen:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
+              <span className="flex items-center gap-1 opacity-0 transition-opacity duration-180 group-hover/specimen:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100">
                 <Button
                   aria-label={`Edit ${font.family}`}
                   onClick={onEdit}
@@ -120,7 +120,7 @@ function Specimen({
         </div>
         {weights.length > 0 && (
           <ul
-            className="flex flex-wrap gap-x-6 gap-y-2 border-t pt-4"
+            className="flex flex-wrap gap-x-6 gap-y-2"
             style={{ fontFamily: family }}
           >
             {weights.map((weight) => (

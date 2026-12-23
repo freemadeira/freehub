@@ -186,7 +186,7 @@ export function appTarget(href: string): AppTarget | undefined {
 }
 
 const LINK =
-  "font-medium underline decoration-current/30 underline-offset-3 transition-[text-decoration-color] duration-150 ease-out hover:decoration-current";
+  "font-medium underline decoration-current/30 underline-offset-3 transition-[text-decoration-color] duration-180 ease-out hover:decoration-current";
 const BADGE =
   "bg-foreground/6 rounded-md px-1 py-px font-medium no-underline box-decoration-clone";
 
@@ -288,7 +288,7 @@ function Badge({
   }
   const className = cn(
     BADGE,
-    "hover:bg-foreground/10 focus-visible:ring-ring/50 transition-colors duration-150 outline-none focus-visible:ring-3"
+    "hover:bg-foreground/10 focus-visible:ring-ring/50 transition-colors duration-180 outline-none focus-visible:ring-3"
   );
   const path = appPath(href) ?? href;
   if (!preview) {
@@ -314,7 +314,7 @@ function Badge({
           side="top"
           sideOffset={6}
         >
-          <PreviewCard.Popup className="bg-popover text-popover-foreground shadow-raised w-72 origin-(--transform-origin) overflow-hidden rounded-xl text-sm transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
+          <PreviewCard.Popup className="bg-popover text-popover-foreground ring-border w-72 origin-(--transform-origin) overflow-hidden rounded-xl text-sm ring-1 transition-[opacity,scale] duration-180 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
             <PreviewBody icon={icon} preview={preview} title={title} />
           </PreviewCard.Popup>
         </PreviewCard.Positioner>

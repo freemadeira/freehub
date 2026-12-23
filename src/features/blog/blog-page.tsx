@@ -23,8 +23,9 @@ import { createPost } from "@/lib/blog-actions";
 import { canEdit } from "@/lib/model";
 import type { Project } from "@/lib/project";
 
+/** By the list's own width, as the sidebar takes its share of the window's. */
 const ROW =
-  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 sm:grid-cols-[minmax(0,1fr)_7rem_11rem_8rem_4.5rem]";
+  "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 @3xl:grid-cols-[minmax(0,1fr)_7rem_11rem_8rem_4.5rem]";
 
 /** How the post stands overall: waiting changes first, then whether any language is out. */
 function overall(post: Post): PostStatus {
@@ -65,7 +66,7 @@ function PostRow({
       <Link
         className={cn(
           ROW,
-          "hover:bg-foreground/5 focus-visible:ring-ring/50 rounded-xl py-3 transition-colors duration-150 outline-none focus-visible:ring-3"
+          "hover:bg-foreground/5 focus-visible:ring-ring/50 rounded-xl py-3 transition-colors duration-180 outline-none focus-visible:ring-3"
         )}
         href={postPath(project, post, name)}
       >
@@ -108,15 +109,15 @@ function PostRow({
             );
           })}
         </span>
-        <span className="text-muted-foreground flex items-center gap-2 text-sm max-sm:hidden">
+        <span className="text-muted-foreground flex items-center gap-2 text-sm @max-3xl:hidden">
           <span
             aria-hidden
             className={cn("size-2 shrink-0 rounded-full", STATUS_DOTS[status])}
           />
           <span className="truncate">{STATUS_LABELS[status]}</span>
         </span>
-        <TimelineTime at={post.updatedAt} className="text-sm max-sm:hidden" />
-        <AvatarStack className="max-sm:hidden" pubkeys={bylineOf(post)} />
+        <TimelineTime at={post.updatedAt} className="text-sm @max-3xl:hidden" />
+        <AvatarStack className="@max-3xl:hidden" pubkeys={bylineOf(post)} />
       </Link>
     </li>
   );
@@ -141,12 +142,12 @@ export function BlogPage({
   const languages = website.locales.map(languageName).join(" and ");
 
   let body = (
-    <div className="flex flex-col gap-1">
+    <div className="@container flex flex-col gap-1">
       <div
         aria-hidden
         className={cn(
           ROW,
-          "text-muted-foreground pb-1 text-xs font-medium max-sm:hidden"
+          "text-muted-foreground pb-1 text-xs font-medium @max-3xl:hidden"
         )}
       >
         <span>Title</span>
@@ -177,7 +178,7 @@ export function BlogPage({
     );
   } else if (blog.posts.length === 0) {
     body = editable ? (
-      <Empty className="bg-muted/60 rounded-2xl py-10">
+      <Empty className="bg-card rounded-2xl py-10">
         <EmptyDescription className="mt-0 max-w-sm">
           Write the posts {website.name} publishes, in {languages}. They stay
           drafts until you publish them.

@@ -1,16 +1,35 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/dm-sans/wght-italic.css";
 
 @custom-variant dark (&:is(.dark *));
 
+/* The FREE Madeira brand, Freehub's default look. An organisation's accent, from
+   config.json, takes the place of --primary; see applyAccent() in lib/theme.ts. */
+
+@theme {
+  /* 180 ms for a press, a hover or a menu, 280 ms for dialogs and what moves, on
+     one easing; lib/motion.ts has it for scripts. */
+  --default-transition-duration: 180ms;
+  --default-transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* DM Sans reads best a touch under the usual 600 and 700. */
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+
+  --tracking-tight: -0.022em;
+}
+
 @theme inline {
-  --font-sans:
-    "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --color-ring: var(--ring);
   --color-input: var(--input);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -20,11 +39,15 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-text: var(--primary-text);
   --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-surface: var(--surface);
+  --color-thumb: var(--thumb);
   --color-foreground: var(--foreground);
   --color-background: var(--background);
   --color-sidebar: var(--sidebar);
@@ -36,79 +59,98 @@
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-3xl: calc(var(--radius) * 2.4);
+  --radius-4xl: calc(var(--radius) * 2.8);
 }
 
+/* Surfaces are told apart by tint alone, with no shadows: the page, then cards,
+   then what sits on a card. Menus and dialogs float with a hairline around them. */
 :root {
   --radius: 0.625rem;
-  --background: #fbf7f0;
-  --foreground: #090506;
-  --card: #ffffff;
-  --card-foreground: #090506;
-  --popover: #ffffff;
-  --popover-foreground: #090506;
-  --primary: #ffcb05;
-  --primary-foreground: #090506;
-  --secondary: #f6eede;
-  --secondary-foreground: #090506;
-  --muted: #f3ecdf;
-  --muted-foreground: #696971;
-  --accent: #f6eede;
-  --accent-foreground: #090506;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: rgb(9 5 6 / 0.1);
-  --input: rgb(9 5 6 / 0.14);
-  --ring: #090506;
-  --sidebar: #f6f0e6;
-  --sidebar-foreground: #090506;
-  --sidebar-accent: rgb(9 5 6 / 0.05);
-  --sidebar-accent-foreground: #090506;
-  --sidebar-border: rgb(9 5 6 / 0.08);
-  --shadow-surface:
-    0 0 0 1px rgb(9 5 6 / 0.06), 0 1px 2px -1px rgb(9 5 6 / 0.08),
-    0 2px 4px rgb(9 5 6 / 0.03);
-  --shadow-raised:
-    0 0 0 1px rgb(9 5 6 / 0.06), 0 6px 12px -4px rgb(9 5 6 / 0.08),
-    0 16px 32px -8px rgb(9 5 6 / 0.14);
+  --background: oklch(99.4% 0.003 90);
+  --foreground: oklch(12.28% 0.0097 359.83);
+  --card: oklch(96.6% 0.006 85);
+  --popover: oklch(100% 0 0);
+  --primary: oklch(86.33% 0.1758 89.84);
+  --primary-foreground: oklch(12.28% 0.0097 359.83);
+  /* Lighter, or darker where applyAccent() finds that its text needs it. */
+  --primary-hover: color-mix(
+    in oklab,
+    var(--primary),
+    var(--primary-shift, white 24%)
+  );
+  /* The accent as text or an icon: too pale to read on a light page, so it's
+     the text's colour there. */
+  --primary-text: var(--foreground);
+  --secondary: oklch(94.2% 0.008 85);
+  --muted: oklch(94.2% 0.008 85);
+  --muted-foreground: oklch(48% 0.01 70);
+  --accent: oklch(95% 0.007 85);
+  --destructive: oklch(55% 0.19 30);
+  --border: oklch(12.28% 0.0097 359.83 / 0.1);
+  --input: oklch(12.28% 0.0097 359.83 / 0.18);
+  /* What's typed into: a tint of whatever it sits on. */
+  --field: oklch(12.28% 0.0097 359.83 / 0.055);
+  /* What slides along a track to the choice that's on. */
+  --thumb: oklch(100% 0 0);
+  /* The lights behind the login screen, all from the accent. */
+  --glow-1: oklch(from var(--primary) 0.92 calc(c * 0.68) h);
+  --glow-2: oklch(from var(--primary) 0.92 calc(c * 0.34) calc(h - 30));
+  --glow-3: oklch(from var(--primary) 0.97 calc(c * 0.26) calc(h + 10));
+  --sidebar-accent: oklch(12.28% 0.0097 359.83 / 0.035);
 }
 
 .dark {
-  --background: #090506;
-  --foreground: #ffffff;
-  --card: #1f191a;
-  --card-foreground: #ffffff;
-  --popover: #1a1516;
-  --popover-foreground: #ffffff;
-  --secondary: #221c1d;
-  --secondary-foreground: #ffffff;
-  --muted: #1c1718;
-  --muted-foreground: #a3a3aa;
-  --accent: #2a2425;
-  --accent-foreground: #ffffff;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 0.1);
-  --input: oklch(1 0 0 / 0.15);
-  --ring: var(--primary);
-  --sidebar: #110c0d;
-  --sidebar-foreground: #ffffff;
-  --sidebar-accent: oklch(1 0 0 / 0.06);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: oklch(1 0 0 / 0.08);
-  --shadow-surface: 0 0 0 1px oklch(1 0 0 / 0.07), 0 1px 2px rgb(0 0 0 / 0.5);
-  --shadow-raised:
-    0 0 0 1px oklch(1 0 0 / 0.09), 0 8px 24px -6px rgb(0 0 0 / 0.7);
+  --background: oklch(13.5% 0.008 50);
+  --foreground: oklch(98% 0.004 85);
+  --card: oklch(19.5% 0.011 58);
+  --popover: oklch(18% 0.01 55);
+  --primary-hover: color-mix(
+    in oklab,
+    var(--primary),
+    var(--primary-shift, white 16%)
+  );
+  --primary-text: oklch(from var(--primary) max(l, 0.8) c h);
+  --secondary: oklch(25% 0.012 60);
+  --muted: oklch(25% 0.012 60);
+  --muted-foreground: oklch(74% 0.01 75);
+  --accent: oklch(25% 0.012 60);
+  --destructive: oklch(72% 0.17 28);
+  --border: oklch(98% 0.004 85 / 0.12);
+  --input: oklch(98% 0.004 85 / 0.2);
+  --field: oklch(98% 0.004 85 / 0.08);
+  --thumb: oklch(32% 0.012 60);
+  --glow-1: oklch(from var(--primary) 0.48 calc(c * 0.63) calc(h - 8));
+  --glow-2: oklch(from var(--primary) 0.38 calc(c * 0.57) calc(h - 45));
+  --glow-3: oklch(from var(--primary) 0.28 calc(c * 0.28) calc(h - 20));
+  --sidebar-accent: oklch(98% 0.004 85 / 0.045);
 }
 
-@utility shadow-surface {
-  box-shadow: var(--shadow-surface);
+/* Named again for a dark panel on a light page, like the file preview: a variable
+   made of others keeps the values it had where it was set. */
+:root,
+.dark {
+  --card-foreground: var(--foreground);
+  /* What's under a stack of avatars, so the rings between them match it. */
+  --surface: var(--background);
+  --popover-foreground: var(--foreground);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --ring: var(--foreground);
+  --sidebar: var(--background);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
 }
 
-@utility shadow-raised {
-  box-shadow: var(--shadow-raised);
+/* A page's own title: a doc, a post, an event, a brand. */
+@utility page-title {
+  font-size: clamp(1.875rem, 1.25rem + 2vw, 2.375rem);
+  font-weight: 500;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
 }
 
 @utility image-outline {
@@ -168,7 +210,8 @@
   }
 
   ::selection {
-    background: color-mix(in oklab, var(--primary) 45%, transparent);
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -180,13 +223,174 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation: none;
-      mix-blend-mode: normal;
+/* Switching light and dark: light spreads out from where it was picked, behind a
+   golden rim, like a sunrise; for dark, it draws back in. See lib/theme.ts. */
+@property --sun-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+[data-theme-switch]::view-transition {
+  --sun-rim: 6vmax;
+  /* Only a ring: where a browser fails to paint the new page, the real one shows. */
+  background: radial-gradient(
+    circle at var(--sun-x) var(--sun-y),
+    transparent calc(var(--sun-r) - var(--sun-rim)),
+    var(--primary) 0 calc(var(--sun-r) + var(--sun-rim)),
+    transparent 0
+  );
+  animation: sunrise 800ms cubic-bezier(0.3, 0, 0.3, 1) both;
+}
+
+[data-theme-switch="dark"]::view-transition {
+  animation-direction: reverse;
+  /* Reversed too: it sets off at once and settles where it was picked. */
+  animation-timing-function: cubic-bezier(0.6, 0, 0.6, 0.8);
+}
+
+@keyframes sunrise {
+  from {
+    --sun-r: calc(-1 * var(--sun-rim));
+  }
+
+  to {
+    --sun-r: calc(
+      hypot(
+          max(var(--sun-x), 100vw - var(--sun-x)),
+          max(var(--sun-y), 100lvh - var(--sun-y))
+        ) +
+        var(--sun-rim)
+    );
+  }
+}
+
+/* The dark page, with a hole where the light is. */
+[data-theme-switch]::view-transition-old(root),
+[data-theme-switch]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  mask-image: radial-gradient(
+    circle at var(--sun-x) var(--sun-y),
+    transparent var(--sun-r),
+    rgb(0 0 0 / 0.2) calc(var(--sun-r) + var(--sun-rim) * 0.25),
+    rgb(0 0 0 / 0.8) calc(var(--sun-r) + var(--sun-rim) * 0.65),
+    #000 calc(var(--sun-r) + var(--sun-rim))
+  );
+}
+
+/* The light page, on top of it. */
+[data-theme-switch="light"]::view-transition-new(root),
+[data-theme-switch="dark"]::view-transition-old(root) {
+  z-index: 1;
+  mask-image: radial-gradient(
+    circle at var(--sun-x) var(--sun-y),
+    #000 calc(var(--sun-r) - var(--sun-rim)),
+    rgb(0 0 0 / 0.8) calc(var(--sun-r) - var(--sun-rim) * 0.65),
+    rgb(0 0 0 / 0.2) calc(var(--sun-r) - var(--sun-rim) * 0.25),
+    transparent var(--sun-r)
+  );
+}
+
+/* Soft lights in the accent's colour that drift like the sun on the sea, behind
+   the login screen. They fade out before any text to read. */
+@layer components {
+  .glow {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: -1;
+    height: 70dvh;
+    overflow: hidden;
+    opacity: 0.6;
+    pointer-events: none;
+    mask-image: linear-gradient(#000 20%, transparent 90%);
+
+    & i {
+      position: absolute;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      /* They come to rest where they set off, so a login left open costs nothing. */
+      animation: glow-1 18s ease-in-out 4 alternate;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
     }
+
+    & i:nth-child(1) {
+      top: -36%;
+      left: -12%;
+      width: 72%;
+      background: radial-gradient(closest-side, var(--glow-1), transparent);
+    }
+
+    & i:nth-child(2) {
+      top: -20%;
+      right: -18%;
+      width: 64%;
+      background: radial-gradient(closest-side, var(--glow-2), transparent);
+      animation-name: glow-2;
+      animation-duration: 23.4s;
+    }
+
+    & i:nth-child(3) {
+      top: 20%;
+      left: 14%;
+      width: 86%;
+      background: radial-gradient(closest-side, var(--glow-3), transparent);
+      animation-name: glow-3;
+      animation-duration: 14.4s;
+    }
+  }
+}
+
+@keyframes glow-1 {
+  to {
+    transform: translate(22%, 26%) scale(1.16);
+  }
+}
+
+@keyframes glow-2 {
+  to {
+    transform: translate(-24%, 22%) scale(0.86);
+  }
+}
+
+@keyframes glow-3 {
+  to {
+    transform: translate(-14%, -22%) scale(1.12);
+  }
+}
+
+/* Cards and popups say what they are to the avatars stacked on them. */
+@layer components {
+  .bg-card {
+    --surface: var(--card);
+  }
+
+  .bg-popover {
+    --surface: var(--popover);
+  }
+
+  /* In the dark a popup is nearly a card's colour, so cards on one step up. */
+  :is(.dark, .dark *).bg-popover {
+    --card: oklch(23% 0.012 60);
+  }
+}
+
+/* High contrast modes drop tints and rings, so what they tell apart gets outlines. */
+@media (forced-colors: active) {
+  .bg-field,
+  .bg-popover,
+  [data-slot="switch"] {
+    outline: 1px solid;
+  }
+
+  .bg-field:focus-within,
+  :focus-visible {
+    outline: 2px solid Highlight !important;
   }
 }
 
@@ -210,7 +414,7 @@
     & :where(h1, h2, h3, h4, h5, h6) {
       margin-top: 1rem;
       margin-bottom: 0.25rem;
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
       line-height: 1.3;
     }
 
@@ -288,9 +492,48 @@
       }
     }
 
+    /* Drawn like the app's own checkbox. */
     & input[type="checkbox"] {
+      display: grid;
+      width: 1rem;
+      height: 1rem;
+      border: 1px solid color-mix(in oklab, var(--foreground) 45%, transparent);
+      border-radius: 5px;
+      appearance: none;
       cursor: pointer;
-      accent-color: var(--primary);
+      place-content: center;
+      transition:
+        background-color 180ms var(--ease-out),
+        border-color 180ms var(--ease-out);
+
+      &:checked {
+        border-color: var(--primary);
+        background: var(--primary);
+
+        &::before {
+          width: 0.625rem;
+          height: 0.625rem;
+          background: var(--primary-foreground);
+          clip-path: polygon(
+            14% 47%,
+            4% 58%,
+            38% 91%,
+            98% 23%,
+            87% 13%,
+            37% 69%
+          );
+          content: "";
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+      }
+
+      &:disabled {
+        cursor: default;
+      }
     }
 
     /* The text being linked, while focus is in the link field. */
@@ -311,7 +554,7 @@
       text-decoration: underline;
       text-decoration-color: color-mix(in oklab, currentColor 30%, transparent);
       text-underline-offset: 3px;
-      transition: text-decoration-color 150ms ease-out;
+      transition: text-decoration-color 180ms var(--ease-out);
 
       &:hover {
         text-decoration-color: currentColor;
@@ -319,7 +562,7 @@
     }
 
     & strong {
-      font-weight: 600;
+      font-weight: var(--font-weight-bold);
     }
 
     & s {
@@ -386,7 +629,7 @@
 
     & th {
       background: var(--muted);
-      font-weight: 600;
+      font-weight: var(--font-weight-semibold);
     }
 
     & .selectedCell::after {
@@ -475,17 +718,18 @@
       text-align: center;
     }
 
-    /* A blog post's pull quotes: bold capitals under a corner bracket, as
-       the website shows them. The bracket is drawn after, since an empty
+    /* A blog post's pull quotes: large, under a corner bracket, as the
+       website shows them. The bracket is drawn after, since an empty
        one's placeholder is drawn before. */
     & .pull-quote {
       position: relative;
       margin-block: 1.75rem;
       padding: 0.75rem 0 0 2.25rem;
-      font-weight: 700;
-      line-height: 1.5;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
+      font-size: 1.375em;
+      font-weight: 500;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      text-wrap: balance;
 
       &::after {
         position: absolute;
@@ -507,7 +751,7 @@
       box-decoration-break: clone;
       background: linear-gradient(
         transparent 40%,
-        color-mix(in oklab, var(--primary) 70%, transparent) 40%
+        oklch(from var(--primary) max(l, 0.8) c h / 0.7) 40%
       );
       padding-inline: 0.1em;
       color: inherit;
@@ -530,7 +774,6 @@
       float: left;
       height: 0;
       color: var(--muted-foreground);
-      opacity: 0.7;
       pointer-events: none;
     }
 

@@ -41,31 +41,19 @@ export function Person({ pubkey }: { pubkey: string }) {
 /** Stacked avatars of the first few people, then a count. */
 export function AvatarStack({
   pubkeys,
-  surface = "card",
   className,
 }: {
   pubkeys: string[];
-  /** What the stack sits on, so the rings between avatars match it. */
-  surface?: "card" | "popover";
   className?: string;
 }) {
   const hidden = pubkeys.length - STACKED;
-  const onPopover = surface === "popover";
   return (
-    <AvatarGroup
-      className={cn(
-        "-space-x-1",
-        onPopover && "*:data-[slot=avatar]:ring-popover",
-        className
-      )}
-    >
+    <AvatarGroup className={cn("-space-x-1", className)}>
       {pubkeys.slice(0, STACKED).map((pubkey) => (
         <UserAvatar key={pubkey} pubkey={pubkey} size="xs" />
       ))}
       {hidden > 0 && (
-        <AvatarGroupCount
-          className={cn("size-5 text-[0.625rem]", onPopover && "ring-popover")}
-        >
+        <AvatarGroupCount className="size-5 text-[0.625rem]">
           +{hidden}
         </AvatarGroupCount>
       )}
@@ -84,7 +72,7 @@ export function People({ pubkeys }: { pubkeys: string[] }) {
   }
   return (
     <>
-      <AvatarStack className="shrink-0" pubkeys={pubkeys} surface="popover" />
+      <AvatarStack className="shrink-0" pubkeys={pubkeys} />
       <span className="truncate">
         {pubkeys.map((pubkey, index) => (
           <Fragment key={pubkey}>

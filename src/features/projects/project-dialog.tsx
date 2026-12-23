@@ -90,7 +90,7 @@ function SlugField({
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={id}>Link</Label>
-      <div className="border-input bg-card focus-within:border-ring focus-within:ring-ring/30 has-aria-invalid:border-destructive has-aria-invalid:ring-destructive/20 dark:bg-input/30 flex h-9 items-center rounded-lg border pl-3 transition-[border-color,box-shadow] focus-within:ring-3 has-aria-invalid:ring-3">
+      <div className="bg-field focus-within:inset-ring-ring has-aria-invalid:inset-ring-destructive flex h-9 items-center rounded-xl pl-3 transition-[box-shadow] focus-within:inset-ring-[1.5px] has-aria-invalid:inset-ring-[1.5px]">
         <span className="text-muted-foreground font-mono text-sm select-none">
           /p/
         </span>

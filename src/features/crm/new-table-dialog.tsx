@@ -36,7 +36,7 @@ function PackOption({
     <button
       aria-pressed={selected}
       className={cn(
-        "focus-visible:ring-ring/50 flex items-start gap-3 rounded-xl p-3 text-left transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-3",
+        "focus-visible:ring-ring/50 flex items-start gap-3 rounded-xl p-3 text-left transition-[background-color,box-shadow] duration-180 outline-none focus-visible:ring-3",
         selected
           ? "bg-primary/10 inset-ring-primary inset-ring-2"
           : "hover:bg-foreground/5 inset-ring-border inset-ring"

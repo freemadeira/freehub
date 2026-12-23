@@ -19,7 +19,7 @@ export function RecentFiles({
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {files.map((file) => (
         <Link
-          className="bg-card shadow-surface hover:shadow-raised focus-visible:ring-ring/50 flex min-w-0 flex-col rounded-2xl p-1.5 transition-[box-shadow,scale] duration-150 ease-out outline-none focus-visible:ring-3 active:scale-[0.98]"
+          className="bg-card hover:bg-muted focus-visible:ring-ring/50 flex min-w-0 flex-col rounded-2xl p-1.5 transition-[background-color,scale] duration-180 ease-out outline-none focus-visible:ring-3 active:scale-[0.98]"
           href={fileHref(project, file)}
           key={file.id}
         >

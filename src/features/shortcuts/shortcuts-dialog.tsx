@@ -144,7 +144,7 @@ export function ShortcutsDialog({
           <DialogHeader>
             <DialogTitle>Keyboard shortcuts</DialogTitle>
           </DialogHeader>
-          <label className="bg-foreground/5 focus-within:bg-card focus-within:ring-ring/40 flex h-9 items-center gap-2 rounded-lg px-3 transition-[background-color,box-shadow] duration-150 focus-within:ring-2">
+          <label className="bg-field focus-within:inset-ring-ring flex h-9 items-center gap-2 rounded-xl px-3 transition-[box-shadow] focus-within:inset-ring-[1.5px]">
             <SearchIcon
               aria-hidden
               className="text-muted-foreground size-4 shrink-0"

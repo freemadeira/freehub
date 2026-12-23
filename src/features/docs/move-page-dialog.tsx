@@ -16,7 +16,7 @@ import { canMoveUnder, movePage } from "@/lib/docs-actions";
 import type { Project } from "@/lib/project";
 
 const OPTION =
-  "hover:bg-accent focus-visible:bg-accent flex h-8 w-full min-w-0 shrink-0 items-center gap-2 rounded-lg px-2 text-left text-sm outline-none transition-colors duration-150 [&>svg]:text-muted-foreground";
+  "hover:bg-accent focus-visible:bg-accent flex h-8 w-full min-w-0 shrink-0 items-center gap-2 rounded-lg px-2 text-left text-sm outline-none transition-colors duration-180 [&>svg]:text-muted-foreground";
 
 interface MovePageDialogProps {
   project: Project;

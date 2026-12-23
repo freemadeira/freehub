@@ -317,10 +317,10 @@ function Illustration({
       >
         <BrandPicture className="size-full" file={file} />
       </button>
-      <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover/item:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
+      <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity duration-180 group-hover/item:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
         {sortable.handle}
         <FileMenu
-          className="bg-background/85 shadow-surface size-7 rounded-full backdrop-blur-sm"
+          className="bg-background/85 size-7 rounded-full backdrop-blur-sm"
           editable={editable}
           file={file}
           project={project}
@@ -357,7 +357,7 @@ export function IllustrationsSection({
           className="grid grid-cols-2 gap-3 lg:grid-cols-3"
           editable={editable}
           group="illustrations"
-          handleClassName="bg-background/85 shadow-surface size-7 backdrop-blur-sm"
+          handleClassName="bg-background/85 size-7 backdrop-blur-sm"
           label={(file) => file.name}
           parts={files}
           project={project}
@@ -421,7 +421,7 @@ function PatternTile({
   const ratio = file.width && file.height ? file.height / file.width : 1;
   return (
     <figure
-      className="shadow-surface group/item relative aspect-[4/3] overflow-hidden rounded-2xl transition-[background-color] duration-200"
+      className="image-outline group/item relative aspect-[4/3] overflow-hidden rounded-2xl transition-[background-color] duration-280"
       style={{
         backgroundColor: background,
         backgroundImage: url ? `url("${url}")` : undefined,
@@ -436,10 +436,10 @@ function PatternTile({
         />
       )}
       <figcaption className="sr-only">{file.name}</figcaption>
-      <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity duration-150 group-hover/item:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
+      <div className="absolute top-2 right-2 flex items-center gap-1 opacity-0 transition-opacity duration-180 group-hover/item:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
         {sortable.handle}
         <FileMenu
-          className="bg-background/85 shadow-surface size-7 rounded-full backdrop-blur-sm"
+          className="bg-background/85 size-7 rounded-full backdrop-blur-sm"
           editable={editable}
           file={file}
           project={project}
@@ -553,7 +553,7 @@ export function PatternsSection({
           className="grid grid-cols-2 gap-3 lg:grid-cols-3"
           editable={editable}
           group="patterns"
-          handleClassName="bg-background/85 shadow-surface size-7 backdrop-blur-sm"
+          handleClassName="bg-background/85 size-7 backdrop-blur-sm"
           label={(file) => file.name}
           parts={files}
           project={project}

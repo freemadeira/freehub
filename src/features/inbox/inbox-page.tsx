@@ -313,7 +313,7 @@ export function InboxRow({
     <li className="group/row relative">
       <Link
         className={cn(
-          "hover:bg-foreground/5 focus-visible:ring-ring/50 flex items-center gap-3 rounded-xl py-2.5 pr-3 pl-2 transition-colors duration-150 outline-none focus-visible:ring-3",
+          "hover:bg-foreground/5 focus-visible:ring-ring/50 flex items-center gap-3 rounded-xl py-2.5 pr-3 pl-2 transition-colors duration-180 outline-none focus-visible:ring-3",
           read && "text-muted-foreground"
         )}
         href={notificationPath(latest)}
@@ -323,7 +323,7 @@ export function InboxRow({
         <span
           aria-hidden
           className={cn(
-            "size-1.5 shrink-0 rounded-full transition-colors duration-150",
+            "size-1.5 shrink-0 rounded-full transition-colors duration-180",
             read ? "bg-transparent" : "bg-primary"
           )}
         />
@@ -343,7 +343,7 @@ export function InboxRow({
           {shortAgo(latest.notification.createdAt)}
         </time>
       </Link>
-      <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center opacity-0 transition-opacity duration-150 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100">
+      <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center opacity-0 transition-opacity duration-180 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100">
         <FluidTooltip.Group>
           <IconButton
             label={read ? "Mark as unread" : "Mark as read"}

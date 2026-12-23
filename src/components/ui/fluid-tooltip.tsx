@@ -123,7 +123,7 @@ function FluidTooltipPopup({
     <Tooltip.Portal>
       <Tooltip.Positioner
         align={payload.align}
-        className="isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom,transform] duration-200 ease-out data-instant:transition-none"
+        className="isolate z-50 h-(--positioner-height) w-(--positioner-width) max-w-(--available-width) transition-[top,left,right,bottom,transform] duration-280 ease-out data-instant:transition-none"
         collisionPadding={8}
         side={payload.side}
         sideOffset={payload.sideOffset}
@@ -131,7 +131,7 @@ function FluidTooltipPopup({
         <Tooltip.Popup
           className={cn(
             "bg-foreground text-background relative h-(--popup-height,auto) w-(--popup-width,auto) max-w-(--available-width) origin-(--transform-origin) rounded-lg text-xs",
-            "transition-[width,height,scale,translate,opacity] duration-200 ease-out data-instant:transition-none",
+            "transition-[width,height,scale,translate,opacity] duration-280 ease-out data-instant:transition-none",
             "data-starting-style:translate-y-1 data-starting-style:scale-[0.96] data-starting-style:opacity-0",
             "data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-100",
             className,

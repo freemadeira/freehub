@@ -48,7 +48,7 @@ function TitleField({ record }: { record: CrmRecord }) {
       aria-label="Name"
       className={cn(
         TITLE,
-        "placeholder:text-muted-foreground hover:not-focus:bg-foreground/5 focus-visible:ring-ring/30 -mx-2 field-sizing-content w-[calc(100%+1rem)] resize-none rounded-lg px-2 transition-[background-color,box-shadow] duration-150 outline-none focus-visible:ring-3"
+        "placeholder:text-muted-foreground hover:not-focus:bg-foreground/5 focus-visible:ring-ring/50 -mx-2 field-sizing-content w-[calc(100%+1rem)] resize-none rounded-lg px-2 transition-[background-color,box-shadow] duration-180 outline-none focus-visible:ring-3"
       )}
       onBlur={() => {
         const title = draft?.trim();
@@ -96,7 +96,7 @@ function JourneyBar({ field, record }: { field: Field; record: CrmRecord }) {
         return (
           <ToggleGroupItem
             className={cn(
-              "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,box-shadow] duration-150",
+              "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-[background-color,color,box-shadow] duration-180",
               option.id === current
                 ? cn(
                     CHIP_COLORS[option.color],
@@ -245,7 +245,7 @@ function Related({ record }: { record: CrmRecord }) {
               return (
                 <li key={item.id}>
                   <Link
-                    className="hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-2 flex h-9 items-center gap-2 rounded-lg px-2 text-sm transition-colors duration-150 outline-none focus-visible:ring-3"
+                    className="hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-2 flex h-9 items-center gap-2 rounded-lg px-2 text-sm transition-colors duration-180 outline-none focus-visible:ring-3"
                     href={recordPath(project, group.table, item)}
                   >
                     <span className="min-w-0 flex-1 truncate">

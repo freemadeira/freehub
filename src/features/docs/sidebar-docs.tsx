@@ -56,10 +56,10 @@ function whereOver(event: DragEvent<HTMLElement>): Where {
 const MAX_INDENT = 5;
 
 const ACTION =
-  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex size-6 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:ring-3 [&>svg]:size-4";
+  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex size-6 items-center justify-center rounded-md outline-none transition-colors duration-180 focus-visible:ring-3 [&>svg]:size-4";
 // Shown while the row is hovered or focused, and always on touch screens.
 const REVEAL =
-  "opacity-0 transition-opacity duration-150 group-hover/row:opacity-100 group-focus-within/row:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
+  "opacity-0 transition-opacity duration-180 group-hover/row:opacity-100 group-focus-within/row:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100";
 // Room for those actions: two buttons for members, one for viewers.
 const ROOM_FOR_TWO =
   "group-focus-within/row:pr-14 group-hover/row:pr-14 has-data-popup-open:pr-14";
@@ -114,7 +114,7 @@ function PageRow({
     <li className="min-w-0">
       <div
         className={cn(
-          "group/row relative rounded-lg transition-[background-color,opacity] duration-150",
+          "group/row relative rounded-lg transition-[background-color,opacity] duration-180",
           over === "inside" && "bg-primary/20",
           dragged === page.id && "opacity-50"
         )}
@@ -157,7 +157,7 @@ function PageRow({
           // Over the page icon while hovered, like Notion's.
           <ActionButton
             aria-expanded={expanded}
-            className="invisible absolute top-1 size-6 -translate-x-1 group-hover/row:visible focus-visible:visible [&>svg]:transition-transform [&>svg]:duration-200 [&>svg]:ease-out aria-expanded:[&>svg]:rotate-90"
+            className="invisible absolute top-1 size-6 -translate-x-1 group-hover/row:visible focus-visible:visible [&>svg]:transition-transform [&>svg]:duration-280 [&>svg]:ease-out aria-expanded:[&>svg]:rotate-90"
             label={`${expanded ? "Collapse" : "Expand"} ${pageTitle(page)}`}
             onClick={() => onExpandedChange(page, !expanded)}
             style={{ left: inset }}
@@ -365,7 +365,7 @@ export function SidebarDocs({
     >
       <div
         className={cn(
-          "group/row relative rounded-lg transition-colors duration-150",
+          "group/row relative rounded-lg transition-colors duration-180",
           drop?.id === "" && "bg-primary/20"
         )}
         onDragLeave={leave}
@@ -406,7 +406,7 @@ export function SidebarDocs({
                 <ActionButton
                   className={cn(
                     REVEAL,
-                    "[&>svg]:transition-transform [&>svg]:duration-200 [&>svg]:ease-out data-panel-open:[&>svg]:rotate-90"
+                    "[&>svg]:transition-transform [&>svg]:duration-280 [&>svg]:ease-out data-panel-open:[&>svg]:rotate-90"
                   )}
                   label={`${open ? "Collapse" : "Expand"} docs`}
                 />

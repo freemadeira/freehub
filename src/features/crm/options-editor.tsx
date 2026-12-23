@@ -78,7 +78,7 @@ function OptionRow({
       </Popover>
       <input
         aria-label="Option name"
-        className="border-input bg-card focus-visible:border-ring focus-visible:ring-ring/30 dark:bg-input/30 h-8 min-w-0 flex-1 rounded-lg border px-2.5 text-base outline-none focus-visible:ring-3 md:text-sm"
+        className="bg-field focus-visible:inset-ring-ring h-8 min-w-0 flex-1 rounded-lg px-2.5 text-base outline-none focus-visible:inset-ring-[1.5px] md:text-sm"
         onChange={(event) => onChange({ ...option, label: event.target.value })}
         value={option.label}
       />

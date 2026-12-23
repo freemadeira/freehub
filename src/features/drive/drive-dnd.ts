@@ -33,7 +33,7 @@ export function startItemDrag(
       ? entryName(only)
       : countItems(itemsOf(entries));
   ghost.className =
-    "bg-primary text-primary-foreground shadow-raised fixed -top-96 left-0 max-w-64 truncate rounded-full px-3 py-1.5 text-sm font-medium";
+    "bg-primary text-primary-foreground fixed -top-96 left-0 max-w-64 truncate rounded-full px-3 py-1.5 text-sm font-medium";
   document.body.append(ghost);
   event.dataTransfer.setDragImage(ghost, 18, 18);
   // The browser takes its picture of the pill as the drag starts; then it can go.

@@ -59,7 +59,7 @@ function ListHeader({ tables, filter, onFilter, withProjects }: HeaderProps) {
     >
       <SelectTrigger
         aria-label="Show records from"
-        className="hover:bg-accent h-8 min-w-0 flex-1 border-transparent bg-transparent px-2 font-medium"
+        className="hover:bg-accent h-8 min-w-0 flex-1 bg-transparent px-2 font-medium"
       >
         <SelectValue />
       </SelectTrigger>
@@ -120,7 +120,7 @@ export function MapList({
     return (
       <Button
         aria-label="Show list"
-        className="bg-background/90 shadow-surface absolute top-3 left-3 rounded-full backdrop-blur"
+        className="bg-background/90 ring-border absolute top-3 left-3 rounded-full ring-1 backdrop-blur"
         onClick={() => hide(false)}
         size="icon"
         variant="ghost"
@@ -136,7 +136,7 @@ export function MapList({
   return (
     <section
       aria-label="Records"
-      className="bg-background/95 shadow-surface absolute top-3 left-3 flex max-h-[min(30rem,calc(100%-1.5rem))] w-72 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl backdrop-blur"
+      className="bg-background/95 ring-border absolute top-3 left-3 flex max-h-[min(30rem,calc(100%-1.5rem))] w-72 max-w-[calc(100%-1.5rem)] flex-col overflow-hidden rounded-xl ring-1 backdrop-blur"
     >
       <div className="flex items-center gap-1 p-1.5">
         <ListHeader {...header} />

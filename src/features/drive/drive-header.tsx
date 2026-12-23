@@ -43,7 +43,7 @@ function Crumb({ folder, label }: { folder?: DriveFolder; label: string }) {
   return (
     <Link
       className={cn(
-        "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-sm transition-[background-color,color,box-shadow] duration-150 outline-none focus-visible:ring-3",
+        "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex min-w-0 items-center gap-1.5 rounded-lg px-1.5 py-0.5 text-sm transition-[background-color,color,box-shadow] duration-180 outline-none focus-visible:ring-3",
         drop.over && "bg-primary/15 text-foreground ring-primary ring-2"
       )}
       href={drivePath(project, folder)}
@@ -236,8 +236,8 @@ export function FolderHeader({
         folder ? (
           <FolderIcon folder={folder} size="lg" />
         ) : (
-          <span className="bg-card shadow-surface flex size-11 items-center justify-center rounded-xl">
-            <HardDriveIcon aria-hidden className="text-primary size-5" />
+          <span className="bg-card flex size-11 items-center justify-center rounded-xl">
+            <HardDriveIcon aria-hidden className="text-primary-text size-5" />
           </span>
         )
       }

@@ -6,7 +6,7 @@ import { ShortcutKeys } from "@/components/shortcut-keys";
 import type { SearchGroup, SearchItem } from "@/features/search/search-item";
 
 const ITEM =
-  "data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-50 flex min-h-10 cursor-default items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none select-none";
+  "data-highlighted:bg-accent data-highlighted:text-accent-foreground data-disabled:opacity-50 flex min-h-10 cursor-default items-center gap-3 rounded-lg px-3 py-1.5 text-sm outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset";
 
 function escapeRegExp(text: string): string {
   return text.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);

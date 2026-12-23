@@ -86,7 +86,7 @@ function NoLinks({ editable }: { editable: boolean }) {
       <div aria-hidden className="mb-2 flex items-center -space-x-1.5">
         {SHOWCASE.map((platform, index) => (
           <span
-            className="bg-card shadow-surface flex size-10 items-center justify-center rounded-full"
+            className="bg-card ring-background flex size-10 items-center justify-center rounded-full ring-2"
             key={platform}
             style={{ rotate: `${(index - 2.5) * 4}deg` }}
           >
@@ -614,7 +614,7 @@ export function CatalogPage({
             aria-hidden
             className="border-primary bg-primary/5 pointer-events-none absolute inset-2 z-20 flex items-start justify-center rounded-3xl border-2 border-dashed pt-24"
           >
-            <span className="bg-primary text-primary-foreground shadow-raised rounded-full px-4 py-2 text-sm font-medium">
+            <span className="bg-primary text-primary-foreground rounded-full px-4 py-2 text-sm font-medium">
               Drop to save
             </span>
           </div>

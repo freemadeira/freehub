@@ -110,4 +110,4 @@ Running Freehub for your team, and how it works inside, are in the [guide](GUIDE
 
 ## License
 
-Released under the **MIT** license — see the [LICENSE](LICENSE) file for details.
+Released under the **MIT** license — see the [LICENSE](LICENSE) file for details. It covers the code, not FREE Madeira's name and logos: [replace them](GUIDE.md#make-it-yours) in your fork.

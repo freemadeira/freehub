@@ -33,7 +33,7 @@ export function ColorPicker({
         <ToggleGroupItem
           aria-label={color}
           className={cn(
-            "ring-offset-popover data-pressed:ring-foreground/70 size-6 rounded-full ring-offset-2 transition-shadow duration-150 data-pressed:ring-2",
+            "ring-offset-popover data-pressed:ring-foreground/70 size-6 rounded-full ring-offset-2 transition-shadow duration-180 data-pressed:ring-2",
             SWATCH_COLORS[color]
           )}
           key={color}

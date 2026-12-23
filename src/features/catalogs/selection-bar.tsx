@@ -22,6 +22,7 @@ import { useCatalog } from "@/features/catalogs/catalog-context";
 import { CategoryPicker } from "@/features/catalogs/category-picker";
 import { fileLinks, moveLinks, removeLinks } from "@/lib/catalog-actions";
 import { canEdit } from "@/lib/model";
+import { EASE_OUT } from "@/lib/motion";
 
 /** Other catalogs the person can move links into, by project, as menu items. */
 function MoveTargets({
@@ -159,11 +160,11 @@ export function SelectionBar({ onClear }: { onClear: () => void }) {
               ? { opacity: 0 }
               : { filter: "blur(4px)", opacity: 0, y: 12 }
           }
-          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+          transition={{ duration: 0.2, ease: EASE_OUT }}
         >
           <div
             aria-label="Selected links"
-            className="bg-popover text-popover-foreground shadow-raised pointer-events-auto flex h-12 items-center gap-1 rounded-full pr-1.5 pl-4"
+            className="bg-popover text-popover-foreground ring-border pointer-events-auto flex h-12 items-center gap-1 rounded-full pr-1.5 pl-4 ring-1"
             role="toolbar"
           >
             <span className="mr-2 text-sm font-medium tabular-nums">
@@ -173,7 +174,7 @@ export function SelectionBar({ onClear }: { onClear: () => void }) {
               <CategoryPicker
                 align="center"
                 aria-label="Categories"
-                className="hover:bg-accent focus-visible:ring-ring/50 data-popup-open:bg-accent flex h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors duration-150 outline-none focus-visible:ring-3"
+                className="hover:bg-accent focus-visible:ring-ring/50 data-popup-open:bg-accent flex h-9 items-center gap-1.5 rounded-full px-3 text-sm transition-colors duration-180 outline-none focus-visible:ring-3"
                 onChange={file}
                 partial={some}
                 value={everyone}

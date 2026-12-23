@@ -262,7 +262,7 @@ function OpenRefMenu({
   return createPortal(
     <div
       aria-label="References"
-      className="bg-popover text-popover-foreground shadow-raised flex max-h-80 w-80 flex-col overflow-y-auto overscroll-contain rounded-xl p-1 transition-[opacity,scale] duration-150 ease-out starting:scale-[0.96] starting:opacity-0"
+      className="bg-popover text-popover-foreground ring-border flex max-h-80 w-80 flex-col overflow-y-auto overscroll-contain rounded-xl p-1 ring-1 transition-[opacity,scale] duration-180 ease-out starting:scale-[0.96] starting:opacity-0"
       id={id}
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- the popup of the text's "#" combobox
       role="listbox"

@@ -56,7 +56,7 @@ import { categoryKey, LINK_TYPE_NAMES, platformName } from "@/lib/catalogs";
 import { SWATCH_COLORS } from "@/lib/palette";
 
 const PILL =
-  "hover:bg-foreground/5 data-pressed:bg-foreground data-pressed:text-background flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium inset-ring inset-ring-border transition-[background-color,color,box-shadow] duration-150 data-pressed:inset-ring-transparent";
+  "hover:bg-foreground/5 data-pressed:bg-foreground data-pressed:text-background flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium inset-ring inset-ring-border transition-[background-color,color,box-shadow] duration-180 data-pressed:inset-ring-transparent";
 
 function Count({ value }: { value: number }) {
   return <span className="tabular-nums opacity-60">{value}</span>;
@@ -93,14 +93,14 @@ function SuggestedPill({ suggestion }: { suggestion: Suggestion }) {
     <FluidTooltip.Root>
       <FluidTooltip.Trigger>
         <span className="text-muted-foreground flex h-8 shrink-0 items-center gap-1 rounded-full border border-dashed pr-1 pl-2.5 text-sm">
-          <SparklesIcon aria-hidden className="text-primary size-3.5" />
+          <SparklesIcon aria-hidden className="text-primary-text size-3.5" />
           <span className="text-foreground/80">{suggestion.name}</span>
           <Count value={suggestion.count} />
           {canEdit && (
             <>
               <button
                 aria-label={`Add ${suggestion.name}`}
-                className="hover:bg-primary hover:text-primary-foreground focus-visible:ring-ring/50 ml-0.5 flex size-6 items-center justify-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-3"
+                className="hover:bg-primary hover:text-primary-foreground focus-visible:ring-ring/50 ml-0.5 flex size-6 items-center justify-center rounded-full transition-colors duration-180 outline-none focus-visible:ring-3"
                 onClick={() =>
                   acceptSuggestion(project, catalog, suggestion.name)
                 }
@@ -110,7 +110,7 @@ function SuggestedPill({ suggestion }: { suggestion: Suggestion }) {
               </button>
               <button
                 aria-label={`Dismiss ${suggestion.name}`}
-                className="hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring/50 flex size-6 items-center justify-center rounded-full transition-colors duration-150 outline-none focus-visible:ring-3"
+                className="hover:bg-foreground/10 hover:text-foreground focus-visible:ring-ring/50 flex size-6 items-center justify-center rounded-full transition-colors duration-180 outline-none focus-visible:ring-3"
                 onClick={() =>
                   dismissSuggestion(project, catalog, suggestion.name)
                 }
@@ -293,7 +293,7 @@ export function SearchField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="bg-foreground/5 focus-within:bg-card focus-within:shadow-surface focus-within:ring-ring/30 flex h-8 w-44 items-center gap-1.5 rounded-full px-3 transition-[width,background-color,box-shadow] duration-200 ease-out focus-within:w-60 focus-within:ring-2 max-sm:w-auto max-sm:min-w-0 max-sm:flex-1 max-sm:focus-within:w-auto">
+    <label className="bg-field focus-within:inset-ring-ring flex h-8 w-44 items-center gap-1.5 rounded-full px-3 transition-[width,box-shadow] duration-280 ease-out focus-within:w-60 focus-within:inset-ring-[1.5px] max-sm:w-auto max-sm:min-w-0 max-sm:flex-1 max-sm:focus-within:w-auto">
       <SearchIcon
         aria-hidden
         className="text-muted-foreground size-4 shrink-0"
@@ -511,7 +511,7 @@ export function ActiveFilters({
     <ul aria-label="Filters" className="flex flex-wrap items-center gap-1.5">
       {chips.map((chip) => (
         <li
-          className="bg-card shadow-surface flex h-8 max-w-full items-center gap-1.5 rounded-full pr-1 pl-3 text-sm"
+          className="bg-card flex h-8 max-w-full items-center gap-1.5 rounded-full pr-1 pl-3 text-sm"
           key={chip.key}
         >
           {chip.label}

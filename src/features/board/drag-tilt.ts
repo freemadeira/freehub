@@ -1,3 +1,5 @@
+import { EASE_OUT } from "@/lib/motion";
+
 /**
  * Swings a dragged card with the pointer: sideways speed tilts it, and it
  * rights itself when the pointer rests or the card drops. It only touches the
@@ -15,7 +17,7 @@ const SPEED_DECAY = 0.9;
 const TILT_SMOOTHING = 0.15;
 const SETTLE: KeyframeAnimationOptions = {
   duration: 200,
-  easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+  easing: `cubic-bezier(${EASE_OUT.join(", ")})`,
 };
 
 interface Point {

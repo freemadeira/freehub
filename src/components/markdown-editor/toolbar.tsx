@@ -398,7 +398,7 @@ export function SelectionToolbar({
   return (
     <BubbleMenu
       aria-label="Formatting"
-      className="bg-popover text-popover-foreground shadow-raised z-10 rounded-xl transition-[opacity,scale] duration-150 ease-out outline-none starting:scale-[0.96] starting:opacity-0"
+      className="bg-popover text-popover-foreground ring-border z-10 rounded-xl ring-1 transition-[opacity,scale] duration-180 ease-out outline-none starting:scale-[0.96] starting:opacity-0"
       editor={editor}
       options={POSITION}
       pluginKey={SELECTION_TOOLBAR}

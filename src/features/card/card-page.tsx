@@ -37,13 +37,13 @@ import { SHORTCUTS } from "@/lib/shortcuts";
 // The text and comments read down a column in the middle, beside a panel of
 // properties. Narrower screens stack them, with the properties between the two.
 const LAYOUT =
-  "grid grow max-lg:content-start lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]";
+  "grid grow grid-cols-[minmax(0,1fr)] max-lg:content-start lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr]";
 const COLUMN = "mx-auto w-full max-w-3xl min-w-0 px-4 sm:px-10";
-const ASIDE = "px-4 py-6 sm:px-10 lg:row-span-2 lg:border-l lg:px-6 lg:pt-10";
+const ASIDE = "px-4 py-6 sm:px-10 lg:row-span-2 lg:px-6 lg:pt-10";
 
 // Edited in place like text on the page: a hover tint, and no focus ring.
 const INLINE_FIELD =
-  "-mx-2 w-[calc(100%+1rem)] rounded-lg px-2 py-1 outline-none transition-colors duration-150 hover:not-focus:bg-foreground/5";
+  "-mx-2 w-[calc(100%+1rem)] rounded-lg px-2 py-1 outline-none transition-colors duration-180 hover:not-focus:bg-foreground/5";
 const TITLE = "text-2xl leading-snug font-semibold tracking-tight";
 const DESCRIPTION = "py-1.5 text-base leading-relaxed md:text-sm";
 
@@ -304,7 +304,7 @@ export function CardPage({
         <div className={cn(COLUMN, "pb-10")}>
           <CardActivitySection
             card={card}
-            className="border-t pt-6"
+            className="pt-4"
             reactions={reactions}
             thread={thread}
           />

@@ -32,11 +32,11 @@ import { useProfile } from "@/hooks/use-profile";
 import { useProfileNames } from "@/hooks/use-profile-names";
 import { useTeam } from "@/hooks/use-team";
 import type { Membership } from "@/lib/model";
+import { EASE_OUT } from "@/lib/motion";
 import { plural, shortNpub } from "@/lib/utils";
 
 const MAX_CHIPS = 5;
 const STACKED = 3;
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const KEY = /(?:npub|nprofile)1[02-9ac-hj-np-z]+|\b[0-9a-f]{64}\b/giu;
 const LOOKS_LIKE_KEY = /^(?:nostr:)?(?:npub|nprofile)1/iu;
 
@@ -135,7 +135,7 @@ function RoleSelect({
     >
       <SelectTrigger
         aria-label={label}
-        className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-popup-open:bg-foreground/5 data-popup-open:text-foreground h-8 gap-1 border-transparent bg-transparent px-2 transition-colors duration-150 dark:bg-transparent"
+        className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-popup-open:bg-foreground/5 data-popup-open:text-foreground h-8 gap-1 bg-transparent px-2 transition-colors duration-180"
       >
         <SelectValue />
       </SelectTrigger>
@@ -175,7 +175,7 @@ function MemberRow({
       initial={{ height: 0, opacity: 0 }}
       transition={{ duration: 0.2, ease: EASE_OUT }}
     >
-      <div className="group/member hover:bg-foreground/5 flex h-10 items-center gap-2.5 rounded-lg px-2 transition-colors duration-150">
+      <div className="group/member hover:bg-foreground/5 flex h-10 items-center gap-2.5 rounded-lg px-2 transition-colors duration-180">
         <UserAvatar aria-hidden pubkey={pubkey} size="sm" />
         <span className="min-w-0 truncate">{name}</span>
         {you && <Tag>You</Tag>}
@@ -188,7 +188,7 @@ function MemberRow({
               value={role}
             />
             <IconButton
-              className="opacity-0 transition-opacity duration-150 group-hover/member:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+              className="opacity-0 transition-opacity duration-180 group-hover/member:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
               label={`Remove ${name}`}
               onClick={onRemove}
               size="icon-xs"
@@ -334,7 +334,7 @@ function AddPeople({
       </div>
       <Combobox.Portal>
         <Combobox.Positioner className="isolate z-50" sideOffset={6}>
-          <Combobox.Popup className="bg-popover text-popover-foreground shadow-raised max-h-[min(18rem,var(--available-height))] w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl p-1 transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
+          <Combobox.Popup className="bg-popover text-popover-foreground ring-border max-h-[min(18rem,var(--available-height))] w-(--anchor-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-xl p-1 ring-1 transition-[opacity,scale] duration-180 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
             <Combobox.Empty className="text-muted-foreground px-3 py-5 text-center text-sm text-balance empty:hidden">
               {emptyMessage(text, pasted)}
             </Combobox.Empty>
@@ -355,7 +355,7 @@ function AddPeople({
                   )}
                   <CornerDownLeftIcon
                     aria-hidden
-                    className="text-muted-foreground ml-auto size-3.5 shrink-0 opacity-0 transition-opacity duration-150 group-data-highlighted/option:opacity-100"
+                    className="text-muted-foreground ml-auto size-3.5 shrink-0 opacity-0 transition-opacity duration-180 group-data-highlighted/option:opacity-100"
                   />
                 </Combobox.Item>
               )}
@@ -379,7 +379,7 @@ function SuggestionChip({
     <motion.button
       animate={{ opacity: 1, scale: 1 }}
       aria-label={`Add ${name}`}
-      className="bg-foreground/5 hover:bg-foreground/10 focus-visible:ring-ring/50 flex h-7 items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-3"
+      className="bg-foreground/5 hover:bg-foreground/10 focus-visible:ring-ring/50 flex h-7 items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-0.5 text-xs font-medium transition-colors duration-180 outline-none focus-visible:ring-3"
       exit={{ opacity: 0, scale: 0.9 }}
       initial={{ opacity: 0, scale: 0.9 }}
       onClick={onAdd}
@@ -518,7 +518,7 @@ export function MembersField({
           </AnimatePresence>
           {candidates.length > MAX_CHIPS && (
             <button
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 h-7 rounded-full px-2 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-3"
+              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 h-7 rounded-full px-2 text-xs font-medium transition-colors duration-180 outline-none focus-visible:ring-3"
               onClick={() => {
                 input.current?.focus();
                 setOpen(true);

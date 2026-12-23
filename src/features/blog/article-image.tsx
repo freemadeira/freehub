@@ -289,10 +289,10 @@ function moveTo(editor: Editor, end: number) {
 }
 
 const CORNER =
-  "transition-opacity duration-150 group-hover/image:opacity-100 focus-visible:opacity-100 focus-within:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
+  "transition-opacity duration-180 group-hover/image:opacity-100 focus-visible:opacity-100 focus-within:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100";
 
 const ALT_BUTTON =
-  "absolute top-2 left-2 rounded-md px-1.5 py-0.5 text-xs font-semibold tracking-wide shadow-surface backdrop-blur-md transition-[opacity,background-color] duration-150 outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
+  "absolute top-2 left-2 rounded-md px-1.5 py-0.5 text-xs font-semibold tracking-wide backdrop-blur-md transition-[opacity,background-color] duration-180 outline-none focus-visible:ring-3 focus-visible:ring-ring/50";
 
 interface AltTextHandle {
   /** Asks for the alt text, as for a picture just added. */
@@ -434,13 +434,13 @@ function ImageActions({
       )}
     >
       {up && !uploading && (
-        <Button onClick={onReplace} size="xs" variant="outline">
+        <Button onClick={onReplace} size="xs" variant="over">
           <ImageUpIcon />
           Replace
         </Button>
       )}
       {uploading && replacing && (
-        <Button onClick={onCancel} size="xs" variant="outline">
+        <Button onClick={onCancel} size="xs" variant="over">
           <Undo2Icon />
           Cancel
         </Button>
@@ -449,7 +449,7 @@ function ImageActions({
         label="Remove picture"
         onClick={onRemove}
         size="icon-xs"
-        variant="outline"
+        variant="over"
       >
         <Trash2Icon />
       </IconButton>
@@ -482,7 +482,7 @@ function EmptyImage({
     // oxlint-disable-next-line jsx-a11y/no-static-element-interactions -- only shows where a dragged picture lands; the editor takes the drop
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-10 text-center transition-colors duration-150",
+        "flex flex-col items-center justify-center gap-3 rounded-lg border border-dashed px-6 py-10 text-center transition-colors duration-180",
         over ? "border-primary bg-primary/10" : "border-input bg-muted/40"
       )}
       onDragEnter={(event) => {
@@ -559,7 +559,7 @@ function Caption({
   return (
     <input
       aria-label="Caption"
-      className="placeholder:text-muted-foreground/70 text-muted-foreground mt-2 w-full bg-transparent text-center text-sm outline-none"
+      className="placeholder:text-muted-foreground text-muted-foreground mt-2 w-full bg-transparent text-center text-sm outline-none"
       onChange={(event) => onChange(event.target.value)}
       onKeyDown={onKeyDown}
       placeholder="Add a caption…"
@@ -631,7 +631,7 @@ function ImageView({
     <NodeViewWrapper as="figure" className="article-image">
       <div
         className={cn(
-          "group/image relative overflow-hidden rounded-lg transition-shadow duration-150",
+          "group/image relative overflow-hidden rounded-lg transition-shadow duration-180",
           selected && "ring-ring ring-offset-background ring-2 ring-offset-2"
         )}
         data-drag-handle=""
