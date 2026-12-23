@@ -96,7 +96,7 @@ function RelationChip({ id }: { id: string }) {
       className={cn(
         CHIP,
         LIST_CHIP,
-        "bg-foreground/6 hover:bg-foreground/10 focus-visible:ring-ring/50 transition-colors duration-150 outline-none focus-visible:ring-3"
+        "bg-foreground/6 hover:bg-foreground/10 focus-visible:ring-ring/50 transition-colors duration-180 outline-none focus-visible:ring-3"
       )}
       href={href}
       onClick={stop}
@@ -107,7 +107,7 @@ function RelationChip({ id }: { id: string }) {
 }
 
 const LINK =
-  "decoration-foreground/30 hover:decoration-foreground truncate underline underline-offset-4 transition-colors duration-150";
+  "decoration-foreground/30 hover:decoration-foreground truncate underline underline-offset-4 transition-colors duration-180";
 
 interface ValueProps {
   field: Field;
@@ -236,7 +236,7 @@ function LocationValue(props: ValueProps) {
   if (getConfig().map) {
     return (
       <Link
-        className="decoration-foreground/30 hover:decoration-foreground flex min-w-0 items-center gap-1.5 underline underline-offset-4 transition-colors duration-150"
+        className="decoration-foreground/30 hover:decoration-foreground flex min-w-0 items-center gap-1.5 underline underline-offset-4 transition-colors duration-180"
         href={mapRecordHref(project, table, props.record)}
         onClick={stop}
       >

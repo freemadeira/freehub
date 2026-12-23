@@ -153,7 +153,7 @@ export function SaveLinkDialog({
             <PasteBox
               autoFocus
               catalog={chosen.catalog}
-              className="ring-border shadow-none ring-1 focus-within:shadow-none"
+              className="bg-field"
               key={chosen.catalog.id}
               onSaved={onSaved}
               project={chosen.project}

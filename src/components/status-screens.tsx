@@ -59,7 +59,7 @@ export function AccessDenied({ pubkey }: { pubkey: string }) {
       <Message title="No access">
         Ask an admin to add this key to the team relay.
       </Message>
-      <div className="bg-card shadow-surface flex items-center gap-1 rounded-full py-1 pr-1 pl-4">
+      <div className="bg-card flex items-center gap-1 rounded-full py-1 pr-1 pl-4">
         <span className="font-mono text-sm">{shortNpub(pubkey)}</span>
         <CopyButton label="Copy npub" value={npubEncode(pubkey)} />
       </div>

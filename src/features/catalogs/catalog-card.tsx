@@ -70,7 +70,7 @@ function CatalogCard({
             {catalog.title}
           </h3>
           {fresh > 0 && (
-            <span className="bg-primary/12 text-primary ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
+            <span className="bg-primary/12 text-primary-text ml-auto shrink-0 rounded-full px-2 py-0.5 text-xs font-medium tabular-nums">
               {fresh} new
             </span>
           )}

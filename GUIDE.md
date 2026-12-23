@@ -15,7 +15,7 @@ The private relay in [Haven](https://github.com/bitvora/haven) does all of this.
 
 Then:
 
-1. Fork this repo.
+1. Fork this repo. Out of the box it wears FREE Madeira's brand; its name and logos aren't covered by the code's license, so replace them with yours in the next steps.
 2. Set `relays` in `public/config.json` to your team relay.
 3. Replace `public/logo.svg` and `public/logo-dark.svg`, the browser tab's `public/favicon.png`, and the installed app's name and icons in `public/manifest.webmanifest`, `public/icons/` and `public/apple-touch-icon.png`. Freehub's own are made from `assets/icon.png`; `icons/badge.png` is the icon's shape in white, which Android shows in the status bar.
 4. Optionally, give the team a map of your region: see [Map](#map).
@@ -36,7 +36,7 @@ All settings live in `public/config.json`:
 | `name` | `Kanban` | Shown in the browser tab and to signer apps when logging in. |
 | `logo` | `/logo.svg` | Shown on the login screen and in the header. |
 | `logoDark` | same as `logo` | Logo for dark mode. |
-| `accent` | `#ffcb05` | Any CSS color. Buttons use dark or white text, whichever reads better on it. |
+| `accent` | `#ffcb05` | Any one CSS color, for light and dark alike, so one close to white or black fades into one of them. It fills buttons and whatever is switched on, with dark or white text, whichever reads better on it, and lights the login screen and the theme switch. |
 | `relays` | required | Team relays. Boards are read from and written to all of them; a change counts as saved once one accepts it, and the others get it in the background. |
 | `signerRelays` | nos.lol, relay.primal.net, relay.damus.io | Relays the app and a signer app talk through when logging in by QR code. |
 | `lookupRelays` | purplepag.es, profiles.nostr1.com, directory.yabu.me | Public relays used to look up members' names and avatars. |

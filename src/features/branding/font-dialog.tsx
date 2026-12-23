@@ -112,7 +112,7 @@ function RoleField({
         {FONT_ROLES.map((part) => (
           <button
             aria-pressed={picked.includes(part)}
-            className="bg-foreground/5 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 aria-pressed:bg-foreground aria-pressed:text-background h-7 rounded-full px-3 text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-3"
+            className="bg-foreground/5 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 aria-pressed:bg-foreground aria-pressed:text-background h-7 rounded-full px-3 text-sm transition-colors duration-180 ease-out outline-none focus-visible:ring-3"
             key={part}
             onClick={() => toggle(part)}
             type="button"
@@ -146,7 +146,7 @@ function WeightsField({
           return (
             <button
               aria-pressed={on}
-              className="bg-foreground/5 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 aria-pressed:bg-foreground aria-pressed:text-background h-8 rounded-full px-3 text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-3"
+              className="bg-foreground/5 text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 aria-pressed:bg-foreground aria-pressed:text-background h-8 rounded-full px-3 text-sm transition-colors duration-180 ease-out outline-none focus-visible:ring-3"
               key={weight}
               onClick={() => {
                 const next = on
@@ -282,7 +282,7 @@ function LibraryPicker({
           value={query}
         />
       </div>
-      <div className="bg-muted/50 flex h-52 flex-col overflow-y-auto overscroll-contain rounded-xl p-1">
+      <div className="bg-card flex h-52 flex-col overflow-y-auto overscroll-contain rounded-xl p-1">
         <PickerStatus
           failed={failed}
           families={families}
@@ -293,7 +293,7 @@ function LibraryPicker({
             <li key={family.family}>
               <button
                 aria-pressed={picked?.family === family.family}
-                className="hover:bg-foreground/5 aria-pressed:bg-card aria-pressed:shadow-surface focus-visible:ring-ring/50 flex h-9 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors duration-100 outline-none focus-visible:ring-3"
+                className="hover:bg-foreground/5 aria-pressed:bg-thumb focus-visible:ring-ring/50 flex h-9 w-full items-center justify-between gap-3 rounded-lg px-3 text-left text-sm transition-colors duration-100 outline-none focus-visible:ring-3"
                 onClick={() => onPick(family)}
                 onKeyDown={move}
                 type="button"
@@ -424,7 +424,7 @@ function NewFontForm({ project, brand, onDone }: NewFontProps) {
           <div className="flex flex-col gap-2">
             <span className="text-sm font-medium">Files</span>
             {files.length > 0 && (
-              <ul className="bg-muted/50 flex max-h-40 flex-col overflow-y-auto overscroll-contain rounded-xl p-1 text-sm">
+              <ul className="bg-card flex max-h-40 flex-col overflow-y-auto overscroll-contain rounded-xl p-1 text-sm">
                 {files.map((file, index) => {
                   const face = faceOfFile(file.name);
                   return (
@@ -574,7 +574,7 @@ function FontFilesField({
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium">Files</span>
       {own.length > 0 && (
-        <ul className="bg-muted/50 flex max-h-56 flex-col overflow-y-auto overscroll-contain rounded-xl px-3 py-1.5">
+        <ul className="bg-card flex max-h-56 flex-col overflow-y-auto overscroll-contain rounded-xl px-3 py-1.5">
           {own.map((file) => (
             <FontFileRow file={file} key={file.id} project={project} />
           ))}

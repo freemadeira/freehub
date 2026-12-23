@@ -29,7 +29,7 @@ function SheetOverlay({ className, ...props }: SheetPrimitive.Backdrop.Props) {
   return (
     <SheetPrimitive.Backdrop
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/25 transition-opacity duration-200 ease-out data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:opacity-0 dark:bg-black/60",
+        "fixed inset-0 isolate z-50 bg-black/25 transition-opacity duration-280 ease-out data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:opacity-0 dark:bg-black/60",
         className
       )}
       data-slot="sheet-overlay"
@@ -53,7 +53,7 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Popup
         className={cn(
-          "bg-popover text-popover-foreground shadow-raised ease-drawer fixed z-50 flex flex-col gap-4 overscroll-contain text-sm transition-[translate] duration-300 outline-none data-ending-style:duration-200",
+          "bg-popover text-popover-foreground ring-border ease-drawer fixed z-50 flex flex-col gap-4 overscroll-contain text-sm ring-1 transition-[translate] duration-300 outline-none data-ending-style:duration-200",
           SIDES[side],
           className
         )}
@@ -95,7 +95,10 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
 function SheetTitle({ className, ...props }: SheetPrimitive.Title.Props) {
   return (
     <SheetPrimitive.Title
-      className={cn("text-lg leading-tight font-semibold", className)}
+      className={cn(
+        "text-lg leading-tight font-semibold tracking-tight",
+        className
+      )}
       data-slot="sheet-title"
       {...props}
     />

@@ -158,10 +158,10 @@ export function FileVisual({
           <img
             alt=""
             className={cn(
-              "animate-in fade-in-0 object-cover duration-200",
+              "animate-in fade-in-0 object-cover duration-280",
               // A PDF's first page peeks up from the bottom, like a sheet of paper.
               page
-                ? "shadow-surface absolute inset-x-[12%] top-[10%] h-full w-[76%] rounded-t-md bg-white object-top"
+                ? "absolute inset-x-[12%] top-[10%] h-full w-[76%] rounded-t-md bg-white object-top"
                 : "size-full"
             )}
             decoding="async"
@@ -371,7 +371,7 @@ function SelectMark({
     <button
       aria-label={`${selected ? "Unselect" : "Select"} ${entryName(entry)}`}
       className={cn(
-        "flex size-5 shrink-0 items-center justify-center rounded-full ring-1 transition-[opacity,background-color,box-shadow] duration-150 ease-out outline-none focus-visible:ring-3",
+        "flex size-5 shrink-0 items-center justify-center rounded-full ring-1 transition-[opacity,background-color,box-shadow] duration-180 ease-out outline-none focus-visible:ring-3",
         selected
           ? "bg-primary text-primary-foreground ring-primary"
           : "bg-card/90 ring-foreground/25 text-transparent opacity-0 backdrop-blur-sm group-hover/item:opacity-100 group-has-[[aria-selected=true]]/listing:opacity-100 pointer-coarse:opacity-100",
@@ -407,7 +407,7 @@ function MoreButton({
       <DropdownMenuTrigger
         aria-label={`More for ${entryName(entry)}`}
         className={cn(
-          "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 aria-expanded:bg-foreground/5 flex size-7 shrink-0 items-center justify-center rounded-lg opacity-0 transition-[opacity,background-color,color] duration-150 outline-none group-hover/item:opacity-100 group-focus-visible/item:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 aria-expanded:opacity-100 pointer-coarse:opacity-100",
+          "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 aria-expanded:bg-foreground/5 flex size-7 shrink-0 items-center justify-center rounded-lg opacity-0 transition-[opacity,background-color,color] duration-180 outline-none group-hover/item:opacity-100 group-focus-visible/item:opacity-100 focus-visible:opacity-100 focus-visible:ring-3 aria-expanded:opacity-100 pointer-coarse:opacity-100",
           className
         )}
         onClick={(event) => event.stopPropagation()}
@@ -457,8 +457,8 @@ function Location({ folderId }: { folderId?: string }) {
 }
 
 const TILE =
-  "group/item focus-visible:ring-ring/50 relative flex min-w-0 cursor-default rounded-2xl outline-none transition-[background-color,box-shadow,scale,opacity] duration-150 ease-out select-none focus-visible:ring-3";
-const PICKED = "bg-primary/6 ring-primary/70 ring-2 dark:bg-primary/12";
+  "group/item focus-visible:ring-ring/50 relative flex min-w-0 cursor-default rounded-2xl outline-none transition-[background-color,box-shadow,scale,opacity] duration-180 ease-out select-none focus-visible:ring-3";
+const PICKED = "bg-primary/15 ring-primary ring-2";
 const FRESH = "animate-in fade-in-0 zoom-in-95 duration-300 ease-out";
 
 function FolderTile(props: ItemProps) {
@@ -473,8 +473,8 @@ function FolderTile(props: ItemProps) {
       {...attributes}
       className={cn(
         TILE,
-        "bg-card shadow-surface hover:shadow-raised items-center gap-3 p-3 pr-1.5",
-        selected && PICKED,
+        "bg-card items-center gap-3 p-3 pr-1.5",
+        selected ? PICKED : "hover:bg-muted",
         over && "bg-primary/10 ring-primary scale-[1.02] ring-2",
         props.fresh && FRESH
       )}
@@ -520,8 +520,8 @@ function FileTile(props: ItemProps) {
       {...attributes}
       className={cn(
         TILE,
-        "bg-card shadow-surface hover:shadow-raised flex-col p-1.5",
-        selected && PICKED,
+        "bg-card flex-col p-1.5",
+        selected ? PICKED : "hover:bg-muted",
         props.fresh && FRESH
       )}
     >
@@ -581,8 +581,9 @@ function Person({ pubkey }: { pubkey: string }) {
   );
 }
 
+/** By the list's own width, as the sidebar takes its share of the window's. */
 const ROW_COLUMNS =
-  "grid-cols-[minmax(0,1fr)_2rem] sm:grid-cols-[minmax(0,1fr)_9rem_8rem_5rem_2rem] lg:grid-cols-[minmax(0,1fr)_11rem_9rem_6rem_2rem]";
+  "grid-cols-[minmax(0,1fr)_2rem] @2xl:grid-cols-[minmax(0,1fr)_9rem_8rem_5rem_2rem] @4xl:grid-cols-[minmax(0,1fr)_11rem_9rem_6rem_2rem]";
 
 function Row(props: ItemProps) {
   const { entry, selected, renaming, onRenameEnd, onSelect } = props;
@@ -603,9 +604,9 @@ function Row(props: ItemProps) {
       {...attributes}
       className={cn(
         TILE,
-        "hover:bg-foreground/4 grid items-center gap-3 rounded-xl py-1.5 pr-1 pl-2",
+        "grid items-center gap-3 rounded-xl py-1.5 pr-1 pl-2",
         ROW_COLUMNS,
-        selected && PICKED,
+        selected ? PICKED : "hover:bg-foreground/4",
         over && "bg-primary/10 ring-primary ring-2",
         props.fresh && FRESH
       )}
@@ -637,13 +638,13 @@ function Row(props: ItemProps) {
         )}
         <Star id={entryId(entry)} />
       </span>
-      <span className="text-muted-foreground hidden min-w-0 text-sm sm:block">
+      <span className="text-muted-foreground hidden min-w-0 text-sm @2xl:block">
         <Person pubkey={person} />
       </span>
-      <span className="text-muted-foreground hidden truncate text-sm sm:block">
+      <span className="text-muted-foreground hidden truncate text-sm @2xl:block">
         {entry.trashed ? purgeIn(entry.trashed.at) : <Ago at={updatedAt} />}
       </span>
-      <span className="text-muted-foreground hidden text-right text-sm tabular-nums sm:block">
+      <span className="text-muted-foreground hidden text-right text-sm tabular-nums @2xl:block">
         {size}
       </span>
       <MoreButton entry={entry} />
@@ -686,16 +687,16 @@ function SortHeader({
   return (
     <div
       className={cn(
-        "text-muted-foreground grid items-center gap-3 px-2 pb-1 text-xs font-medium",
+        "text-muted-foreground grid items-center gap-3 pr-1 pb-1 pl-2 text-xs font-medium",
         ROW_COLUMNS
       )}
     >
       {column("name", "Name", "pl-8")}
-      <span className="hidden sm:block">
+      <span className="hidden @2xl:block">
         {trash ? "Deleted by" : "Added by"}
       </span>
-      {column("updated", trash ? "Time left" : "Changed", "hidden sm:flex")}
-      {column("size", "Size", "hidden justify-self-end sm:flex")}
+      {column("updated", trash ? "Time left" : "Changed", "hidden @2xl:flex")}
+      {column("size", "Size", "hidden justify-self-end @2xl:flex")}
       <span />
     </div>
   );
@@ -750,11 +751,7 @@ function neighbour(
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return (
-    <h3 className="text-muted-foreground px-1 text-xs font-medium tracking-wide uppercase">
-      {children}
-    </h3>
-  );
+  return <h3 className="px-1 text-sm font-semibold">{children}</h3>;
 }
 
 const NAV_KEYS = new Set([
@@ -988,7 +985,7 @@ export function Listing({
   let body: ReactNode = empty;
   if (entries.length > 0 && layout === "list") {
     body = (
-      <div className="flex flex-col">
+      <div className="@container flex flex-col">
         <SortHeader onSortChange={onSortChange} sort={sort} trash={trash} />
         <div className="flex flex-col gap-0.5">
           {entries.map((entry) => (

@@ -49,10 +49,7 @@ function Card({
 }) {
   return (
     <section
-      className={cn(
-        "bg-card shadow-surface flex flex-col gap-4 rounded-2xl p-5",
-        className
-      )}
+      className={cn("bg-card flex flex-col gap-4 rounded-2xl p-5", className)}
     >
       <div className="flex flex-col gap-0.5">
         <h3 className="font-medium">{title}</h3>
@@ -75,7 +72,7 @@ function StatTile({
   note?: string;
 }) {
   return (
-    <div className="bg-card shadow-surface flex flex-col gap-1 rounded-2xl p-4">
+    <div className="bg-card flex flex-col gap-1 rounded-2xl p-4">
       <span className="text-muted-foreground text-sm">{label}</span>
       <span className="text-2xl font-semibold tracking-tight tabular-nums">
         {value}
@@ -135,7 +132,7 @@ function Funnel({
                 <FluidTooltip.Trigger>
                   <div className="group/bar flex h-6 items-center gap-2">
                     <span
-                      className="bg-foreground/70 group-hover/bar:bg-foreground/85 h-4 rounded-r-sm transition-colors duration-150"
+                      className="bg-foreground/70 group-hover/bar:bg-foreground/85 h-4 rounded-r-sm transition-colors duration-180"
                       style={{
                         minWidth: count > 0 ? 4 : 0,
                         width: `${(count / max) * 100}%`,
@@ -143,7 +140,7 @@ function Funnel({
                     />
                     <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
                       {count}
-                      <span className="text-muted-foreground/70">
+                      <span className="text-muted-foreground">
                         {" "}
                         · {percent.format(share)}
                       </span>
@@ -191,7 +188,7 @@ function AddedPerWeek({
               <FluidTooltip.Trigger>
                 <div className="group/bar flex h-full flex-1 items-end justify-center">
                   <span
-                    className="bg-foreground/70 group-hover/bar:bg-foreground/85 w-full max-w-6 rounded-t-sm transition-colors duration-150"
+                    className="bg-foreground/70 group-hover/bar:bg-foreground/85 w-full max-w-6 rounded-t-sm transition-colors duration-180"
                     style={{
                       height: `${(count / max) * 100}%`,
                       minHeight: count > 0 ? 4 : 0,
@@ -361,7 +358,7 @@ function Quiet({ records }: { records: CrmRecord[] }) {
       {records.map((record) => (
         <li key={record.id}>
           <Link
-            className="hover:bg-foreground/5 focus-visible:ring-ring/50 flex h-9 items-center gap-3 rounded-lg px-2 text-sm transition-colors duration-150 outline-none focus-visible:ring-3"
+            className="hover:bg-foreground/5 focus-visible:ring-ring/50 flex h-9 items-center gap-3 rounded-lg px-2 text-sm transition-colors duration-180 outline-none focus-visible:ring-3"
             href={recordHref(record)}
           >
             <span className="min-w-0 flex-1 truncate">

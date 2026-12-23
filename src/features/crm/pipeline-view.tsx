@@ -90,7 +90,7 @@ function RecordCard({
   });
   return (
     <Link
-      className={cn(CARD_SURFACE, "flex flex-col gap-2.5 p-3 select-none")}
+      className={cn(CARD_SURFACE, "flex flex-col gap-3 p-3 select-none")}
       draggable={false}
       href={recordHref(record)}
       ref={ref}
@@ -101,7 +101,7 @@ function RecordCard({
     >
       <span
         className={cn(
-          "line-clamp-3 text-sm leading-snug",
+          "line-clamp-3 text-sm leading-snug font-medium",
           !record.title && "text-muted-foreground"
         )}
       >
@@ -135,11 +135,8 @@ function Column({ id, option, records, onAdd }: ColumnProps) {
       )
     : 0;
   return (
-    <section
-      className="bg-muted/60 flex flex-col gap-2 rounded-2xl p-2"
-      ref={ref}
-    >
-      <h3 className="flex h-8 items-center gap-2 px-1.5 text-sm font-medium">
+    <section className="flex flex-col gap-2" ref={ref}>
+      <h3 className="flex h-8 items-center gap-2 px-1 text-sm font-semibold">
         <span
           aria-hidden
           className={cn(
@@ -148,14 +145,14 @@ function Column({ id, option, records, onAdd }: ColumnProps) {
           )}
         />
         <span className="truncate">{option?.label ?? "No stage"}</span>
-        <span className="text-muted-foreground tabular-nums">
-          {records.length}
-        </span>
         {currency && total !== 0 && (
-          <span className="text-muted-foreground ml-auto text-xs font-normal tabular-nums">
+          <span className="text-muted-foreground truncate text-xs font-normal tabular-nums">
             {formatCurrency(total, currency.config || "EUR")}
           </span>
         )}
+        <span className="text-muted-foreground ml-auto font-normal tabular-nums">
+          {records.length}
+        </span>
       </h3>
       {records.map((record, index) => (
         <RecordCard group={id} index={index} key={record.id} record={record} />
@@ -205,7 +202,7 @@ export function PipelineView() {
     return (
       <div
         aria-busy
-        className="-mx-4 grid grow auto-cols-[minmax(17rem,1fr)] grid-flow-col items-start gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6"
+        className="relative -mx-4 grid grow auto-cols-[minmax(17rem,1fr)] grid-flow-col items-start gap-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6"
       >
         <Skeleton className="h-72 rounded-2xl" />
         <Skeleton className="h-72 rounded-2xl max-sm:hidden" />
@@ -232,7 +229,7 @@ export function PipelineView() {
 
   return (
     <DragDropProvider {...drag.props}>
-      <div className="-mx-4 grid grow auto-cols-[minmax(17rem,1fr)] grid-flow-col items-start gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
+      <div className="relative -mx-4 grid grow auto-cols-[minmax(17rem,1fr)] grid-flow-col items-start gap-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
         {columns.map(({ id, option }) => (
           <Column
             id={id}

@@ -3,7 +3,7 @@ import { cn } from "cn";
 import type * as React from "react";
 
 const FIELD =
-  "w-full min-w-0 rounded-lg border border-input bg-card px-3 text-base outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30";
+  "w-full min-w-0 rounded-xl bg-field px-3 text-base outline-none transition-[box-shadow] placeholder:text-muted-foreground focus-visible:inset-ring-[1.5px] focus-visible:inset-ring-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:inset-ring-[1.5px] aria-invalid:inset-ring-destructive md:text-sm";
 
 function Input({ className, ...props }: React.ComponentProps<"input">) {
   return (

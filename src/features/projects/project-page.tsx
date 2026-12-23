@@ -313,7 +313,7 @@ export function ProjectPage({
     );
   } else if (tables.length === 0) {
     crm = editable ? (
-      <Empty className="bg-muted/60 rounded-2xl py-10">
+      <Empty className="bg-card rounded-2xl py-10">
         <EmptyDescription className="mt-0 max-w-sm">
           Track merchants, deals or contacts in tables with your own fields and
           stages.

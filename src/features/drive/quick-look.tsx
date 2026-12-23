@@ -102,7 +102,9 @@ function ImagePreview({ file }: { file: DriveFile }) {
     <div
       className={cn(
         "relative grid size-full place-items-center",
-        zoomed ? "cursor-zoom-out overflow-auto" : "cursor-zoom-in"
+        zoomed
+          ? "cursor-zoom-out overflow-auto"
+          : "cursor-zoom-in grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)]"
       )}
       onClick={() => setZoomed(!zoomed)}
       onKeyDown={undefined}
@@ -170,7 +172,7 @@ function VideoPreview({ file }: { file: DriveFile }) {
 function AudioPreview({ file }: { file: DriveFile }) {
   const opened = useOpened(fileSource(file));
   return (
-    <div className="bg-card shadow-raised flex w-full max-w-md flex-col items-center gap-5 rounded-3xl p-8">
+    <div className="bg-card ring-border flex w-full max-w-md flex-col items-center gap-5 rounded-3xl p-8 ring-1">
       <FileIcon file={file} size="xl" />
       <p className="max-w-full truncate font-medium">{file.name}</p>
       {opened.url ? (
@@ -267,13 +269,13 @@ function TextPreview({ file }: { file: DriveFile }) {
   }
   const lines = pretty(file, text).split("\n");
   return (
-    <div className="bg-card text-card-foreground shadow-raised size-full max-w-4xl overflow-auto rounded-2xl">
+    <div className="bg-card text-card-foreground ring-border size-full max-w-4xl overflow-auto rounded-2xl ring-1">
       <pre className="grid grid-cols-[auto_1fr] font-mono text-[0.8125rem] leading-6">
         {lines.map((line, index) => (
           // Lines never reorder for the same text, so their number is a stable key.
           // oxlint-disable-next-line react/no-array-index-key
           <span className="contents" key={index}>
-            <span className="text-muted-foreground/60 bg-card sticky left-0 pr-4 pl-4 text-right tabular-nums select-none">
+            <span className="text-muted-foreground bg-card sticky left-0 pr-4 pl-4 text-right tabular-nums select-none">
               {index + 1}
             </span>
             <span className="pr-6 whitespace-pre-wrap">{line || " "}</span>
@@ -295,7 +297,7 @@ function TablePreview({ file }: { file: DriveFile }) {
   const [head = [], ...rows] = parseCsv(text);
   const shown = rows.slice(0, MAX_ROWS);
   return (
-    <div className="bg-card text-card-foreground shadow-raised size-full max-w-6xl overflow-auto rounded-2xl">
+    <div className="bg-card text-card-foreground ring-border size-full max-w-6xl overflow-auto rounded-2xl ring-1">
       <table className="w-max min-w-full border-separate border-spacing-0 text-sm">
         <thead className="bg-card sticky top-0">
           <tr>
@@ -548,7 +550,7 @@ export function QuickLook({
     >
       <DialogPortal>
         <DialogOverlay className="bg-black/80 backdrop-blur-md dark:bg-black/80" />
-        <DialogPrimitive.Popup className="dark text-foreground fixed inset-0 z-50 transition-[opacity,scale] duration-200 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.98] data-starting-style:opacity-0">
+        <DialogPrimitive.Popup className="dark text-foreground fixed inset-0 z-50 transition-[opacity,scale] duration-280 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.98] data-starting-style:opacity-0">
           {shown && (
             <Viewer
               file={shown}

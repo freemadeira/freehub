@@ -162,7 +162,7 @@ function InlineText({
     <button
       aria-label={value ? `Edit ${label.toLowerCase()}` : label}
       className={cn(
-        "hover:bg-foreground/5 focus-visible:ring-ring/40 -mx-2 w-[calc(100%+1rem)] cursor-text rounded-lg px-2 py-1 text-left transition-colors duration-150 outline-none focus-visible:ring-2",
+        "hover:bg-foreground/5 focus-visible:ring-ring/40 -mx-2 w-[calc(100%+1rem)] cursor-text rounded-lg px-2 py-1 text-left transition-colors duration-180 outline-none focus-visible:ring-2",
         !value && "text-muted-foreground",
         className
       )}
@@ -213,7 +213,7 @@ function Categories({ link }: { link: ShownLink }) {
           {canEdit && (
             <button
               aria-label={`Take out of ${category.name}`}
-              className="hover:bg-foreground/10 -mr-0.5 flex size-4 items-center justify-center rounded-full transition-colors duration-150"
+              className="hover:bg-foreground/10 -mr-0.5 flex size-4 items-center justify-center rounded-full transition-colors duration-180"
               onClick={() =>
                 updateLink(project, link, {
                   categories: link.categories.filter(
@@ -231,13 +231,13 @@ function Categories({ link }: { link: ShownLink }) {
       {canEdit &&
         link.suggested.map((name) => (
           <button
-            className="text-muted-foreground hover:text-foreground hover:border-primary/60 hover:bg-primary/5 flex h-6 items-center gap-1 rounded-full border border-dashed px-2 text-xs transition-colors duration-150"
+            className="text-muted-foreground hover:text-foreground hover:border-primary/60 hover:bg-primary/5 flex h-6 items-center gap-1 rounded-full border border-dashed px-2 text-xs transition-colors duration-180"
             key={name}
             onClick={() => acceptSuggestion(project, catalog, name)}
             title="Suggested by the AI. Add it as a category."
             type="button"
           >
-            <SparklesIcon aria-hidden className="text-primary size-3" />
+            <SparklesIcon aria-hidden className="text-primary-text size-3" />
             {name}
             <PlusIcon aria-hidden className="size-3" />
           </button>
@@ -245,7 +245,7 @@ function Categories({ link }: { link: ShownLink }) {
       {canEdit && (
         <CategoryPicker
           aria-label="Categories"
-          className="text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-popup-open:bg-foreground/5 flex h-6 items-center gap-1 rounded-full px-2 text-xs transition-colors duration-150 outline-none"
+          className="text-muted-foreground hover:text-foreground hover:bg-foreground/5 data-popup-open:bg-foreground/5 focus-visible:ring-ring/50 flex h-6 items-center gap-1 rounded-full px-2 text-xs transition-colors duration-180 outline-none focus-visible:ring-3"
           onChange={(ids) => {
             if (ids.length > MAX_LINK_CATEGORIES) {
               return;
@@ -269,7 +269,7 @@ function Categories({ link }: { link: ShownLink }) {
 function Details({ link }: { link: ShownLink }) {
   const { canEdit, project } = useCatalog();
   return (
-    <dl className="flex flex-col divide-y">
+    <dl className="flex flex-col">
       <Detail label="Type">
         {canEdit ? (
           <Select
@@ -286,7 +286,7 @@ function Details({ link }: { link: ShownLink }) {
           >
             <SelectTrigger
               aria-label="Type"
-              className="hover:bg-foreground/5 -mr-2 h-7 border-0 bg-transparent px-2 shadow-none dark:bg-transparent"
+              className="hover:bg-foreground/5 -mr-2 h-7 bg-transparent px-2"
             >
               <SelectValue />
             </SelectTrigger>
@@ -306,7 +306,7 @@ function Details({ link }: { link: ShownLink }) {
         <Detail label="By">
           {link.byline.url ? (
             <a
-              className="decoration-foreground/30 hover:decoration-foreground truncate underline underline-offset-3 transition-[text-decoration-color] duration-150"
+              className="decoration-foreground/30 hover:decoration-foreground truncate underline underline-offset-3 transition-[text-decoration-color] duration-180"
               href={link.byline.url}
               rel="noopener noreferrer"
               target="_blank"
@@ -331,7 +331,7 @@ function Details({ link }: { link: ShownLink }) {
       <Detail label="Site">
         <PlatformIcon className="size-3.5" platform={link.platform} />
         <a
-          className="decoration-foreground/30 hover:decoration-foreground truncate underline underline-offset-3 transition-[text-decoration-color] duration-150"
+          className="decoration-foreground/30 hover:decoration-foreground truncate underline underline-offset-3 transition-[text-decoration-color] duration-180"
           href={link.url}
           rel="noopener noreferrer"
           target="_blank"
@@ -421,7 +421,7 @@ function Composer({ link }: { link: ShownLink }) {
 
   return (
     <form
-      className="bg-card shadow-surface flex items-end gap-1 rounded-xl p-1.5"
+      className="bg-field focus-within:inset-ring-ring flex items-end gap-1 rounded-xl p-1.5 transition-[box-shadow] focus-within:inset-ring-[1.5px]"
       onSubmit={(event) => {
         event.preventDefault();
         send();
@@ -429,7 +429,7 @@ function Composer({ link }: { link: ShownLink }) {
     >
       <MentionTextarea
         aria-label="Comment"
-        className="min-h-9 flex-1 rounded-none border-0 bg-transparent px-2 py-1.5 focus-visible:ring-0 dark:bg-transparent"
+        className="min-h-9 flex-1 rounded-none bg-transparent px-2 py-1.5 focus-visible:inset-ring-0"
         onKeyDown={onKeyDown}
         onMention={(mention) => setMentions([...mentions, mention])}
         onRef={(ref) => setRefs([...refs, ref])}
@@ -475,7 +475,7 @@ function Comments({
           {comments.map((comment) => (
             <li
               className={cn(
-                "group/comment bg-card shadow-surface flex flex-col gap-1.5 rounded-xl p-3 transition-opacity duration-200",
+                "group/comment bg-card flex flex-col gap-1.5 rounded-xl p-3 transition-opacity duration-280",
                 !comment.event.sig && "opacity-60"
               )}
               key={comment.id}
@@ -488,7 +488,7 @@ function Comments({
                 <TimelineTime at={comment.createdAt} />
                 {canEdit && comment.author === me && comment.event.sig && (
                   <IconButton
-                    className="ml-auto opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+                    className="ml-auto opacity-0 transition-opacity duration-180 group-hover/comment:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
                     label="Delete comment"
                     onClick={() => setDeleting(comment)}
                     size="icon-xs"
@@ -572,7 +572,7 @@ export function LinkPanel({
     <aside
       aria-label="Details and comments"
       className={cn(
-        "bg-popover text-popover-foreground shadow-raised flex min-h-0 flex-col rounded-2xl",
+        "bg-popover text-popover-foreground ring-border flex min-h-0 flex-col rounded-2xl ring-1",
         className
       )}
     >
@@ -621,7 +621,7 @@ export function LinkPanel({
             link.reading &&
             hasReader() && (
               <button
-                className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 self-start text-xs transition-colors duration-150"
+                className="text-muted-foreground hover:text-foreground flex items-center gap-1.5 self-start text-xs transition-colors duration-180"
                 onClick={() => resetLink(project, link)}
                 type="button"
               >

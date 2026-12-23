@@ -110,7 +110,7 @@ function BrandCard({
       <div className="flex flex-1 flex-col gap-1.5 px-4 pb-4">
         <BrandMark
           brand={brand}
-          className="ring-card -mt-6 mb-1 size-12 rounded-xl text-lg ring-4"
+          className="ring-surface -mt-6 mb-1 size-12 rounded-xl text-lg ring-4"
           parts={parts}
         />
         <h3 className="min-w-0 truncate leading-snug font-medium">

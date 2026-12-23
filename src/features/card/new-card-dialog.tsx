@@ -98,7 +98,7 @@ function onBoard(
 }
 
 const PILL =
-  "h-7 w-auto max-w-56 gap-1.5 rounded-full border-transparent bg-foreground/5 px-2.5 text-xs font-medium hover:bg-foreground/10 data-popup-open:bg-foreground/10 dark:bg-foreground/5 dark:hover:bg-foreground/10 [&_svg:not([class*='size-'])]:size-3.5";
+  "h-7 w-auto max-w-56 gap-1.5 rounded-full bg-foreground/5 px-2.5 text-xs font-medium hover:bg-foreground/10 data-popup-open:bg-foreground/10 [&_svg:not([class*='size-'])]:size-3.5";
 // Select triggers end with a chevron; pills read as buttons without it.
 const PILL_SELECT = cn(PILL, "[&>svg:last-child]:hidden");
 
@@ -324,7 +324,7 @@ function BoardBadge({
         aria-label="Board"
         className={cn(
           BADGE,
-          "hover:bg-foreground/10 data-popup-open:bg-foreground/10 dark:bg-foreground/5 dark:hover:bg-foreground/10 w-auto gap-1 border-transparent pr-1.5 [&_svg:not([class*='size-'])]:size-3"
+          "hover:bg-foreground/10 data-popup-open:bg-foreground/10 w-auto gap-1 pr-1.5 [&_svg:not([class*='size-'])]:size-3"
         )}
       >
         <SelectValue>{() => board.code}</SelectValue>
@@ -466,7 +466,7 @@ function NewCardForm({
       <div className="flex flex-col gap-1 px-5">
         <textarea
           aria-label="Title"
-          className="placeholder:text-muted-foreground/70 field-sizing-content resize-none bg-transparent text-lg leading-snug font-semibold outline-none"
+          className="placeholder:text-muted-foreground field-sizing-content resize-none bg-transparent text-lg leading-snug font-semibold outline-none"
           onChange={(event) => {
             const { value } = event.target;
             setDraft((draft) => ({ ...draft, title: value }));

@@ -46,9 +46,7 @@ export function PostPreview({ fields }: { fields: PostFields }) {
   return (
     <article className="flex flex-col gap-6" lang={fields.locale}>
       <header className="flex flex-col gap-3">
-        <h1 className="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
-          {postTitle(fields)}
-        </h1>
+        <h1 className="page-title">{postTitle(fields)}</h1>
         {fields.summary && (
           <p className="text-muted-foreground text-lg text-pretty">
             {fields.summary}

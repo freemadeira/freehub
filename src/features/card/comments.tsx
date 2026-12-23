@@ -296,7 +296,7 @@ export function CommentEntry({
   return (
     <li
       className={cn(
-        "group/comment flex gap-3 transition-opacity duration-200",
+        "group/comment flex gap-3 transition-opacity duration-280",
         saving && "opacity-60"
       )}
     >
@@ -317,7 +317,7 @@ export function CommentEntry({
           )}
           {canEdit && signed && !editing && (
             // Shown on hover, and kept while the emoji picker or the menu is open.
-            <div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/comment:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
+            <div className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity duration-180 group-hover/comment:opacity-100 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-100">
               <FluidTooltip.Group>
                 <AddReaction
                   reactions={reactions}
@@ -339,7 +339,7 @@ export function CommentEntry({
         {editing ? (
           <CommentEditor comment={comment} initial={editing} onDone={done} />
         ) : (
-          <p className="bg-card shadow-surface rounded-xl p-3 text-sm wrap-break-word whitespace-pre-wrap">
+          <p className="bg-card rounded-xl p-3 text-sm wrap-break-word whitespace-pre-wrap">
             <MentionText content={comment.content} />
           </p>
         )}

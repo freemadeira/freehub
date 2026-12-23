@@ -22,7 +22,7 @@ function Picker({ onPick }: { onPick: (icon: string) => void }) {
       {ICONS.map((icon) => (
         <button
           aria-label={icon}
-          className="hover:bg-accent focus-visible:bg-accent flex size-8 items-center justify-center rounded-lg text-xl leading-none transition-colors duration-150 outline-none"
+          className="hover:bg-accent focus-visible:bg-accent flex size-8 items-center justify-center rounded-lg text-xl leading-none transition-colors duration-180 outline-none"
           key={icon}
           onClick={() => onPick(icon)}
           type="button"

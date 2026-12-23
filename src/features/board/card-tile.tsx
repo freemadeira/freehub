@@ -24,7 +24,7 @@ function LabelDots({ labels }: { labels: Label[] }) {
         <span
           aria-hidden
           className={cn(
-            "ring-card size-2.5 rounded-full bg-current ring-2",
+            "ring-surface size-2.5 rounded-full bg-current ring-2",
             LABEL_COLORS[label]
           )}
           key={label}
@@ -128,13 +128,13 @@ export function CardTile(props: SortableCardProps) {
   const { board } = useBoard();
   const ref = useSortableCard(props);
   return (
-    <CardLink card={card} className="flex flex-col gap-2.5 p-3" ref={ref}>
+    <CardLink card={card} className="flex flex-col gap-3 p-3" ref={ref}>
       <CardTitle
-        className="line-clamp-3 text-sm leading-snug"
+        className="line-clamp-3 text-sm leading-snug font-medium"
         title={card.title}
       />
-      <span className="flex min-h-5 items-center gap-2">
-        <span className="text-muted-foreground text-xs tabular-nums">
+      <span className="flex min-h-5 flex-wrap items-center gap-x-1.5 gap-y-1">
+        <span className="text-muted-foreground shrink-0 text-xs whitespace-nowrap tabular-nums">
           {cardKey(board, card)}
         </span>
         <CardStatus card={card} />
@@ -168,7 +168,10 @@ export function CardRow({
         {cardKey(board, card)}
       </span>
       <CardStatus card={card} />
-      <CardTitle className="min-w-0 flex-1 truncate" title={card.title} />
+      <CardTitle
+        className="min-w-0 flex-1 truncate font-medium"
+        title={card.title}
+      />
       {children}
       <span className="flex shrink-0 items-center gap-2">
         <CardMeta card={card} counted unsetDue={unsetDue} />

@@ -70,7 +70,7 @@ function LogoOn({
 function Stage({ label, children }: { label: string; children: ReactNode }) {
   return (
     <figure className="flex flex-col gap-2">
-      <div className="bg-muted/70 flex min-h-80 items-center justify-center overflow-hidden rounded-2xl p-6">
+      <div className="bg-card flex min-h-80 items-center justify-center overflow-hidden rounded-2xl p-6">
         {children}
       </div>
       <figcaption className="text-muted-foreground px-1 text-xs">
@@ -85,13 +85,13 @@ function NostrProfile({ kit }: { kit: Kit }) {
   const { brand, parts } = kit;
   const host = brand.website ? hostOf(brand.website) : "";
   return (
-    <div className="bg-card shadow-raised w-full max-w-72 overflow-hidden rounded-2xl">
+    <div className="bg-card ring-border w-full max-w-72 overflow-hidden rounded-2xl ring-1">
       <BrandCover className="h-20" parts={parts} />
       <div className="flex flex-col gap-2 px-4 pb-4">
         <div className="flex items-end justify-between gap-2">
           <BrandMark
             brand={brand}
-            className="ring-card -mt-7 size-14 rounded-full text-xl ring-4"
+            className="ring-surface -mt-7 size-14 rounded-full text-xl ring-4"
             parts={parts}
           />
           <span
@@ -136,7 +136,7 @@ function BusinessCards({ kit }: { kit: Kit }) {
     // The front, in the brand's color, sits behind; the back with the details lies on top.
     <div className="relative aspect-[1/0.85] w-full max-w-80">
       <div
-        className="shadow-raised absolute top-[2%] right-0 flex aspect-[1.75] w-[78%] rotate-6 items-center justify-center rounded-lg"
+        className="ring-border absolute top-[2%] right-0 flex aspect-[1.75] w-[78%] rotate-6 items-center justify-center rounded-lg ring-1"
         style={{ background: kit.primary, color: kit.onPrimary }}
       >
         <LogoOn
@@ -148,7 +148,7 @@ function BusinessCards({ kit }: { kit: Kit }) {
         />
       </div>
       <div
-        className="shadow-raised absolute bottom-[2%] left-0 flex aspect-[1.75] w-[78%] -rotate-3 flex-col justify-between rounded-lg p-[6%]"
+        className="ring-border absolute bottom-[2%] left-0 flex aspect-[1.75] w-[78%] -rotate-3 flex-col justify-between rounded-lg p-[6%] ring-1"
         style={{ background: PAPER, color: INK }}
       >
         <LogoOn
@@ -177,7 +177,7 @@ function Website({ kit }: { kit: Kit }) {
   const accent = parts.colors[1]?.hex ?? kit.primary;
   return (
     <div
-      className="shadow-raised w-full max-w-80 overflow-hidden rounded-xl"
+      className="ring-border w-full max-w-80 overflow-hidden rounded-xl ring-1"
       style={{ background: PAPER, color: INK }}
     >
       <div className="flex h-7 items-center gap-1 bg-black/[0.04] px-2.5">

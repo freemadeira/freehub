@@ -216,7 +216,7 @@ function ProjectItem({
         render={
           <SidebarMenuAction
             aria-label={`${open ? "Collapse" : "Expand"} ${project.title}`}
-            className="[&>svg]:transition-transform [&>svg]:duration-200 [&>svg]:ease-out data-panel-open:[&>svg]:rotate-90"
+            className="[&>svg]:transition-transform [&>svg]:duration-280 [&>svg]:ease-out data-panel-open:[&>svg]:rotate-90"
           />
         }
       >
@@ -277,7 +277,7 @@ function ProjectItem({
                   {fresh > 0 && (
                     <span
                       aria-label={`${fresh} new`}
-                      className="text-primary ml-auto text-xs font-medium tabular-nums"
+                      className="text-primary-text ml-auto text-xs font-medium tabular-nums"
                     >
                       {fresh > MAX_BADGE ? `${MAX_BADGE}+` : fresh}
                     </span>

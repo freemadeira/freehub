@@ -173,7 +173,7 @@ function MediaBadges({ link }: { link: ShownLink }) {
       {playable && (
         <span
           aria-hidden
-          className="absolute top-1/2 left-1/2 flex size-11 -translate-1/2 scale-90 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-md transition-[opacity,scale] duration-200 ease-out group-hover/link:scale-100 group-hover/link:opacity-100"
+          className="absolute top-1/2 left-1/2 flex size-11 -translate-1/2 scale-90 items-center justify-center rounded-full bg-black/45 text-white opacity-0 backdrop-blur-md transition-[opacity,scale] duration-280 ease-out group-hover/link:scale-100 group-hover/link:opacity-100"
         >
           <PlayIcon className="size-5 translate-x-px fill-current" />
         </span>
@@ -256,7 +256,7 @@ export function StarButton({
       aria-label={link.starred ? "Remove star" : "Star"}
       aria-pressed={link.starred}
       className={cn(
-        "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 pointer-events-auto flex size-6 items-center justify-center rounded-md transition-[color,opacity] duration-150 outline-none focus-visible:ring-3",
+        "text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 pointer-events-auto flex size-6 items-center justify-center rounded-md transition-[color,opacity] duration-180 outline-none focus-visible:ring-3",
         !link.starred &&
           "opacity-0 group-hover/link:opacity-100 focus-visible:opacity-100 pointer-coarse:hidden",
         className
@@ -334,7 +334,7 @@ export function LinkFooter({ link }: { link: ShownLink }) {
       <span className="ml-auto flex shrink-0 items-center gap-1.5">
         {link.state === "failed" && canEdit && (
           <button
-            className="hover:text-foreground pointer-events-auto flex items-center gap-1 transition-colors duration-150"
+            className="hover:text-foreground pointer-events-auto flex items-center gap-1 transition-colors duration-180"
             onClick={(event) => {
               event.stopPropagation();
               rereadLink(project, link);
@@ -374,7 +374,7 @@ export function NewDot({
     <span
       aria-label={link.isNew ? "New" : undefined}
       className={cn(
-        "bg-primary pointer-events-none size-3 rounded-full shadow-[0_0_0_2px_var(--color-card),0_1px_3px_rgb(0_0_0/0.3)] transition-[opacity,scale] duration-500 ease-out",
+        "bg-primary ring-surface pointer-events-none size-3 rounded-full ring-2 transition-[opacity,scale] duration-500 ease-out",
         link.isNew ? "scale-100 opacity-100" : "scale-50 opacity-0",
         className
       )}
@@ -402,7 +402,7 @@ export function SelectBox({
       aria-label={picked ? "Unselect" : "Select"}
       aria-pressed={picked}
       className={cn(
-        "pointer-events-auto flex size-5 items-center justify-center rounded-md shadow-sm ring-1 transition-[opacity,background-color] duration-150 outline-none focus-visible:ring-3",
+        "focus-visible:ring-ring/50 pointer-events-auto flex size-5 items-center justify-center rounded-md ring-1 transition-[opacity,background-color] duration-180 outline-none focus-visible:ring-3",
         picked
           ? "bg-primary text-primary-foreground ring-primary"
           : "bg-background/90 ring-foreground/20 text-transparent backdrop-blur",

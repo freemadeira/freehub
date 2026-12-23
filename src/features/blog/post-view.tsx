@@ -106,7 +106,7 @@ import { useUploadsWaiting } from "@/lib/image-uploads";
 import { canEdit, POST_DRAFT_KIND } from "@/lib/model";
 import type { Project } from "@/lib/project";
 
-const TITLE = "text-3xl leading-tight font-bold tracking-tight sm:text-4xl";
+const TITLE = "page-title";
 
 interface PostViewProps {
   project: Project;
@@ -546,7 +546,7 @@ function LanguageEditor({
             lang={locale}
           >
             {!language && (
-              <p className="text-muted-foreground bg-muted/60 mb-6 rounded-xl px-4 py-3 text-sm">
+              <p className="text-muted-foreground bg-card mb-6 rounded-xl px-4 py-3 text-sm">
                 Not written in {languageName(locale)} yet. Start typing to add
                 it; it stays a draft until you publish it.
               </p>
@@ -555,7 +555,7 @@ function LanguageEditor({
               aria-label="Title"
               className={cn(
                 TITLE,
-                "placeholder:text-muted-foreground/60 field-sizing-content w-full resize-none bg-transparent outline-none"
+                "placeholder:text-muted-foreground field-sizing-content w-full resize-none bg-transparent outline-none"
               )}
               onBlur={() => {
                 if (edits.title !== undefined) {
@@ -590,7 +590,7 @@ function LanguageEditor({
         </div>
         <aside
           aria-label="Post settings"
-          className="border-border/60 sticky top-28 hidden max-h-[calc(100svh-7rem)] w-80 shrink-0 self-start overflow-y-auto border-l px-5 py-6 lg:block"
+          className="sticky top-28 hidden max-h-[calc(100svh-7rem)] w-80 shrink-0 self-start overflow-y-auto px-5 py-6 lg:block"
         >
           {settings}
         </aside>

@@ -123,7 +123,7 @@ export function ItemRow({
     <button
       className={cn(
         row,
-        "hover:bg-foreground/5 focus-visible:ring-ring/50 transition-colors duration-150 outline-none focus-visible:ring-3"
+        "hover:bg-foreground/5 focus-visible:ring-ring/50 transition-colors duration-180 outline-none focus-visible:ring-3"
       )}
       onClick={onOpen}
       type="button"
@@ -138,7 +138,7 @@ export function ItemRow({
 /** A quiet box for a list with nothing in it yet. */
 export function EmptyList({ children }: { children: ReactNode }) {
   return (
-    <p className="text-muted-foreground bg-muted/60 rounded-2xl px-4 py-6 text-center text-sm">
+    <p className="text-muted-foreground bg-card rounded-2xl px-4 py-6 text-center text-sm">
       {children}
     </p>
   );
@@ -168,8 +168,8 @@ function SortableItem<T extends { id: string }>({
   return (
     <li
       className={cn(
-        "bg-background flex items-center rounded-xl transition-shadow duration-150",
-        isDragging && "shadow-raised relative z-10"
+        "bg-background flex items-center rounded-xl",
+        isDragging && "bg-popover ring-border relative z-10 ring-1"
       )}
       ref={ref}
     >

@@ -71,7 +71,7 @@ function MapPin({
     >
       <span
         className={cn(
-          "flex items-center justify-center rounded-full border-2 border-white shadow-[0_2px_6px_rgb(30_40_70/0.35)] transition-transform duration-150 ease-out group-hover:scale-110 dark:border-white/90",
+          "flex items-center justify-center rounded-full border-2 border-white transition-transform duration-180 ease-out group-hover:scale-110 dark:border-white/90",
           compact ? "size-3" : "size-7",
           selected && "scale-125 group-hover:scale-125",
           highlighted && !selected && "scale-110",
@@ -89,7 +89,7 @@ function MapPin({
       {!compact && (
         <span
           className={cn(
-            "bg-background/95 text-foreground pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap shadow-sm transition-opacity duration-150",
+            "bg-background/95 text-foreground pointer-events-none absolute top-full left-1/2 mt-1 -translate-x-1/2 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-opacity duration-180",
             selected || highlighted
               ? "opacity-100"
               : "opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -110,7 +110,7 @@ function PickBanner({
   onCancel: () => void;
 }) {
   return (
-    <div className="bg-background/95 shadow-surface absolute top-3 left-1/2 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full py-1 pr-1 pl-4 text-sm backdrop-blur">
+    <div className="bg-background/95 ring-border absolute top-3 left-1/2 flex max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-2 rounded-full py-1 pr-1 pl-4 text-sm ring-1 backdrop-blur">
       <span className="truncate">
         Click the map to place <span className="font-medium">{title}</span>
       </span>

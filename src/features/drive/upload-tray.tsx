@@ -34,9 +34,9 @@ import {
   retry,
   useUploads,
 } from "@/lib/drive-upload";
+import { EASE_OUT } from "@/lib/motion";
 import { formatBytes, plural } from "@/lib/utils";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 /** A tray of only finished uploads tucks itself away after this, unless it's being looked at. */
 const DISMISS_MS = 6000;
 
@@ -116,7 +116,7 @@ function Bar({ share, busy }: { share: number; busy?: boolean }) {
     <span className="bg-foreground/8 relative block h-1 overflow-hidden rounded-full">
       <span
         className={cn(
-          "bg-primary absolute inset-y-0 left-0 rounded-full transition-[width] duration-200 ease-out",
+          "bg-primary absolute inset-y-0 left-0 rounded-full transition-[width] duration-280 ease-out",
           busy && "animate-pulse"
         )}
         style={{ width: `${Math.round(share * 100)}%` }}
@@ -201,7 +201,7 @@ function Row({
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         {done ? (
           <button
-            className="hover:text-primary focus-visible:ring-ring/50 truncate rounded text-left text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:ring-3"
+            className="hover:text-muted-foreground focus-visible:ring-ring/50 truncate rounded text-left text-sm font-medium transition-colors outline-none after:absolute after:inset-0 focus-visible:ring-3"
             onClick={open}
             title={`Open ${item.name}`}
             type="button"
@@ -337,7 +337,7 @@ export function UploadTray({
                 : { filter: "blur(0px)", opacity: 1, scale: 1, y: 0 }
             }
             aria-label="Uploads"
-            className="bg-popover text-popover-foreground shadow-raised fixed right-4 bottom-4 z-40 flex w-92 max-w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-2xl max-sm:right-2 max-sm:bottom-2 max-sm:max-w-[calc(100vw-1rem)]"
+            className="bg-popover text-popover-foreground ring-border fixed right-4 bottom-4 z-40 flex w-92 max-w-[calc(100vw-2rem)] origin-bottom-right flex-col overflow-hidden rounded-2xl ring-1 max-sm:right-2 max-sm:bottom-2 max-sm:max-w-[calc(100vw-1rem)]"
             exit={
               reduced
                 ? { opacity: 0, transition: { duration: 0.15 } }
@@ -373,7 +373,7 @@ export function UploadTray({
               <FluidTooltip.Group>
                 <IconButton
                   aria-expanded={!collapsed}
-                  className="[&>svg]:transition-transform [&>svg]:duration-200 [&>svg]:ease-out aria-[expanded=false]:[&>svg]:rotate-180"
+                  className="[&>svg]:transition-transform [&>svg]:duration-280 [&>svg]:ease-out aria-[expanded=false]:[&>svg]:rotate-180"
                   label={collapsed ? "Show uploads" : "Hide uploads"}
                   onClick={() => setCollapsed(!collapsed)}
                 >

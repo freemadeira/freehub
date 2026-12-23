@@ -50,7 +50,7 @@ export function UploadState({
         className="h-1 grow overflow-hidden rounded-full bg-white/25"
       >
         <div
-          className="h-full rounded-full bg-white transition-[width] duration-200 ease-out"
+          className="h-full rounded-full bg-white transition-[width] duration-280 ease-out"
           style={{ width: `${percent}%` }}
         />
       </div>

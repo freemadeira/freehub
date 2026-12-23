@@ -44,10 +44,7 @@ import { isClosed, LABELS, statusLabel } from "@/lib/model";
 const NAME = "font-normal text-muted-foreground";
 const VALUE =
   "h-8 w-full rounded-lg px-2 hover:bg-foreground/5 data-popup-open:bg-foreground/5";
-const SELECT_VALUE = cn(
-  VALUE,
-  "border-transparent bg-transparent dark:bg-transparent"
-);
+const SELECT_VALUE = cn(VALUE, "bg-transparent");
 const GRID =
   "grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5 self-start";
 
@@ -336,7 +333,7 @@ export function CardProperties({
           <ToggleGroupItem
             aria-label={label}
             className={cn(
-              "size-5 rounded-full inset-ring-2 inset-ring-current transition-colors duration-150 hover:bg-current/30 data-pressed:bg-current",
+              "size-5 rounded-full inset-ring-2 inset-ring-current transition-colors duration-180 hover:bg-current/30 data-pressed:bg-current",
               LABEL_COLORS[label]
             )}
             key={label}

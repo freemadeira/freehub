@@ -45,7 +45,7 @@ export function StatusIcon({
         <>
           <BlockedIcon
             aria-hidden
-            className="bg-background ring-background absolute -top-1 -right-1 size-2.5 rounded-full text-red-500 ring-2"
+            className="bg-surface ring-surface absolute -top-1 -right-1 size-2.5 rounded-full text-red-500 ring-2"
           />
           <span className="sr-only">Blocked</span>
         </>
@@ -154,10 +154,10 @@ function RelationRow({
   const { other } = relation;
   const key = relatedKey(other);
   return (
-    <li className="group/relation hover:bg-foreground/5 has-focus-visible:bg-foreground/5 relative flex h-8 items-center rounded-lg transition-colors duration-150">
+    <li className="group/relation hover:bg-foreground/5 has-focus-visible:bg-foreground/5 relative flex h-8 items-center rounded-lg transition-colors duration-180">
       <RelatedCardLink
         className={cn(
-          "flex h-full min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-sm outline-none",
+          "focus-visible:ring-ring/50 flex h-full min-w-0 flex-1 items-center gap-2 rounded-lg px-2 text-sm outline-none focus-visible:ring-3",
           canEdit && "pr-9"
         )}
         item={other}

@@ -22,6 +22,19 @@ function isDark(theme: Theme): boolean {
   return theme === "dark" || (theme === "system" && media.matches);
 }
 
+function rgb(color: string): [number, number, number] | undefined {
+  const context = document
+    .createElement("canvas")
+    .getContext("2d", { willReadFrequently: true });
+  if (!context) {
+    return undefined;
+  }
+  context.fillStyle = color;
+  context.fillRect(0, 0, 1, 1);
+  const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
+  return [red, green, blue];
+}
+
 /** The phone's status bar, and an installed app's title bar, take the page's background. */
 function paintBars(): void {
   const meta = document.querySelector<HTMLMetaElement>(
@@ -31,12 +44,15 @@ function paintBars(): void {
     .getComputedStyle(document.documentElement)
     .getPropertyValue("--background")
     .trim();
-  if (meta && background) {
-    meta.content = background;
+  // As rgb(), which every browser and phone reads here.
+  const channels = background ? rgb(background) : undefined;
+  if (meta && channels) {
+    meta.content = `rgb(${channels.join(" ")})`;
   }
 }
 
-function apply(theme: Theme): void {
+/** Puts a theme on the page with nothing fading to it, until what it returns lets things fade again. */
+function paint(theme: Theme): () => void {
   const dark = isDark(theme);
   const freeze = document.createElement("style");
   freeze.textContent = "*,*::before,*::after{transition:none!important}";
@@ -45,7 +61,12 @@ function apply(theme: Theme): void {
   document.documentElement.style.colorScheme = dark ? "dark" : "light";
   void window.getComputedStyle(document.body).opacity;
   paintBars();
-  requestAnimationFrame(() => freeze.remove());
+  return () => freeze.remove();
+}
+
+function apply(theme: Theme): void {
+  const release = paint(theme);
+  requestAnimationFrame(release);
 }
 
 function origin(event: Event): [number, number] {
@@ -62,70 +83,73 @@ function origin(event: Event): [number, number] {
   return [window.innerWidth / 2, window.innerHeight / 2];
 }
 
-async function reveal(
-  transition: ViewTransition,
-  [x, y]: [number, number]
-): Promise<void> {
+/** The switch on screen, until it's done or another takes over. */
+let running: ViewTransition | undefined;
+
+/** Light spreads out from where it was picked, like a sunrise; for dark it draws back there. */
+async function sunrise(event: Event): Promise<void> {
+  const root = document.documentElement;
+  const [x, y] = origin(event);
+  root.style.setProperty("--sun-x", `${x}px`);
+  root.style.setProperty("--sun-y", `${y}px`);
+  let release: (() => void) | undefined;
+  const transition = document.startViewTransition(() => {
+    // The theme as it is by now: another may have been picked since.
+    root.dataset.themeSwitch = isDark(theme$.value) ? "dark" : "light";
+    release = paint(theme$.value);
+  });
+  running = transition;
   try {
     await transition.ready;
   } catch {
-    return;
+    // Another switch, or a click, cut this one short.
   }
-  const radius = Math.hypot(
-    Math.max(x, window.innerWidth - x),
-    Math.max(y, window.innerHeight - y)
-  );
-  document.documentElement.animate(
-    {
-      clipPath: [
-        `circle(0 at ${x}px ${y}px)`,
-        `circle(${radius}px at ${x}px ${y}px)`,
-      ],
-    },
-    {
-      duration: 400,
-      easing: "cubic-bezier(0.23, 1, 0.32, 1)",
-      pseudoElement: "::view-transition-new(root)",
-    }
-  );
+  // Even then, only once the theme is on the page.
+  await transition.finished;
+  // Only now: a second look at every style would cost the first frames.
+  release?.();
+  if (running === transition) {
+    running = undefined;
+    delete root.dataset.themeSwitch;
+  }
 }
 
-/** Spreads the new theme out from where it was picked. */
+/** While a switch runs, clicks land on the root: this ends it and passes them on. */
+function passClickOn(event: MouseEvent): void {
+  if (!running || event.target !== document.documentElement) {
+    return;
+  }
+  running.skipTransition();
+  const under = document.elementFromPoint(event.clientX, event.clientY);
+  if (under instanceof HTMLElement || under instanceof SVGElement) {
+    const target = under.closest<HTMLElement>(
+      "a, button, input, label, textarea, [role], [tabindex]"
+    );
+    target?.focus({ preventScroll: true });
+    target?.click();
+  }
+}
+
 export function setTheme(theme: Theme, event: Event): void {
   writeStorage(THEME_KEY, theme === "system" ? null : theme);
   theme$.next(theme);
   const changed =
     isDark(theme) !== document.documentElement.classList.contains("dark");
-  if (!(changed && "startViewTransition" in document)) {
+  if (changed && !reducedMotion.matches && "startViewTransition" in document) {
+    sunrise(event);
+  } else {
     apply(theme);
-    return;
-  }
-  const transition = document.startViewTransition(() => apply(theme));
-  if (!reducedMotion.matches) {
-    reveal(transition, origin(event));
   }
 }
 
 export function startTheme(): void {
   apply(theme$.value);
+  document.addEventListener("click", passClickOn);
   media.addEventListener("change", () => {
     if (theme$.value === "system") {
       apply("system");
     }
   });
-}
-
-function rgb(color: string): [number, number, number] | undefined {
-  const context = document
-    .createElement("canvas")
-    .getContext("2d", { willReadFrequently: true });
-  if (!context) {
-    return undefined;
-  }
-  context.fillStyle = color;
-  context.fillRect(0, 0, 1, 1);
-  const [red = 0, green = 0, blue = 0] = context.getImageData(0, 0, 1, 1).data;
-  return [red, green, blue];
 }
 
 function luminance([red, green, blue]: [number, number, number]): number {
@@ -156,4 +180,9 @@ export function applyAccent(color: string | undefined): void {
     "--primary-foreground",
     inkContrast >= whiteContrast ? INK : WHITE
   );
+  // Under the pointer it lightens, unless white text would fade on it or it's white already.
+  const fades = inkContrast < whiteContrast && whiteContrast < 8.5;
+  if (fades || light > 0.93) {
+    root.setProperty("--primary-shift", "black 12%");
+  }
 }

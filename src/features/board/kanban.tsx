@@ -30,17 +30,17 @@ export function Column({ status, label, count, onAdd, children }: ColumnProps) {
   });
   const { icon: Icon, className } = STATUS_STYLES[status];
   return (
-    <section
-      className="bg-muted/60 flex min-h-0 flex-col rounded-2xl"
-      ref={ref}
-    >
-      <h3 className="flex h-10 shrink-0 items-center gap-2 px-3.5 pt-2 text-sm font-medium">
+    <section className="flex min-h-0 flex-col" ref={ref}>
+      <h3 className="flex h-9 shrink-0 items-center gap-2 px-1 text-sm font-semibold">
         <Icon aria-hidden className={cn("size-4 shrink-0", className)} />
         {label}
-        <span className="text-muted-foreground tabular-nums">{count}</span>
+        <span className="text-muted-foreground ml-auto font-normal tabular-nums">
+          {count}
+        </span>
       </h3>
-      {/* Scrolls on its own under the header, so the page stays put. */}
-      <div className="flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain p-2">
+      {/* Scrolls on its own under the header, so the page stays put; a little
+          wider than the cards, so it doesn't clip their focus rings. */}
+      <div className="-mx-1 flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain px-1 pt-1 pb-2">
         {children}
         {onAdd && <AddButton label="Add card" onClick={onAdd} />}
       </div>
@@ -51,7 +51,7 @@ export function Column({ status, label, count, onAdd, children }: ColumnProps) {
 /** The columns side by side, scrolling sideways when they don't fit. */
 export function Columns({ children }: { children: ReactNode }) {
   return (
-    <div className="-mx-4 grid min-h-0 grow auto-cols-[minmax(17rem,1fr)] grid-flow-col grid-rows-1 gap-3 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
+    <div className="relative -mx-4 grid min-h-0 grow auto-cols-[minmax(17rem,1fr)] grid-flow-col grid-rows-1 gap-4 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6">
       {children}
     </div>
   );

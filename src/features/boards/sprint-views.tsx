@@ -164,10 +164,7 @@ function LaneCell({
     type: "column",
   });
   return (
-    <div
-      className="bg-muted/60 flex min-h-16 flex-col gap-2 rounded-2xl p-2"
-      ref={ref}
-    >
+    <div className="flex min-h-16 flex-col gap-2" ref={ref}>
       {children}
     </div>
   );
@@ -193,7 +190,7 @@ function KanbanLane({
         {/* Stays in sight while the columns scroll sideways. */}
         <button
           aria-expanded={open}
-          className="focus-visible:ring-ring/50 sticky left-4 flex w-fit max-w-full min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-sm font-medium outline-none focus-visible:ring-3 sm:left-6 [&>svg:first-child]:transition-transform [&>svg:first-child]:duration-200 [&>svg:first-child]:ease-out aria-expanded:[&>svg:first-child]:rotate-90"
+          className="focus-visible:ring-ring/50 sticky left-0 flex w-fit max-w-full min-w-0 items-center gap-2 rounded-lg px-1.5 py-1 text-sm font-medium outline-none focus-visible:ring-3 [&>svg:first-child]:transition-transform [&>svg:first-child]:duration-280 [&>svg:first-child]:ease-out aria-expanded:[&>svg:first-child]:rotate-90"
           onClick={() => setOpen(!open)}
           type="button"
         >
@@ -249,23 +246,23 @@ export function SprintLaneKanban({
     gridTemplateColumns: `repeat(${shown.length}, minmax(17rem, 1fr))`,
   };
   return (
-    <div className="-mx-4 min-h-0 grow overflow-auto overscroll-contain px-4 pb-1 sm:-mx-6 sm:px-6">
-      <div className="grid min-w-fit gap-x-3" style={grid}>
+    <div className="relative -mx-4 min-h-0 grow overflow-auto overscroll-contain px-4 pb-1 sm:-mx-6 sm:px-6">
+      <div className="grid min-w-fit gap-x-4" style={grid}>
         {shown.map(({ id, label }) => {
           const { icon: Icon, className } = STATUS_STYLES[id];
           return (
             <div
-              className="bg-background sticky top-0 z-10 flex h-10 items-center gap-2 px-3.5 text-sm font-medium"
+              className="bg-background sticky top-0 z-10 flex h-10 items-center gap-2 px-1 text-sm font-semibold"
               key={id}
             >
               <Icon aria-hidden className={cn("size-4 shrink-0", className)} />
               {label}
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground ml-auto font-normal tabular-nums">
                 {columns[id].length}
               </span>
               {adds.has(id) && (
                 <IconButton
-                  className="text-muted-foreground ml-auto"
+                  className="text-muted-foreground"
                   label={`Add card to ${label}`}
                   onClick={() => onAdd(id)}
                 >

@@ -266,14 +266,14 @@ export function PickList({
     <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-2 text-sm font-medium">{label}</legend>
       {items.length === 0 ? (
-        <p className="text-muted-foreground bg-muted/60 rounded-xl px-3 py-2.5 text-xs">
+        <p className="text-muted-foreground bg-card rounded-xl px-3 py-2.5 text-xs">
           {empty}
         </p>
       ) : (
         <ul className="-mx-2 flex flex-col">
           {items.map((item) => (
             <li key={item.id}>
-              <label className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-150">
+              <label className="hover:bg-muted flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 transition-colors duration-180">
                 <Checkbox
                   checked={picked.includes(item.id)}
                   onCheckedChange={(on) => onPick(item.id, on)}
@@ -392,7 +392,7 @@ export function SwitchRow({
 }) {
   return (
     // oxlint-disable-next-line jsx-a11y/label-has-associated-control -- the switch renders its own input
-    <label className="hover:bg-muted -mx-2 flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors duration-150">
+    <label className="hover:bg-muted -mx-2 flex cursor-pointer items-start gap-3 rounded-xl px-2 py-2 transition-colors duration-180">
       <Switch checked={checked} className="mt-0.5" onCheckedChange={onChange} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm font-medium">{label}</span>

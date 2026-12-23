@@ -69,7 +69,7 @@ function ColorValue({ label, value }: { label: string; value: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <button
-      className="hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-1.5 flex items-center justify-between gap-3 rounded-md px-1.5 py-1 text-left text-xs transition-colors duration-150 ease-out outline-none focus-visible:ring-3"
+      className="hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-1.5 flex items-center justify-between gap-3 rounded-md px-1.5 py-1 text-left text-xs transition-colors duration-180 ease-out outline-none focus-visible:ring-3"
       onClick={async () => {
         if (await copyText(value)) {
           setCopied(true);
@@ -149,7 +149,7 @@ function ColorForm({
     <form className="flex flex-col gap-3" onSubmit={submit}>
       <div
         aria-hidden
-        className="image-outline h-20 rounded-lg transition-colors duration-150"
+        className="image-outline h-20 rounded-lg transition-colors duration-180"
         style={{ background: hex ?? color?.hex ?? NEW_COLOR }}
       />
       <div className="flex flex-col gap-2">
@@ -167,7 +167,7 @@ function ColorForm({
             value={typed}
           />
           <label
-            className="shadow-surface relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-full"
+            className="image-outline relative size-9 shrink-0 cursor-pointer overflow-hidden rounded-full"
             style={{ background: hex ?? NEW_COLOR }}
             title="Pick a color"
           >
@@ -285,14 +285,14 @@ function Swatch({
   const ink = textOn(color.hex);
   const name = color.name || color.hex.toUpperCase();
   return (
-    <article className="bg-card shadow-surface flex h-full flex-col overflow-hidden rounded-2xl">
+    <article className="bg-card flex h-full flex-col overflow-hidden rounded-2xl">
       <div
-        className="group/swatch relative flex aspect-[3/2] flex-col justify-between p-3 sm:p-4"
+        className="group/swatch image-outline relative flex aspect-[3/2] flex-col justify-between p-3 sm:p-4"
         style={{ background: color.hex, color: ink }}
       >
         <button
           aria-label={`Copy ${name}’s hex`}
-          className="focus-visible:ring-ring/50 absolute inset-0 cursor-copy outline-none focus-visible:ring-3 focus-visible:ring-inset"
+          className="absolute inset-0 cursor-copy outline-none focus-visible:ring-3 focus-visible:ring-current focus-visible:ring-inset"
           onClick={async () => {
             if (await copyText(color.hex.toUpperCase())) {
               setCopied(true);
@@ -309,7 +309,7 @@ function Swatch({
           {copied ? "Copied" : ""}
         </span>
         {editable && (
-          <span className="absolute top-2.5 right-2.5 flex items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover/swatch:opacity-90 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-90">
+          <span className="absolute top-2.5 right-2.5 flex items-center gap-0.5 opacity-0 transition-opacity duration-180 group-hover/swatch:opacity-90 focus-within:opacity-100 has-data-popup-open:opacity-100 pointer-coarse:opacity-90">
             <ColorPopover
               color={color}
               onRemove={() => removePart(project, color)}
@@ -322,7 +322,7 @@ function Swatch({
               trigger={
                 <button
                   aria-label={`Edit ${name}`}
-                  className="focus-visible:ring-ring/50 flex size-7 items-center justify-center rounded-full outline-none hover:bg-current/10 focus-visible:ring-3"
+                  className="flex size-7 items-center justify-center rounded-full outline-none hover:bg-current/10 focus-visible:ring-3 focus-visible:ring-current"
                   type="button"
                 >
                   <PencilIcon aria-hidden className="size-4" />

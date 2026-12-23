@@ -26,7 +26,7 @@ const MAX_INDENT = 5;
 const DROP = "bg-primary/20 ring-primary ring-2";
 
 const ACTION =
-  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex size-6 items-center justify-center rounded-md outline-none transition-colors duration-150 focus-visible:ring-3 [&>svg]:size-4";
+  "text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:ring-ring/50 flex size-6 items-center justify-center rounded-md outline-none transition-colors duration-180 focus-visible:ring-3 [&>svg]:size-4";
 
 function ActionButton({
   label,
@@ -74,7 +74,7 @@ function FolderRow({
     <li className="min-w-0">
       <div
         className={cn(
-          "group/row relative rounded-lg transition-[background-color,box-shadow] duration-150",
+          "group/row relative rounded-lg transition-[background-color,box-shadow] duration-180",
           drop.over && DROP
         )}
         {...drop.handlers}
@@ -101,7 +101,7 @@ function FolderRow({
         {children.length > 0 && (
           <ActionButton
             aria-expanded={expanded}
-            className="invisible absolute top-1 size-6 -translate-x-1 group-hover/row:visible focus-visible:visible [&>svg]:transition-transform [&>svg]:duration-200 [&>svg]:ease-out aria-expanded:[&>svg]:rotate-90"
+            className="invisible absolute top-1 size-6 -translate-x-1 group-hover/row:visible focus-visible:visible [&>svg]:transition-transform [&>svg]:duration-280 [&>svg]:ease-out aria-expanded:[&>svg]:rotate-90"
             label={`${expanded ? "Collapse" : "Expand"} ${folder.name}`}
             onClick={() => onExpandedChange(folder, !expanded)}
             style={{ left: inset }}
@@ -191,7 +191,7 @@ export function SidebarDrive({
     >
       <div
         className={cn(
-          "group/row relative rounded-lg transition-[background-color,box-shadow] duration-150",
+          "group/row relative rounded-lg transition-[background-color,box-shadow] duration-180",
           drop.over && DROP
         )}
         {...drop.handlers}
@@ -212,7 +212,7 @@ export function SidebarDrive({
             <CollapsibleTrigger
               render={
                 <ActionButton
-                  className="opacity-0 transition-opacity duration-150 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100 [&>svg]:transition-transform [&>svg]:duration-200 [&>svg]:ease-out data-panel-open:[&>svg]:rotate-90"
+                  className="opacity-0 transition-opacity duration-180 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100 [&>svg]:transition-transform [&>svg]:duration-280 [&>svg]:ease-out data-panel-open:[&>svg]:rotate-90"
                   label={`${open ? "Collapse" : "Expand"} folders`}
                 />
               }

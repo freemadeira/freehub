@@ -50,7 +50,7 @@ function Links({ brand }: { brand: Brand }) {
         return (
           <li key={url}>
             <a
-              className="bg-foreground/5 hover:bg-foreground/10 focus-visible:ring-ring/50 inline-flex h-8 max-w-64 items-center gap-2 rounded-full pr-3.5 pl-2.5 text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-3"
+              className="bg-foreground/5 hover:bg-foreground/10 focus-visible:ring-ring/50 inline-flex h-8 max-w-64 items-center gap-2 rounded-full pr-3.5 pl-2.5 text-sm transition-colors duration-180 ease-out outline-none focus-visible:ring-3"
               href={url}
               rel="noopener noreferrer"
               target="_blank"
@@ -199,8 +199,8 @@ function InlineText({
     <textarea
       aria-label={label}
       className={cn(
-        "placeholder:text-muted-foreground/60 field-sizing-content w-full resize-none rounded-lg bg-transparent outline-none",
-        "hover:bg-foreground/[0.03] focus-visible:bg-foreground/[0.03] -mx-2 px-2 transition-colors duration-150",
+        "placeholder:text-muted-foreground field-sizing-content w-full resize-none rounded-lg bg-transparent outline-none",
+        "hover:bg-foreground/[0.03] focus-visible:bg-foreground/[0.03] -mx-2 px-2 transition-colors duration-180",
         className
       )}
       maxLength={max}
@@ -244,7 +244,7 @@ export function BrandHero({
   const hasLinks = brand.website !== "" || brand.socials.length > 0;
 
   return (
-    <header className="bg-card shadow-surface overflow-hidden rounded-3xl">
+    <header className="bg-card overflow-hidden rounded-3xl">
       <BrandCover
         className={parts.colors.length > 0 ? "h-28 sm:h-36" : "h-16 sm:h-20"}
         parts={parts}
@@ -252,13 +252,13 @@ export function BrandHero({
       <div className="flex flex-col gap-4 px-5 pb-6 sm:px-8 sm:pb-8">
         <BrandMark
           brand={brand}
-          className="ring-card -mt-10 size-20 rounded-[1.375rem] text-3xl ring-[6px] sm:-mt-12 sm:size-24 sm:rounded-[1.625rem]"
+          className="ring-surface -mt-10 size-20 rounded-[1.375rem] text-3xl ring-[6px] sm:-mt-12 sm:size-24 sm:rounded-[1.625rem]"
           parts={parts}
         />
         <div className="flex flex-col gap-1.5">
           {editable ? (
             <InlineText
-              className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
+              className="page-title"
               label="Name"
               max={MAX_BRAND_NAME}
               onSave={(title) =>
@@ -269,10 +269,7 @@ export function BrandHero({
               value={brand.title}
             />
           ) : (
-            <h2
-              className="text-3xl font-semibold tracking-tight text-balance sm:text-4xl"
-              style={headingStyle}
-            >
+            <h2 className="page-title" style={headingStyle}>
               {brand.title}
             </h2>
           )}

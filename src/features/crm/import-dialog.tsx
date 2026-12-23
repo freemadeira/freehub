@@ -224,7 +224,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
       </DialogHeader>
 
       <label
-        className="border-input hover:bg-foreground/[0.03] focus-within:ring-ring/50 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-4 transition-colors duration-150 focus-within:ring-3"
+        className="border-input hover:bg-foreground/[0.03] focus-within:ring-ring/50 flex cursor-pointer items-center gap-3 rounded-xl border border-dashed p-4 transition-colors duration-180 focus-within:ring-3"
         htmlFor={`${id}-file`}
       >
         <FileSpreadsheetIcon
@@ -290,7 +290,7 @@ function ImportForm({ onDone }: { onDone: () => void }) {
         <div className="flex flex-col gap-1.5">
           <div className="bg-foreground/8 h-1.5 overflow-hidden rounded-full">
             <div
-              className="bg-foreground/70 h-full rounded-full transition-[width] duration-200 ease-out"
+              className="bg-foreground/70 h-full rounded-full transition-[width] duration-280 ease-out"
               style={{
                 width: `${(progress / Math.max(1, rows.length)) * 100}%`,
               }}

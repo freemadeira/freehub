@@ -93,7 +93,7 @@ function DeleteActivity({ activity }: { activity: Activity }) {
   return (
     <>
       <IconButton
-        className="ml-auto opacity-0 transition-opacity duration-150 group-hover/entry:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
+        className="ml-auto opacity-0 transition-opacity duration-180 group-hover/entry:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
         label="Delete"
         onClick={() => setOpen(true)}
         size="icon-xs"
@@ -130,7 +130,7 @@ function ActivityEntry({ activity }: { activity: Activity }) {
   return (
     <li
       className={cn(
-        "group/entry flex gap-3 transition-opacity duration-200",
+        "group/entry flex gap-3 transition-opacity duration-280",
         !signed && "opacity-60"
       )}
     >
@@ -150,7 +150,7 @@ function ActivityEntry({ activity }: { activity: Activity }) {
             <DeleteActivity activity={activity} />
           )}
         </div>
-        <div className="bg-card shadow-surface flex gap-2.5 rounded-xl p-3">
+        <div className="bg-card flex gap-2.5 rounded-xl p-3">
           <Icon
             aria-hidden
             className="text-muted-foreground mt-0.5 size-4 shrink-0"
@@ -303,7 +303,7 @@ function Composer({ record }: { record: CrmRecord }) {
                 <FluidTooltip.Trigger>
                   <ToggleGroupItem
                     aria-label={item.label}
-                    className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-pressed:bg-foreground/8 data-pressed:text-foreground flex size-8 items-center justify-center rounded-lg transition-colors duration-150 [&_svg]:size-4"
+                    className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground data-pressed:bg-foreground/8 data-pressed:text-foreground flex size-8 items-center justify-center rounded-lg transition-colors duration-180 [&_svg]:size-4"
                     value={item.id}
                   >
                     <Icon />

@@ -29,7 +29,7 @@ export function GuideSection({
 }) {
   return (
     <BrandSection id="guidelines">
-      <div className="bg-card shadow-surface rounded-2xl px-5 py-6 sm:px-8 sm:py-7">
+      <div className="bg-card rounded-2xl px-5 py-6 sm:px-8 sm:py-7">
         {editable ? (
           <>
             <PageEditor

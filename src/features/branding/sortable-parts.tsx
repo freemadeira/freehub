@@ -60,8 +60,8 @@ function SortableItem<T extends BrandPart>({
   return (
     <div
       className={cn(
-        "rounded-2xl transition-shadow duration-150",
-        isDragging && "shadow-raised",
+        "rounded-2xl transition-shadow duration-180",
+        isDragging && "bg-popover ring-border ring-1",
         className
       )}
       ref={ref}

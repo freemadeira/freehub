@@ -14,7 +14,7 @@ import { MAX_REACTION_KINDS } from "@/lib/reactions";
 const NAMES = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
 const PILL =
-  "flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium tabular-nums transition-[background-color,box-shadow,scale,opacity] duration-150 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/50 starting:scale-90 starting:opacity-0";
+  "flex h-7 items-center gap-1.5 rounded-full px-2.5 text-xs font-medium tabular-nums transition-[background-color,box-shadow,scale,opacity] duration-180 ease-out outline-none focus-visible:ring-3 focus-visible:ring-ring/50 starting:scale-90 starting:opacity-0";
 
 /** Who's looking, and whether they may react. */
 interface Viewer {
@@ -49,11 +49,11 @@ function ReactionPill({
           className={cn(
             PILL,
             mine
-              ? "bg-primary/10 text-primary ring-primary/30 ring-1 ring-inset"
+              ? "bg-primary/10 text-primary-text ring-primary/30 ring-1 ring-inset"
               : "bg-foreground/5",
             canEdit
               ? [
-                  "active:scale-[0.96]",
+                  "active:scale-[0.98]",
                   mine ? "hover:bg-primary/15" : "hover:bg-foreground/10",
                 ]
               : "cursor-default"

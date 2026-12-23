@@ -36,7 +36,7 @@ export function TimelineTime({
 /** Covers the timeline's line where an entry sits on it. */
 export function TimelineMarker({ children }: { children: ReactNode }) {
   return (
-    <span className="bg-background relative z-10 flex size-6 shrink-0 items-center justify-center">
+    <span className="bg-surface relative z-10 flex size-6 shrink-0 items-center justify-center">
       {children}
     </span>
   );

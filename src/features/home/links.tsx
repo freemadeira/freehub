@@ -43,7 +43,7 @@ export function Links({ pubkey }: { pubkey: string }) {
         {latest.map(({ link, catalog, project }) => (
           <li key={link.id}>
             <Link
-              className="hover:bg-foreground/4 focus-visible:ring-ring/50 flex h-14 items-center gap-3 rounded-xl px-2 transition-colors duration-150 outline-none focus-visible:ring-3"
+              className="hover:bg-foreground/4 focus-visible:ring-ring/50 flex h-14 items-center gap-3 rounded-xl px-2 transition-colors duration-180 outline-none focus-visible:ring-3"
               draggable={false}
               href={linkPath(project, catalog, link.id)}
             >

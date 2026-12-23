@@ -287,7 +287,7 @@ export function Backlinks({
         {places.map((place) => (
           <li key={place.key}>
             <Link
-              className="hover:bg-foreground/5 focus-visible:ring-ring/50 flex h-8 min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors duration-150 outline-none focus-visible:ring-3"
+              className="hover:bg-foreground/5 focus-visible:ring-ring/50 flex h-8 min-w-0 items-center gap-2 rounded-lg px-2 text-sm transition-colors duration-180 outline-none focus-visible:ring-3"
               href={place.href}
             >
               <span aria-hidden className="flex shrink-0 items-center">

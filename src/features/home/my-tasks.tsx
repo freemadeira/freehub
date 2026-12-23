@@ -92,7 +92,7 @@ export function MyTasks({
     body = <TaskList scopes={scopes} tasks={tasks} />;
   } else {
     body = (
-      <Empty className="bg-muted/60 rounded-2xl py-10">
+      <Empty className="bg-card rounded-2xl py-10">
         <EmptyDescription className="mt-0">
           {activeFilters(filters) > 0
             ? "No cards match these filters."

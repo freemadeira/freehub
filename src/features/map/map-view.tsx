@@ -76,7 +76,7 @@ function Compass({ engine, heading }: { engine: MapEngine; heading: number }) {
     <Button
       aria-label="Turn north up"
       className={cn(
-        "bg-background/90 shadow-surface absolute top-3 right-3 rounded-full backdrop-blur transition-opacity duration-200",
+        "bg-background/90 ring-border absolute top-3 right-3 rounded-full ring-1 backdrop-blur transition-opacity duration-280",
         turned ? "opacity-100" : "pointer-events-none opacity-0"
       )}
       onClick={() => engine.resetNorth()}

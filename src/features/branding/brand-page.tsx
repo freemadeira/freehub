@@ -304,7 +304,7 @@ export function BrandPage({
           )}
         </FluidTooltip.Group>
       </TopBar>
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-4 pt-4 pb-24 sm:px-6">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 overflow-x-clip px-4 pt-4 pb-24 sm:px-6">
         <BrandHero
           brand={brand}
           editable={editable}

@@ -49,7 +49,7 @@ import {
 
 /** Looks like plain text until hovered, like the card properties. */
 export const VALUE =
-  "h-8 w-full min-w-0 rounded-lg px-2 text-sm outline-none transition-[background-color,box-shadow] duration-150 hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/30 data-popup-open:bg-foreground/5";
+  "h-8 w-full min-w-0 rounded-lg px-2 text-sm outline-none transition-[background-color,box-shadow] duration-180 hover:bg-foreground/5 focus-visible:ring-3 focus-visible:ring-ring/50 data-popup-open:bg-foreground/5";
 const MAX_MATCHES = 50;
 
 function Muted({ children }: { children: ReactNode }) {
@@ -298,13 +298,7 @@ function SingleSelect({
       onValueChange={(next: string | null) => onChange(next)}
       value={known ? value : null}
     >
-      <SelectTrigger
-        className={cn(
-          VALUE,
-          "border-transparent bg-transparent dark:bg-transparent"
-        )}
-        id={id}
-      >
+      <SelectTrigger className={cn(VALUE, "bg-transparent")} id={id}>
         <SelectValue className="items-center gap-2" />
       </SelectTrigger>
       <SelectContent>
@@ -347,10 +341,7 @@ function MultiInput({ id, field, values, onChange }: FieldInputProps) {
       value={selected}
     >
       <SelectTrigger
-        className={cn(
-          VALUE,
-          "h-auto min-h-8 border-transparent bg-transparent py-1 dark:bg-transparent"
-        )}
+        className={cn(VALUE, "h-auto min-h-8 bg-transparent py-1")}
         id={id}
       >
         <SelectValue className="flex-wrap items-center gap-1 whitespace-normal">

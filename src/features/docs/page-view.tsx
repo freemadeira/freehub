@@ -38,7 +38,7 @@ import { publish } from "@/lib/publish";
 
 const ICON =
   "-ml-1 flex size-16 items-center justify-center self-start rounded-xl text-5xl leading-none";
-const TITLE = "text-3xl leading-tight font-bold tracking-tight sm:text-4xl";
+const TITLE = "page-title";
 /** How long a page opened from the inbox waits for its mention to show. */
 const REVEAL_WAIT = 3000;
 
@@ -82,13 +82,10 @@ function crumbsFor(
 /** The pages under this one, listed after its text. */
 function SubPages({ project, pages }: { project: Project; pages: DocPage[] }) {
   return (
-    <section
-      aria-label="Pages inside"
-      className="flex flex-col gap-1 border-t pt-6"
-    >
+    <section aria-label="Pages inside" className="flex flex-col gap-1 pt-4">
       {pages.map((child) => (
         <Link
-          className="hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-2 flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-150 outline-none focus-visible:ring-3"
+          className="hover:bg-foreground/5 focus-visible:ring-ring/50 -mx-2 flex min-w-0 items-center gap-2.5 rounded-lg px-2 py-1.5 transition-colors duration-180 outline-none focus-visible:ring-3"
           href={pagePath(project, child)}
           key={child.id}
         >
@@ -182,7 +179,7 @@ function EditablePage({ project, docs, page, pubkey }: PageViewProps) {
                 aria-label="Change icon"
                 className={cn(
                   ICON,
-                  "hover:bg-foreground/5 focus-visible:ring-ring/50 transition-colors duration-150 outline-none focus-visible:ring-3"
+                  "hover:bg-foreground/5 focus-visible:ring-ring/50 transition-colors duration-180 outline-none focus-visible:ring-3"
                 )}
                 type="button"
               >
@@ -190,7 +187,7 @@ function EditablePage({ project, docs, page, pubkey }: PageViewProps) {
               </button>
             ) : (
               <Button
-                className="text-muted-foreground -ml-2 self-start opacity-0 transition-opacity duration-150 group-hover/title:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
+                className="text-muted-foreground -ml-2 self-start opacity-0 transition-opacity duration-180 group-hover/title:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100 pointer-coarse:opacity-100"
                 size="sm"
                 variant="ghost"
               >
@@ -204,7 +201,7 @@ function EditablePage({ project, docs, page, pubkey }: PageViewProps) {
           aria-label="Title"
           className={cn(
             TITLE,
-            "placeholder:text-muted-foreground/60 field-sizing-content w-full resize-none bg-transparent outline-none"
+            "placeholder:text-muted-foreground field-sizing-content w-full resize-none bg-transparent outline-none"
           )}
           onBlur={() => {
             if (title !== undefined) {
@@ -262,7 +259,7 @@ function ReadOnlyPage({ page }: { page: DocPage }) {
           className={cn(
             TITLE,
             "wrap-break-word",
-            !page.title.trim() && "text-muted-foreground/60"
+            !page.title.trim() && "text-muted-foreground"
           )}
         >
           {pageTitle(page)}

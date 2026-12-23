@@ -94,7 +94,7 @@ export function PasteBox({
   return (
     <form
       className={cn(
-        "bg-card shadow-surface focus-within:shadow-raised flex flex-col rounded-2xl transition-shadow duration-200",
+        "bg-field focus-within:inset-ring-ring flex flex-col rounded-2xl transition-[box-shadow] focus-within:inset-ring-[1.5px]",
         className
       )}
       onSubmit={(event) => {
@@ -106,14 +106,14 @@ export function PasteBox({
         <Link2Icon
           aria-hidden
           className={cn(
-            "mt-2.5 size-4 shrink-0 transition-colors duration-150",
-            links.length > 0 ? "text-primary" : "text-muted-foreground"
+            "mt-2.5 size-4 shrink-0 transition-colors duration-180",
+            links.length > 0 ? "text-primary-text" : "text-muted-foreground"
           )}
         />
         <Textarea
           aria-label="Links to save"
           autoFocus={autoFocus}
-          className="max-h-48 min-h-9 flex-1 resize-none rounded-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0 dark:bg-transparent"
+          className="max-h-48 min-h-9 flex-1 resize-none rounded-none bg-transparent px-2 py-2 focus-visible:inset-ring-0"
           onChange={(event) => setText(event.target.value)}
           onKeyDown={onKeyDown}
           placeholder="Paste links to save, with a note if you like…"

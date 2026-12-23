@@ -330,7 +330,7 @@ export function LinkLook({
     >
       <DialogPortal>
         <DialogOverlay className="bg-black/80 backdrop-blur-md dark:bg-black/80" />
-        <DialogPrimitive.Popup className="dark text-foreground fixed inset-0 z-50 transition-[opacity,scale] duration-200 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.98] data-starting-style:opacity-0">
+        <DialogPrimitive.Popup className="dark text-foreground fixed inset-0 z-50 transition-[opacity,scale] duration-280 ease-out outline-none data-ending-style:scale-[0.98] data-ending-style:opacity-0 data-ending-style:duration-150 data-starting-style:scale-[0.98] data-starting-style:opacity-0">
           {shown && (
             <Viewer
               comments={comments}

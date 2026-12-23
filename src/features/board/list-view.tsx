@@ -78,19 +78,19 @@ export function Group({
   });
   const { icon: Icon, className } = STATUS_STYLES[status];
   return (
-    <section className="bg-muted/60 rounded-2xl p-1.5" ref={ref}>
+    <section ref={ref}>
       <Collapsible onOpenChange={onOpenChange} open={open}>
-        {/* Opaque in the tray's own colour, so cards pass under it unseen. */}
-        <div className="sticky top-14 z-10 flex h-9 items-center gap-1 rounded-lg bg-[color-mix(in_srgb,var(--muted)_60%,var(--background))]">
+        {/* Opaque, so cards pass under it unseen. */}
+        <div className="bg-background sticky top-14 z-10 flex h-9 items-center gap-1">
           <h3 className="flex h-full min-w-0 flex-1">
-            <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-2 rounded-lg pl-1.5 text-sm font-medium outline-none focus-visible:ring-3 [&>svg:first-child]:transition-transform [&>svg:first-child]:duration-200 [&>svg:first-child]:ease-out data-panel-open:[&>svg:first-child]:rotate-90">
+            <CollapsibleTrigger className="focus-visible:ring-ring/50 flex min-w-0 flex-1 items-center gap-2 rounded-lg pl-1 text-sm font-semibold outline-none focus-visible:ring-3 [&>svg:first-child]:transition-transform [&>svg:first-child]:duration-280 [&>svg:first-child]:ease-out data-panel-open:[&>svg:first-child]:rotate-90">
               <ChevronRightIcon
                 aria-hidden
                 className="text-muted-foreground size-3.5 shrink-0"
               />
               <Icon aria-hidden className={cn("size-4 shrink-0", className)} />
               <span className="truncate">{label}</span>
-              <span className="text-muted-foreground tabular-nums">
+              <span className="text-muted-foreground font-normal tabular-nums">
                 {count}
               </span>
             </CollapsibleTrigger>
@@ -105,11 +105,9 @@ export function Group({
             </IconButton>
           )}
         </div>
-        {/* Reaches into the tray's padding so the cards' edges aren't clipped. */}
-        <CollapsibleContent className="-mx-1.5 -mb-1.5">
-          <div className="flex flex-col gap-1 px-1.5 pt-1 pb-1.5">
-            {children}
-          </div>
+        {/* Reaches out a little so the cards' focus rings aren't clipped. */}
+        <CollapsibleContent className="-mx-1 -mb-1">
+          <div className="flex flex-col gap-1.5 px-1 pt-1 pb-1">{children}</div>
         </CollapsibleContent>
       </Collapsible>
     </section>

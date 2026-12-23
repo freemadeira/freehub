@@ -105,7 +105,7 @@ export function ChapterRail({ chapters }: { chapters: ChapterId[] }) {
             <li key={id}>
               <a
                 aria-current={id === current ? "location" : undefined}
-                className="text-muted-foreground hover:text-foreground aria-[current]:text-foreground focus-visible:ring-ring/50 relative flex h-8 items-center rounded-lg pl-3 text-sm transition-colors duration-150 ease-out outline-none focus-visible:ring-3 aria-[current]:font-medium"
+                className="text-muted-foreground hover:text-foreground aria-[current]:text-foreground focus-visible:ring-ring/50 relative flex h-8 items-center rounded-lg pl-3 text-sm transition-colors duration-180 ease-out outline-none focus-visible:ring-3 aria-[current]:font-medium"
                 href={`#${id}`}
                 onClick={(event) => {
                   event.preventDefault();
@@ -115,7 +115,7 @@ export function ChapterRail({ chapters }: { chapters: ChapterId[] }) {
                 <span
                   aria-hidden
                   className={cn(
-                    "bg-foreground absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full transition-opacity duration-150",
+                    "bg-foreground absolute top-1/2 left-0 h-4 w-0.5 -translate-y-1/2 rounded-full transition-opacity duration-180",
                     id === current ? "opacity-100" : "opacity-0"
                   )}
                 />
@@ -136,7 +136,7 @@ export function ChapterRail({ chapters }: { chapters: ChapterId[] }) {
               <a
                 aria-current={id === current ? "location" : undefined}
                 data-chapter={id}
-                className="bg-foreground/5 text-muted-foreground aria-[current]:bg-foreground aria-[current]:text-background focus-visible:ring-ring/50 flex h-7 items-center rounded-full px-3 text-sm whitespace-nowrap transition-colors duration-150 ease-out outline-none focus-visible:ring-3"
+                className="bg-foreground/5 text-muted-foreground aria-[current]:bg-foreground aria-[current]:text-background focus-visible:ring-ring/50 flex h-7 items-center rounded-full px-3 text-sm whitespace-nowrap transition-colors duration-180 ease-out outline-none focus-visible:ring-3"
                 href={`#${id}`}
                 onClick={(event) => {
                   event.preventDefault();

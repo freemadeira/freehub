@@ -34,11 +34,11 @@ import { pageTitle } from "@/lib/docs";
 import type { Pin } from "@/lib/home";
 import { pinKey } from "@/lib/home";
 import type { Board } from "@/lib/model";
+import { EASE_OUT } from "@/lib/motion";
 import { tablePath } from "@/lib/paths";
 import type { Project } from "@/lib/project";
 import { inProject } from "@/lib/project";
 
-const EASE_OUT = [0.23, 1, 0.32, 1] as const;
 const ICON = "text-muted-foreground size-4 shrink-0";
 
 /** Something that can be pinned, as Home shows it. */
@@ -178,7 +178,7 @@ function PinTile({ item, onUnpin }: { item: PinTarget; onUnpin: () => void }) {
       <Link
         className={cn(
           TILE,
-          "bg-card shadow-surface hover:shadow-raised focus-visible:ring-ring/50 pr-10 pl-4 text-sm font-medium transition-[box-shadow,scale] duration-150 ease-out outline-none focus-visible:ring-3 active:scale-[0.99]"
+          "bg-card hover:bg-muted focus-visible:ring-ring/50 pr-10 pl-4 text-sm font-medium transition-[background-color,scale] duration-180 ease-out outline-none focus-visible:ring-3 active:scale-[0.99]"
         )}
         href={item.href}
       >
@@ -186,7 +186,7 @@ function PinTile({ item, onUnpin }: { item: PinTarget; onUnpin: () => void }) {
         <TargetText item={item} />
       </Link>
       <IconButton
-        className="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition-opacity duration-150 group-focus-within/pin:opacity-100 group-hover/pin:opacity-100 pointer-coarse:opacity-100"
+        className="absolute top-1/2 right-2 -translate-y-1/2 opacity-0 transition-opacity duration-180 group-focus-within/pin:opacity-100 group-hover/pin:opacity-100 pointer-coarse:opacity-100"
         label={`Unpin ${item.title}`}
         onClick={onUnpin}
       >
@@ -234,7 +234,7 @@ function PinPicker({
       <Combobox.Trigger
         className={cn(
           TILE,
-          "text-muted-foreground hover:text-foreground hover:bg-foreground/5 focus-visible:ring-ring/50 data-popup-open:bg-foreground/5 w-full justify-center gap-2 border border-dashed text-sm transition-colors duration-150 outline-none focus-visible:ring-3"
+          "text-muted-foreground hover:text-foreground hover:bg-foreground/5 focus-visible:ring-ring/50 data-popup-open:bg-foreground/5 w-full justify-center gap-2 border border-dashed text-sm transition-colors duration-180 outline-none focus-visible:ring-3"
         )}
       >
         <PlusIcon aria-hidden className="size-4" />
@@ -246,7 +246,7 @@ function PinPicker({
           className="isolate z-50"
           sideOffset={6}
         >
-          <Combobox.Popup className="bg-popover text-popover-foreground shadow-raised flex max-h-[min(24rem,var(--available-height))] w-[min(20rem,calc(100vw-2rem))] origin-(--transform-origin) flex-col overflow-hidden rounded-xl transition-[opacity,scale] duration-150 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
+          <Combobox.Popup className="bg-popover text-popover-foreground ring-border flex max-h-[min(24rem,var(--available-height))] w-[min(20rem,calc(100vw-2rem))] origin-(--transform-origin) flex-col overflow-hidden rounded-xl ring-1 transition-[opacity,scale] duration-180 ease-out outline-none data-ending-style:scale-[0.96] data-ending-style:opacity-0 data-ending-style:duration-100 data-starting-style:scale-[0.96] data-starting-style:opacity-0">
             <div className="relative p-1.5 pb-0">
               <SearchIcon
                 aria-hidden

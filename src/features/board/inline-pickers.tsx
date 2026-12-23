@@ -50,7 +50,7 @@ export function isControlClick(event: MouseEvent<HTMLElement>): boolean {
 
 /** Sits where the bare value would, with room around it to aim at. */
 const TRIGGER =
-  "focus-visible:ring-ring/50 -m-1 flex shrink-0 items-center rounded-md p-1 outline-none transition-colors duration-150 hover:bg-foreground/5 focus-visible:ring-3 data-popup-open:bg-foreground/5";
+  "focus-visible:ring-ring/50 -m-1 flex shrink-0 items-center rounded-md p-1 outline-none transition-colors duration-180 hover:bg-foreground/5 focus-visible:ring-3 data-popup-open:bg-foreground/5";
 
 interface InlineSelectProps<T> {
   label: string;

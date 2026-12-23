@@ -27,16 +27,20 @@ function Toaster(props: ToasterProps) {
       }}
       style={
         {
-          "--border-radius": "var(--radius)",
+          "--border-radius": "var(--radius-2xl)",
           "--normal-bg": "var(--popover)",
           "--normal-border": "var(--border)",
           "--normal-text": "var(--popover-foreground)",
+          fontFamily: "inherit",
         } as CSSProperties
       }
       theme={theme}
       toastOptions={{
         classNames: {
-          toast: "cn-toast",
+          // Over Sonner's own styles, which win by their selectors.
+          actionButton:
+            "h-7! rounded-full! bg-foreground/8! px-3! text-xs! text-foreground! transition-colors! hover:bg-foreground/12!",
+          toast: "shadow-none!",
         },
       }}
       {...props}
